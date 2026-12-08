@@ -1,0 +1,119 @@
+# ROADMAP.md — Cipher Development Roadmap
+
+Development proceeds **strictly one phase at a time**. Each phase requires passing tests, verification checks, and explicit user approval before moving to the next phase.
+
+---
+
+## Phase 0 — Initialization and Architecture *(Current Phase)*
+
+- **Deliverables**:
+  - Environment & dependency compatibility verification
+  - Zero-cost & free-tier feasibility assessment
+  - Foundational docs: `AGENTS.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `DESIGN.md`, `README.md`
+  - `.gitignore`, `.env.example`, minimal directory skeleton
+  - Initial Git repository and Phase 0 commit
+- **Acceptance Criteria**:
+  - All foundational docs are consistent with the approved stack and $0 constraint.
+  - No heavyweight model weights or paid cloud resources are provisioned.
+  - Clean Git status with descriptive initial commit.
+
+---
+
+## Phase 1 — Document Intelligence Pipeline
+
+- **Dependencies**: Phase 0 approved; Python 3.11+ environment (local or Docker) with Tesseract binary.
+- **Deliverables**:
+  - Ingestion service: PDF validation, SHA-256 duplicate detection, local private storage.
+  - Extraction & OCR routing: PyMuPDF digital text check, `pdfplumber` table/layout extraction, OpenCV preprocessing, interchangeable adapters for Tesseract, PaddleOCR, and EasyOCR.
+  - Document splitting & classification: boundary detection for bundled PDFs + rule-based classifier across target document categories.
+  - Metadata extraction: deterministic regex + Pydantic-validated extraction with source evidence (no fabricated fields).
+  - Compliance rule engine: configurable deterministic rules (expiration, 3–4 year age demo rule, missing fields, date inconsistency, duplicates).
+  - Comprehensive unit tests with synthetic sample PDFs.
+- **Acceptance Criteria**:
+  - Sample single and bundled PDFs split, classify, extract metadata, and emit deterministic compliance findings with page-level evidence.
+  - All 3 OCR adapters pass unit/smoke tests under the shared `OCREngine` interface.
+  - `pytest` passes with zero mocked assertions masking real parser behavior.
+
+---
+
+## Phase 2 — Core RAG
+
+- **Dependencies**: Phase 1 approved; PostgreSQL 16 + `pgvector` running locally via Docker Compose.
+- **Deliverables**:
+  - SQLAlchemy 2.0 models + Alembic initial migration covering core schema (workspaces, documents, pages, segments, metadata, chunks, jobs, conversations, messages, citations).
+  - Structure-aware chunking via LlamaIndex preserving document/segment/page/metadata links.
+  - Local Hugging Face `BAAI/bge-small-en-v1.5` (384-dim) embedding service with singleton model caching and model-version tracking.
+  - Vector similarity retrieval scoped by `workspace_id`.
+  - `LLMProvider` abstraction with `GeminiProvider` (free tier) and `OllamaProvider` (local fallback).
+  - Basic grounded response generation with page-level citations and insufficient-evidence handling.
+- **Acceptance Criteria**:
+  - End-to-end ingestion-to-query flow persists chunks/embeddings in `pgvector` and returns answers with page citations.
+  - Switching between Gemini and Ollama requires only configuration changes.
+  - Tests verify workspace isolation and Pydantic response validation.
+
+---
+
+## Phase 3 — Advanced RAG & Retrieval Benchmarking
+
+- **Dependencies**: Phase 2 approved.
+- **Deliverables**:
+  - PostgreSQL Full-Text Search (`tsvector` + GIN index) on `document_chunks`.
+  - Modular retrieval strategies: keyword-only, vector-only, metadata-filtered, hybrid with Reciprocal Rank Fusion (RRF), and cross-encoder reranking with `BAAI/bge-reranker-base`.
+  - Citation verification service separating citation existence/authorization from semantic passage support.
+  - Reproducible retrieval benchmark dataset (synthetic/public regulatory QA + labeled relevant passages).
+  - Evaluation script computing Recall@K, Precision@K, MRR, nDCG, and latency across all 4 retrieval modes.
+- **Acceptance Criteria**:
+  - Retrieval benchmark runs reproducibly and outputs a Markdown/JSON report comparing all 4 retrieval modes without fabricated numbers.
+  - Citation verifier catches fabricated document IDs, invalid page numbers, unauthorized workspace chunks, and unsupported claims.
+
+---
+
+## Phase 4 — Full-Stack Application
+
+- **Dependencies**: Phase 3 approved; detailed visual design approved before UI styling.
+- **Deliverables**:
+  - FastAPI REST API endpoints: auth & RBAC, workspaces, documents, search/chat, compliance review, evaluation summaries, jobs, health checks.
+  - Next.js (TypeScript + Tailwind + `shadcn/ui`) application implementing:
+    - Overview Dashboard
+    - Document Library (upload, search, metadata, PDF preview)
+    - Intelligence Workspace (filters, chat, page-level citation navigation via `pdfjs-dist`)
+    - Compliance Center (rules, findings, human approval/rejection/correction)
+    - Processing Monitor (stage status, errors, retries)
+    - AI Evaluation Lab (baseline views wired to real evaluation outputs)
+  - API & frontend integration tests.
+- **Acceptance Criteria**:
+  - Users can upload a bundled PDF, inspect split segments and compliance findings, approve/reject a finding, query the workspace, and click a citation to jump to the exact page in the PDF viewer.
+  - Cross-workspace unauthorized access is blocked and covered by integration tests.
+
+---
+
+## Phase 5 — Reliability, Observability & Full AI Evaluation
+
+- **Dependencies**: Phase 4 approved.
+- **Deliverables**:
+  - Persistent local background processing worker with bounded concurrency, startup recovery for interrupted jobs, bounded retries, and idempotent ingestion guards.
+  - Structured JSON logging with latency and token tracking.
+  - Complete quantitative evaluation suites in `evaluation/`:
+    - OCR Benchmark (Tesseract vs. PaddleOCR vs. EasyOCR: CER, WER, metadata accuracy, latency, failure rate).
+    - Retrieval Benchmark (4 strategies).
+    - Generation Evaluation (Ragas configured strictly with local/free-tier providers + deterministic citation checks).
+    - Compliance Evaluation (Precision, Recall, F1, FP/FN on synthetic ground-truth documents).
+  - AI Evaluation Lab frontend visualizations (Recharts) consuming persisted `evaluation_runs` / `evaluation_results`.
+- **Acceptance Criteria**:
+  - All 4 evaluation pipelines execute end-to-end and persist results to PostgreSQL + `evaluation/reports/`.
+  - Interrupted job recovery and retry limits are verified via tests.
+
+---
+
+## Phase 6 — Deployment & Portfolio Readiness
+
+- **Dependencies**: Phase 5 approved.
+- **Deliverables**:
+  - Production-grade `docker-compose.yml` running Postgres+pgvector, FastAPI backend, and Next.js frontend cleanly at $0.
+  - GitHub Actions CI workflow (linting, type-checking, unit/integration tests within free minutes).
+  - Synthetic pharmaceutical/regulatory demonstration dataset (`sample_documents/`).
+  - Security review checklist, architecture diagrams, published reproducible benchmark reports, and interview-ready documentation.
+  - Zero-cost deployment feasibility verification (local Docker Compose + optional Vercel frontend / demo recording if public backend hosting exceeds free-tier RAM/CPU).
+- **Acceptance Criteria**:
+  - Clean `docker compose up --build` reproduces the entire platform locally from scratch.
+  - CI passes on GitHub Actions free tier with zero paid services or secrets committed.
