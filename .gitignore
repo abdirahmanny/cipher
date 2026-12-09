@@ -52,8 +52,8 @@ next-env.ts
 next-env.d.ts
 
 # AI Models, Weights & Caches
-models/
-model_cache/
+/models/
+/model_cache/
 .huggingface/
 huggingface_cache/
 .paddleocr/
