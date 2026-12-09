@@ -1,0 +1,25 @@
+{
+  "dataset_version": "synthetic-ocr-gt-v1",
+  "has_layout_ground_truth": false,
+  "notes": "Synthetic scanned regulatory documents with exact rendered ground-truth text.",
+  "items": [
+    {
+      "item_key": "gt_coa_clean_scan",
+      "pdf_path": "gt_01_coa_clean.pdf",
+      "page_number": 1,
+      "ground_truth_text": "CERTIFICATE OF ANALYSIS\nDocument ID: COA-GT-2026-001\nOrganization: NovaBiologics Synthetic Labs\nEffective Date: 2026-05-01\nExpiration Date: 2028-05-01\nAssay Purity: 99.8 percent PASS\nApproved By: Dr. Elena Vance"
+    },
+    {
+      "item_key": "gt_sdf_skewed_scan",
+      "pdf_path": "gt_02_sdf_skewed.pdf",
+      "page_number": 1,
+      "ground_truth_text": "SUPPLIER DATA FORM\nDocument ID: SDF-GT-2026-002\nOrganization: Aetheris Pharma Supply Corp\nEffective Date: 2026-02-14\nScope of Supply: Sterile Borosilicate Glass Vials\nApproved By: Marcus Sterling"
+    },
+    {
+      "item_key": "gt_compliance_clean_scan",
+      "pdf_path": "gt_03_compliance_clean.pdf",
+      "page_number": 1,
+      "ground_truth_text": "REGULATORY COMPLIANCE DECLARATION\nDocument ID: CMP-GT-2026-003\nOrganization: Meridian BioPackaging Ltd\nEffective Date: 2026-04-01\nExpiration Date: 2029-04-01\nStatement: Conforms to REACH and RoHS standards."
+    }
+  ]
+}

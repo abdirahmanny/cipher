@@ -4,7 +4,7 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 0 — Initialization and Architecture *(Current Phase)*
+## Phase 0 — Initialization and Architecture *(Completed)*
 
 - **Deliverables**:
   - Environment & dependency compatibility verification
@@ -19,24 +19,25 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 1 — Document Intelligence Pipeline
+## Phase 1 — Document Intelligence Pipeline *(Completed)*
 
-- **Dependencies**: Phase 0 approved; Python 3.11+ environment (local or Docker) with Tesseract binary.
+- **Dependencies**: Phase 0 approved; Python 3.11 environment (Docker) with Tesseract binary and PostgreSQL 16 + `pgvector`.
 - **Deliverables**:
-  - Ingestion service: PDF validation, SHA-256 duplicate detection, local private storage.
-  - Extraction & OCR routing: PyMuPDF digital text check, `pdfplumber` table/layout extraction, OpenCV preprocessing, interchangeable adapters for Tesseract, PaddleOCR, and EasyOCR.
-  - Document splitting & classification: boundary detection for bundled PDFs + rule-based classifier across target document categories.
-  - Metadata extraction: deterministic regex + Pydantic-validated extraction with source evidence (no fabricated fields).
-  - Compliance rule engine: configurable deterministic rules (expiration, 3–4 year age demo rule, missing fields, date inconsistency, duplicates).
-  - Comprehensive unit tests with synthetic sample PDFs.
+  - FastAPI modular monolith foundation, SQLAlchemy 2.0 Phase 1 schema, Alembic migration (`0001_phase1_initial`), bounded background worker (`BoundedJobWorker`) with startup interrupted-job recovery, and REST API endpoints (`/health`, `/workspaces`, `/documents`, `/jobs`, `/compliance`, `/benchmarks/ocr`).
+  - Ingestion service: PDF validation, SHA-256 workspace-scoped duplicate detection, UUID-keyed private storage.
+  - Extraction & OCR routing: PyMuPDF digital text check, `pdfplumber` table/layout extraction, selective OpenCV preprocessing, interchangeable adapters for Tesseract, PaddleOCR, and EasyOCR, plus reproducible subprocess-isolated OCR benchmarking (CER, WER, latency, failure rate).
+  - Document splitting & classification: boundary detection for bundled PDFs + deterministic rule-based classifier across target document categories with ambiguity review flagging.
+  - Metadata extraction: deterministic regex + Pydantic-validated extraction with page-level source evidence and conflict detection (no fabricated fields).
+  - Compliance rule engine: configurable deterministic rules (expiration, 3–4 year age demo policy, missing fields, date inconsistency, invalid/ambiguous dates, conflicting metadata/IDs, review flagging).
+  - Synthetic sample PDFs + OCR ground-truth dataset (`sample_documents/`) and 21-test Pytest suite verified against PostgreSQL 16.
 - **Acceptance Criteria**:
-  - Sample single and bundled PDFs split, classify, extract metadata, and emit deterministic compliance findings with page-level evidence.
-  - All 3 OCR adapters pass unit/smoke tests under the shared `OCREngine` interface.
-  - `pytest` passes with zero mocked assertions masking real parser behavior.
+  - Sample single and bundled PDFs split, classify, extract metadata, and emit deterministic compliance findings with page-level evidence. *(Met)*
+  - All 3 OCR adapters pass unit/interface checks and execute end-to-end in the reproducible OCR benchmark. *(Met)*
+  - `pytest` (21/21) and `ruff check` pass with zero failures. *(Met)*
 
 ---
 
-## Phase 2 — Core RAG
+## Phase 2 — Core RAG *(Next — Awaiting Approval)*
 
 - **Dependencies**: Phase 1 approved; PostgreSQL 16 + `pgvector` running locally via Docker Compose.
 - **Deliverables**:

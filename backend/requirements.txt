@@ -1,0 +1,34 @@
+# Core API & Configuration
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+python-multipart==0.0.19
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# Database & Migrations
+sqlalchemy==2.0.36
+alembic==1.14.0
+psycopg[binary]==3.2.3
+pgvector==0.3.6
+
+# PDF & Image Processing
+pymupdf==1.24.14
+pdfplumber==0.11.4
+pillow==10.4.0
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+reportlab==4.2.5
+
+# OCR Engines (CPU-only)
+pytesseract==0.3.13
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1+cpu
+torchvision==0.20.1+cpu
+easyocr==1.7.2
+paddlepaddle==2.6.2
+paddleocr==2.8.1
+
+# Testing & Linting
+pytest==8.3.4
+httpx==0.28.1
+ruff==0.8.3

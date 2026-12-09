@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: cipher_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cipher}
+      POSTGRES_USER: ${POSTGRES_USER:-cipher_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cipher_local_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cipher_user} -d ${POSTGRES_DB:-cipher}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cipher_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-cipher}
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-cipher}
+      POSTGRES_USER: ${POSTGRES_USER:-cipher_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cipher_local_dev}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cipher_user}:${POSTGRES_PASSWORD:-cipher_local_dev}@postgres:5432/${POSTGRES_DB:-cipher}
+      STORAGE_BACKEND: local
+      LOCAL_STORAGE_DIR: /app/local_storage
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-25}
+      WORKER_MAX_CONCURRENCY: ${WORKER_MAX_CONCURRENCY:-1}
+      JOB_MAX_RETRIES: ${JOB_MAX_RETRIES:-2}
+      OCR_PRIMARY_ENGINE: ${OCR_PRIMARY_ENGINE:-tesseract}
+      OCR_FALLBACK_ENGINE: ${OCR_FALLBACK_ENGINE:-}
+      OCR_PAGE_TEXT_MIN_CHARS: ${OCR_PAGE_TEXT_MIN_CHARS:-50}
+      AUTO_RECOVER_INTERRUPTED_JOBS: ${AUTO_RECOVER_INTERRUPTED_JOBS:-true}
+      SAMPLE_DOCUMENTS_DIR: /app/sample_documents
+      EVALUATION_REPORTS_DIR: /app/evaluation/reports
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - ./scripts:/app/scripts
+      - ./sample_documents:/app/sample_documents
+      - ./evaluation:/app/evaluation
+      - local_storage_data:/app/local_storage
+      - paddleocr_cache:/root/.paddleocr
+      - easyocr_cache:/root/.EasyOCR
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  local_storage_data:
+  paddleocr_cache:
+  easyocr_cache:

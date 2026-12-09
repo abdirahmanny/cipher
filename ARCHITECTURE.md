@@ -72,16 +72,17 @@
 - **Logging**: Python structured logging (`logging` with JSON formatter, correlation/job IDs, stage timings, token usage when returned by provider).
 
 ### 3.3 Document Intelligence Services (`backend/app/services/`)
-- `ingestion/`: File MIME/magic-byte validation, size caps, SHA-256 deduplication, private file storage (`local_storage/` or optional Supabase Storage), job creation.
-- `extraction/`: Per-page digital text usability detection via PyMuPDF (`fitz`); layout-aware text and table extraction via `pdfplumber`; bounding box and page number preservation.
-- `ocr/`: OpenCV image preprocessing (deskew, grayscale, adaptive thresholding, DPI scaling) + interchangeable `OCREngine` adapter interface for:
-  - `TesseractAdapter` (lightweight baseline)
-  - `PaddleOCRAdapter` (high-accuracy structured OCR)
-  - `EasyOCRAdapter` (PyTorch comparative OCR)
-  - *Policy*: Load and run **only one** configured primary engine during normal ingestion (with optional fallback); load engines sequentially during comparative benchmarks to prevent CPU/RAM exhaustion.
-- `classification/`: Bundled PDF boundary detection (anchor phrases, headers/titles, layout shifts, metadata transitions), rule-based classification, and optional `scikit-learn` classifier when justified by labeled evaluation data.
-  - Categories: `supplier_data_form`, `vendor_certificate`, `certificate_of_analysis`, `compliance_form`, `manufacturing_record`, `unknown`.
-- `compliance/`: Deterministic rule engine evaluating expiration dates, configurable document age windows (e.g., 3–4 year demonstration threshold), missing required fields, date consistency (e.g., effective > expiration), incomplete segments, and duplicates. Tracks deterministic findings separately from optional AI-assisted review hints.
+- `ingestion/`: File extension/MIME/`%PDF-` magic-byte/PyMuPDF structural validation, size caps, SHA-256 workspace-scoped deduplication, UUID-keyed private file storage (`LocalStorageBackend`), and persistent `processing_jobs` creation.
+- `extraction/`: Per-page digital text usability detection via PyMuPDF (`fitz`) (`OCR_PAGE_TEXT_MIN_CHARS`, `OCR_PAGE_MIN_WORDS`, `OCR_MAX_GARBLED_RATIO`) + blank-page short-circuiting; layout-aware text and table extraction via `pdfplumber`; bounding box and page number preservation.
+- `ocr/`: Selective OpenCV image preprocessing (grayscale, skew-gated deskewing for `0.5° < |angle| < 15°`, noise-gated bilateral denoising, dynamic-range/unevenness-gated adaptive thresholding) + interchangeable `OCREngine` adapter interface for:
+  - `TesseractAdapter` (lightweight CPU baseline)
+  - `PaddleOCRAdapter` (high-accuracy structured OCR, lazy-loaded)
+  - `EasyOCRAdapter` (PyTorch comparative OCR, lazy-loaded, `canvas_size=1600, mag_ratio=1.0` CPU memory cap)
+  - *Policy*: Load and run **only one** configured primary engine during normal ingestion (with optional fallback); run multi-engine benchmarks sequentially in isolated `spawn` subprocesses so PaddlePaddle and PyTorch C++ memory heaps are reclaimed by the OS between engines.
+- `segmentation/` & `classification/`: Bundled PDF boundary detection (page-number resets, top-zone document headings, identifier transitions, cover metadata blocks, and explicit continuation-page guards), rule-based classification across `supplier_data_form`, `vendor_certificate`, `certificate_of_analysis`, `compliance_form`, `manufacturing_record`, `unknown`, and automatic `needs_review` flagging on ambiguous boundaries or low-confidence/narrow-margin classifications.
+- `metadata/`: Deterministic regex & structural field extraction (`title`, `doc_identifier`, `organization`, `vendor_name`, `manufacturer`, `doc_type`, `revision_number`, `effective_date`, `expiration_date`, `review_date`, `approval_info`) with Pydantic `ExtractedFieldSchema` provenance (`source_page`, `supporting_text`, `extraction_method`, `validation_status`, cross-page `conflicts`) and strict non-guessing date parsing. Never invents missing fields.
+- `compliance/`: Deterministic rule engine evaluating `MISSING_REQUIRED_METADATA`, `INVALID_DATE_FORMAT`, `EXPIRED_DOCUMENT`, `OVERDUE_REVIEW` (configurable demonstration policy defaulting to `demo_max_document_age_years=3`), `MISSING_APPROVAL_INFO`, `DATE_INCONSISTENCY`, `INCONSISTENT_IDENTIFIERS`, `CONFLICTING_METADATA`, and `AMBIGUOUS_SEGMENT_OR_CLASSIFICATION`. Supports `OPEN`/`APPROVED`/`REJECTED`/`CORRECTED` human review and explicitly disclaims legal authority.
+- `benchmark/`: Reproducible sequential OCR benchmarking computing CER, WER, latency, and failure rate (and explicitly reporting layout recovery as unavailable unless layout ground truth exists).
 
 ### 3.4 Retrieval & Generation Services
 - **Chunking & Indexing**: LlamaIndex structure-aware chunking preserving `document_id`, `segment_id`, `page_number`, section headers, and extracted metadata.

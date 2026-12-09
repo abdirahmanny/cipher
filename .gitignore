@@ -78,6 +78,7 @@ temp/
 logs/
 *.log
 evaluation/reports/*.tmp.*
+evaluation/reports/ocr_benchmark_*
 
 # OS & Editors
 .DS_Store
