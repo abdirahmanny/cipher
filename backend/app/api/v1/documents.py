@@ -10,6 +10,7 @@ from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.repositories.compliance_repo import ComplianceRepository
 from app.repositories.document_repo import DocumentRepository
 from app.repositories.job_repo import JobRepository
+from app.repositories.rag_repo import ChunkRepository
 from app.schemas.common import PaginatedResponse
 from app.schemas.compliance import ComplianceFindingRead, ComplianceFindingsListResponse
 from app.schemas.document import (
@@ -22,6 +23,7 @@ from app.schemas.document import (
     DocumentUploadResponse,
 )
 from app.schemas.job import ProcessingJobRead
+from app.schemas.rag import DocumentChunkRead, DocumentIndexingStatusRead
 from app.services.ingestion.service import IngestionService
 from app.services.ingestion.storage import LocalStorageBackend
 from app.workers.job_worker import BoundedJobWorker
@@ -232,3 +234,93 @@ def reprocess_document(
     db.refresh(new_job)
     worker.submit_job(new_job.id)
     return ProcessingJobRead.model_validate(new_job)
+
+
+@router.post("/{document_id}/index", response_model=ProcessingJobRead, status_code=status.HTTP_202_ACCEPTED)
+def index_document(
+    document_id: uuid.UUID,
+    force: bool = Query(default=False),
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+    worker: BoundedJobWorker = Depends(get_worker),
+) -> ProcessingJobRead:
+    doc_repo = DocumentRepository(db)
+    job_repo = JobRepository(db)
+    doc = doc_repo.get_by_id(workspace_id, document_id)
+    if doc is None:
+        raise NotFoundError(f"Document '{document_id}' not found in workspace.")
+
+    if doc.status not in ("PROCESSED", "NEEDS_REVIEW"):
+        raise ValidationError(
+            f"Document '{document_id}' must complete Phase 1 extraction before indexing (status={doc.status})."
+        )
+
+    latest = job_repo.get_latest_for_document(workspace_id, document_id)
+    if latest and latest.status in ("QUEUED", "RUNNING"):
+        raise ConflictError(f"Document '{document_id}' already has an active job ({latest.id}).")
+
+    stage = "INDEX_FORCE" if force else "INDEX_ONLY"
+    new_job = job_repo.create(
+        document_id=doc.id,
+        workspace_id=workspace_id,
+        max_retries=settings.JOB_MAX_RETRIES,
+        stage=stage,
+        status="QUEUED",
+    )
+    doc.indexing_status = "QUEUED"
+    doc.indexing_error = None
+    db.commit()
+    db.refresh(new_job)
+    worker.submit_job(new_job.id)
+    return ProcessingJobRead.model_validate(new_job)
+
+
+@router.get("/{document_id}/indexing-status", response_model=DocumentIndexingStatusRead)
+def get_document_indexing_status(
+    document_id: uuid.UUID,
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> DocumentIndexingStatusRead:
+    doc_repo = DocumentRepository(db)
+    chunk_repo = ChunkRepository(db)
+    doc = doc_repo.get_by_id(workspace_id, document_id)
+    if doc is None:
+        raise NotFoundError(f"Document '{document_id}' not found in workspace.")
+
+    chunk_count = chunk_repo.count_for_document(workspace_id, document_id)
+    sample_chunk = chunk_repo.get_latest_chunk_meta(workspace_id, document_id)
+    return DocumentIndexingStatusRead(
+        document_id=doc.id,
+        extraction_status=doc.status,
+        indexing_status=doc.indexing_status,
+        indexing_error=doc.indexing_error,
+        indexed_at=doc.indexed_at,
+        chunk_count=chunk_count,
+        embedding_model=sample_chunk.embedding_model if sample_chunk else None,
+        embedding_version=sample_chunk.embedding_version if sample_chunk else None,
+        chunking_version=sample_chunk.chunking_version if sample_chunk else None,
+    )
+
+
+@router.get("/{document_id}/chunks", response_model=PaginatedResponse[DocumentChunkRead])
+def list_document_chunks(
+    document_id: uuid.UUID,
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[DocumentChunkRead]:
+    doc_repo = DocumentRepository(db)
+    chunk_repo = ChunkRepository(db)
+    if doc_repo.get_by_id(workspace_id, document_id) is None:
+        raise NotFoundError(f"Document '{document_id}' not found in workspace.")
+    chunks, total = chunk_repo.list_by_document(
+        workspace_id, document_id, limit=limit, offset=offset
+    )
+    return PaginatedResponse[DocumentChunkRead](
+        items=[DocumentChunkRead.model_validate(c) for c in chunks],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )

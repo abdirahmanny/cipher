@@ -42,3 +42,13 @@ class StorageError(CipherError):
 class ProcessingError(CipherError):
     def __init__(self, message: str, *, code: str = "processing_error", details: dict[str, Any] | None = None) -> None:
         super().__init__(message, code=code, status_code=500, details=details)
+
+
+class ProviderConfigurationError(CipherError):
+    def __init__(self, message: str, *, code: str = "provider_not_configured", details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code=code, status_code=503, details=details)
+
+
+class ProviderUnavailableError(CipherError):
+    def __init__(self, message: str, *, code: str = "provider_unavailable", details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code=code, status_code=502, details=details)

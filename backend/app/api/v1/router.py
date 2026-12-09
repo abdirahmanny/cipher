@@ -1,6 +1,15 @@
 from fastapi import APIRouter
 
-from app.api.v1 import benchmarks, compliance, documents, health, jobs, workspaces
+from app.api.v1 import (
+    benchmarks,
+    compliance,
+    documents,
+    evaluations,
+    health,
+    jobs,
+    rag,
+    workspaces,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -9,3 +18,5 @@ api_router.include_router(documents.router)
 api_router.include_router(jobs.router)
 api_router.include_router(compliance.router)
 api_router.include_router(benchmarks.router)
+api_router.include_router(rag.router)
+api_router.include_router(evaluations.router)

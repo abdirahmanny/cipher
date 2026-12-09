@@ -75,18 +75,26 @@ class BoundedJobWorker:
                 if self.settings.AUTO_RECOVER_INTERRUPTED_JOBS and job.retry_count < job.max_retries:
                     job.retry_count += 1
                     job.status = "QUEUED"
-                    job.stage = "INGEST"
+                    job.stage = "INDEX_FORCE" if job.stage == "INDEX" else "INGEST"
                     job.error_message = "Recovered after interrupted worker shutdown."
                     if doc is not None:
-                        doc.status = "QUEUED"
-                        doc.error_message = None
+                        if job.stage == "INDEX_FORCE":
+                            doc.indexing_status = "QUEUED"
+                            doc.indexing_error = None
+                        else:
+                            doc.status = "QUEUED"
+                            doc.error_message = None
                     requeued_count += 1
                 else:
                     job.status = "INTERRUPTED"
                     job.error_message = "Interrupted by worker shutdown/restart; retry limit reached or auto-recovery disabled."
                     if doc is not None:
-                        doc.status = "FAILED"
-                        doc.error_message = job.error_message
+                        if job.stage == "INDEX":
+                            doc.indexing_status = "FAILED"
+                            doc.indexing_error = job.error_message
+                        else:
+                            doc.status = "FAILED"
+                            doc.error_message = job.error_message
             db.commit()
 
             queued_jobs = job_repo.list_by_status(["QUEUED"])

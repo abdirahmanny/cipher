@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \
     PADDLEOCR_HOME=/root/.paddleocr \
     EASYOCR_MODULE_PATH=/root/.EasyOCR \
+    HF_HOME=/root/.cache/huggingface \
     OMP_NUM_THREADS=1 \
     MKL_NUM_THREADS=1
 
@@ -29,7 +30,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --upgrade pip && \
     pip install -r /app/requirements.txt && \
     # PaddleOCR pulls opencv-contrib-python; remove GUI variant if headless is installed or verify cv2 works
-    python -c "import fastapi, sqlalchemy, alembic, pydantic, fitz, pdfplumber, cv2, pytesseract, easyocr, paddleocr, torch, paddle; print('All core and OCR imports succeeded')"
+    python -c "import fastapi, sqlalchemy, alembic, pydantic, fitz, pdfplumber, cv2, pytesseract, easyocr, paddleocr, torch, paddle, sentence_transformers, llama_index.core, google.genai; print('All Phase 1 and Phase 2 imports succeeded')"
 
 COPY . /app
 

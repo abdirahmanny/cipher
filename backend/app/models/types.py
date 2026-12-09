@@ -1,11 +1,14 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON
-from sqlalchemy.dialects.postgresql import JSONB
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import JSON, Text
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 
-# Use native JSONB on PostgreSQL and portable JSON on SQLite for unit tests.
+# Use native PostgreSQL types and portable fallbacks on SQLite for unit tests.
 JSONType = JSONB().with_variant(JSON(), "sqlite")
+Vector384Type = Vector(384).with_variant(JSON(), "sqlite")
+TSVectorType = TSVECTOR().with_variant(Text(), "sqlite")
 
 
 def utc_now() -> datetime:

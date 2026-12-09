@@ -18,6 +18,9 @@ class DocumentRead(BaseModel):
     page_count: int
     status: str
     error_message: str | None = None
+    indexing_status: str = "NOT_INDEXED"
+    indexing_error: str | None = None
+    indexed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
 

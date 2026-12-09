@@ -8,7 +8,7 @@ from tests.conftest import make_digital_pdf_bytes
 
 
 def _wait_for_job(client: TestClient, job_id: str, headers: dict[str, str] | None = None) -> dict:
-    for _ in range(50):
+    for _ in range(150):
         resp = client.get(f"/api/v1/jobs/{job_id}", headers=headers or {})
         assert resp.status_code == 200
         data = resp.json()

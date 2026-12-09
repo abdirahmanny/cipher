@@ -1,0 +1,123 @@
+import uuid
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.api.deps import get_app_settings, get_workspace_id
+from app.core.config import Settings
+from app.core.database import get_db
+from app.core.exceptions import NotFoundError
+from app.repositories.evaluation_repo import EvaluationRepository
+from app.schemas.common import PaginatedResponse
+from app.schemas.rag import (
+    RetrievalEvalItemResult,
+    RetrievalEvaluationRequest,
+    RetrievalEvaluationRunRead,
+)
+from app.services.benchmark.rag_evaluation import RAGEvaluationService
+
+router = APIRouter(prefix="/evaluations", tags=["evaluations"])
+
+
+@router.post("/retrieval", response_model=RetrievalEvaluationRunRead)
+def run_retrieval_evaluation(
+    payload: RetrievalEvaluationRequest,
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+) -> RetrievalEvaluationRunRead:
+    service = RAGEvaluationService(db, settings)
+    run, items = service.run_evaluation(
+        workspace_id=workspace_id,
+        top_k=payload.top_k,
+        min_similarity=payload.min_similarity,
+        dataset_path=payload.dataset_path,
+        include_generation=payload.include_generation,
+        save_report=True,
+    )
+    return RetrievalEvaluationRunRead(
+        id=run.id,
+        workspace_id=run.workspace_id,
+        suite=run.suite,
+        dataset_version=run.dataset_version,
+        config_snapshot=run.config_snapshot,
+        summary_metrics=run.summary_metrics,
+        status=run.status,
+        created_at=run.created_at,
+        items=items,
+    )
+
+
+@router.get("/retrieval", response_model=PaginatedResponse[RetrievalEvaluationRunRead])
+def list_retrieval_evaluations(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[RetrievalEvaluationRunRead]:
+    repo = EvaluationRepository(db)
+    runs, total = repo.list_runs(
+        suite="retrieval_phase2", workspace_id=workspace_id, limit=limit, offset=offset
+    )
+    items = [
+        RetrievalEvaluationRunRead(
+            id=r.id,
+            workspace_id=r.workspace_id,
+            suite=r.suite,
+            dataset_version=r.dataset_version,
+            config_snapshot=r.config_snapshot,
+            summary_metrics=r.summary_metrics,
+            status=r.status,
+            created_at=r.created_at,
+            items=[],
+        )
+        for r in runs
+    ]
+    return PaginatedResponse[RetrievalEvaluationRunRead](
+        items=items, total=total, limit=limit, offset=offset
+    )
+
+
+@router.get("/retrieval/{run_id}", response_model=RetrievalEvaluationRunRead)
+def get_retrieval_evaluation_run(
+    run_id: uuid.UUID,
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> RetrievalEvaluationRunRead:
+    repo = EvaluationRepository(db)
+    run = repo.get_run(run_id)
+    if run is None or (run.workspace_id is not None and run.workspace_id != workspace_id):
+        raise NotFoundError(f"Retrieval evaluation run '{run_id}' not found.")
+
+    rows = repo.list_results_for_run(run_id)
+    grouped: dict[str, dict] = {}
+    for row in rows:
+        entry = grouped.setdefault(
+            row.item_key,
+            {
+                "question_id": row.item_key,
+                "category": (row.details or {}).get("category", "unknown"),
+                "question": row.item_key,
+                "retrieval_latency_ms": 0.0,
+            },
+        )
+        if row.metric_name == "recall_at_k":
+            entry["recall_at_k"] = row.metric_value
+        elif row.metric_name == "precision_at_k":
+            entry["precision_at_k"] = row.metric_value
+        elif row.metric_name == "mrr":
+            entry["mrr"] = row.metric_value
+        elif row.metric_name == "retrieval_latency_ms" and row.metric_value is not None:
+            entry["retrieval_latency_ms"] = row.metric_value
+
+    return RetrievalEvaluationRunRead(
+        id=run.id,
+        workspace_id=run.workspace_id,
+        suite=run.suite,
+        dataset_version=run.dataset_version,
+        config_snapshot=run.config_snapshot,
+        summary_metrics=run.summary_metrics,
+        status=run.status,
+        created_at=run.created_at,
+        items=[RetrievalEvalItemResult.model_validate(v) for v in grouped.values()],
+    )

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
@@ -90,17 +90,31 @@ def test_settings(tmp_path: Path) -> Settings:
     storage_dir.mkdir(parents=True, exist_ok=True)
     reports_dir.mkdir(parents=True, exist_ok=True)
 
+    root_or_app = Path(__file__).resolve().parents[1]
+    eval_ds_dir = os.environ.get("EVALUATION_DATASETS_DIR") or str(
+        root_or_app / "evaluation" / "datasets"
+        if (root_or_app / "evaluation").exists()
+        else root_or_app.parent / "evaluation" / "datasets"
+    )
+    sample_dir = os.environ.get("SAMPLE_DOCUMENTS_DIR") or str(
+        root_or_app / "sample_documents"
+        if (root_or_app / "sample_documents").exists()
+        else root_or_app.parent / "sample_documents"
+    )
+
     # Use TEST_DATABASE_URL if provided (e.g. Postgres in Docker), otherwise isolated SQLite file
     db_url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test_cipher.db'}"
     return Settings(
         DATABASE_URL=db_url,
         LOCAL_STORAGE_DIR=str(storage_dir),
         EVALUATION_REPORTS_DIR=str(reports_dir),
-        SAMPLE_DOCUMENTS_DIR=str(Path(__file__).resolve().parents[2] / "sample_documents"),
+        EVALUATION_DATASETS_DIR=eval_ds_dir,
+        SAMPLE_DOCUMENTS_DIR=sample_dir,
         WORKER_MAX_CONCURRENCY=1,
         JOB_MAX_RETRIES=2,
         OCR_PRIMARY_ENGINE="tesseract",
         OCR_PAGE_TEXT_MIN_CHARS=50,
+        LLM_PROVIDER="",
     )
 
 
@@ -108,6 +122,9 @@ def test_settings(tmp_path: Path) -> Settings:
 def db_session_factory(test_settings: Settings) -> Generator[sessionmaker[Session], None, None]:
     connect_args = {"check_same_thread": False} if test_settings.DATABASE_URL.startswith("sqlite") else {}
     engine = create_engine(test_settings.DATABASE_URL, connect_args=connect_args)
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     factory = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)

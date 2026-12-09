@@ -2,7 +2,7 @@
 fastapi==0.115.6
 uvicorn[standard]==0.32.1
 python-multipart==0.0.19
-pydantic==2.10.3
+pydantic>=2.10.3,<3
 pydantic-settings==2.6.1
 
 # Database & Migrations
@@ -27,6 +27,12 @@ torchvision==0.20.1+cpu
 easyocr==1.7.2
 paddlepaddle==2.6.2
 paddleocr==2.8.1
+
+# Embeddings, LlamaIndex & LLM SDK (Phase 2, CPU-only)
+sentence-transformers==3.4.1
+llama-index-core==0.12.52.post1
+llama-index-embeddings-huggingface==0.5.5
+google-genai==1.75.0
 
 # Testing & Linting
 pytest==8.3.4

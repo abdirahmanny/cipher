@@ -54,6 +54,32 @@ class Settings(BaseSettings):
     # Sample & evaluation paths
     SAMPLE_DOCUMENTS_DIR: str = "../sample_documents"
     EVALUATION_REPORTS_DIR: str = "../evaluation/reports"
+    EVALUATION_DATASETS_DIR: str = "../evaluation/datasets"
+
+    # Chunking & Embeddings (Phase 2)
+    HF_EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    HF_EMBEDDING_DIM: int = Field(default=384, ge=64, le=4096)
+    HF_EMBEDDING_VERSION: str = "bge-small-en-v1.5-norm-v1"
+    HF_DEVICE: str = "cpu"
+    EMBEDDING_BATCH_SIZE: int = Field(default=16, ge=1, le=128)
+    CHUNK_SIZE_TOKENS: int = Field(default=480, ge=64, le=512)
+    CHUNK_OVERLAP_TOKENS: int = Field(default=64, ge=0, le=256)
+    CHUNKING_VERSION: str = "llama_sentence_480_64_v1"
+
+    # Retrieval & RAG Generation (Phase 2)
+    RAG_TOP_K_DEFAULT: int = Field(default=5, ge=1, le=50)
+    RAG_MIN_SIMILARITY_DEFAULT: float = Field(default=0.35, ge=0.0, le=1.0)
+    RAG_MAX_CONTEXT_TOKENS: int = Field(default=2200, ge=256, le=16000)
+    RAG_MAX_QUERY_CHARS: int = Field(default=1500, ge=10, le=10000)
+
+    # LLM Provider (Zero-Cost Options: gemini | ollama | mock | "")
+    LLM_PROVIDER: str = ""
+    LLM_REQUEST_TIMEOUT_SECONDS: int = Field(default=30, ge=5, le=180)
+    LLM_MAX_RETRIES: int = Field(default=2, ge=0, le=5)
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3.2:3b"
 
     # Default development workspace (not production authentication)
     DEFAULT_WORKSPACE_ID: str = "00000000-0000-0000-0000-000000000001"

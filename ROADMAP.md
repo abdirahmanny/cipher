@@ -37,24 +37,25 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 2 — Core RAG *(Next — Awaiting Approval)*
+## Phase 2 — Core RAG *(Completed)*
 
 - **Dependencies**: Phase 1 approved; PostgreSQL 16 + `pgvector` running locally via Docker Compose.
 - **Deliverables**:
-  - SQLAlchemy 2.0 models + Alembic initial migration covering core schema (workspaces, documents, pages, segments, metadata, chunks, jobs, conversations, messages, citations).
-  - Structure-aware chunking via LlamaIndex preserving document/segment/page/metadata links.
-  - Local Hugging Face `BAAI/bge-small-en-v1.5` (384-dim) embedding service with singleton model caching and model-version tracking.
-  - Vector similarity retrieval scoped by `workspace_id`.
-  - `LLMProvider` abstraction with `GeminiProvider` (free tier) and `OllamaProvider` (local fallback).
-  - Basic grounded response generation with page-level citations and insufficient-evidence handling.
+  - Alembic migration `0002_phase2_rag` adding indexing status columns on `documents`, canonical `document_chunks` (`vector(384)` + GIN `search_tsv`), `conversations`, `messages`, and `citations`.
+  - Segment-aware token chunking via LlamaIndex `SentenceSplitter` (`480` tokens, `64` overlap) preserving document/segment/page/metadata provenance and SHA-256 content hashes.
+  - Local Hugging Face `BAAI/bge-small-en-v1.5` (384-dim CPU) `EmbeddingProvider` + `CipherLlamaIndexEmbedding` with singleton caching and persistent `huggingface_cache` volume.
+  - Exact cosine vector similarity retrieval scoped by `workspace_id` + `CipherLlamaIndexRetriever`.
+  - `LLMProvider` abstraction with `GeminiProvider` (`google-genai`), `OllamaProvider` (local HTTP), and `MockLLMProvider` (tests-only).
+  - Evidence-grounded QA (`RAGService`) with `<UNTRUSTED_SOURCE>` prompt hardening, context token budgets, insufficient-evidence handling, and structural citation validation.
+  - 22-question evaluation dataset (`evaluation/datasets/phase2_rag_eval.json`) and 34-test Pytest suite verified against PostgreSQL 16 + `pgvector`.
 - **Acceptance Criteria**:
-  - End-to-end ingestion-to-query flow persists chunks/embeddings in `pgvector` and returns answers with page citations.
-  - Switching between Gemini and Ollama requires only configuration changes.
-  - Tests verify workspace isolation and Pydantic response validation.
+  - End-to-end ingestion-to-query flow persists chunks/embeddings in `pgvector` and returns answers with DB-resolved page citations. *(Met)*
+  - Switching between Gemini and Ollama requires only configuration changes; unconfigured LLM returns explicit `503`. *(Met)*
+  - Tests verify workspace isolation, citation integrity, prompt-injection hardening, and Pydantic validation (34/34 passing). *(Met)*
 
 ---
 
-## Phase 3 — Advanced RAG & Retrieval Benchmarking
+## Phase 3 — Advanced RAG & Retrieval Benchmarking *(Next — Awaiting Approval)*
 
 - **Dependencies**: Phase 2 approved.
 - **Deliverables**:

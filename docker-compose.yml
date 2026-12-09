@@ -47,6 +47,21 @@ services:
       AUTO_RECOVER_INTERRUPTED_JOBS: ${AUTO_RECOVER_INTERRUPTED_JOBS:-true}
       SAMPLE_DOCUMENTS_DIR: /app/sample_documents
       EVALUATION_REPORTS_DIR: /app/evaluation/reports
+      EVALUATION_DATASETS_DIR: /app/evaluation/datasets
+      HF_HOME: /root/.cache/huggingface
+      HF_EMBEDDING_MODEL: ${HF_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      HF_EMBEDDING_DIM: ${HF_EMBEDDING_DIM:-384}
+      HF_DEVICE: ${HF_DEVICE:-cpu}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-16}
+      CHUNK_SIZE_TOKENS: ${CHUNK_SIZE_TOKENS:-480}
+      CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-64}
+      CHUNKING_VERSION: ${CHUNKING_VERSION:-llama_sentence_480_64_v1}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_REQUEST_TIMEOUT_SECONDS: ${LLM_REQUEST_TIMEOUT_SECONDS:-30}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
     ports:
       - "8000:8000"
     volumes:
@@ -57,6 +72,7 @@ services:
       - local_storage_data:/app/local_storage
       - paddleocr_cache:/root/.paddleocr
       - easyocr_cache:/root/.EasyOCR
+      - huggingface_cache:/root/.cache/huggingface
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
       interval: 10s
@@ -68,3 +84,4 @@ volumes:
   local_storage_data:
   paddleocr_cache:
   easyocr_cache:
+  huggingface_cache:

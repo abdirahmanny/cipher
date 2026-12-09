@@ -84,24 +84,25 @@
 - `compliance/`: Deterministic rule engine evaluating `MISSING_REQUIRED_METADATA`, `INVALID_DATE_FORMAT`, `EXPIRED_DOCUMENT`, `OVERDUE_REVIEW` (configurable demonstration policy defaulting to `demo_max_document_age_years=3`), `MISSING_APPROVAL_INFO`, `DATE_INCONSISTENCY`, `INCONSISTENT_IDENTIFIERS`, `CONFLICTING_METADATA`, and `AMBIGUOUS_SEGMENT_OR_CLASSIFICATION`. Supports `OPEN`/`APPROVED`/`REJECTED`/`CORRECTED` human review and explicitly disclaims legal authority.
 - `benchmark/`: Reproducible sequential OCR benchmarking computing CER, WER, latency, and failure rate (and explicitly reporting layout recovery as unavailable unless layout ground truth exists).
 
-### 3.4 Retrieval & Generation Services
-- **Chunking & Indexing**: LlamaIndex structure-aware chunking preserving `document_id`, `segment_id`, `page_number`, section headers, and extracted metadata.
-- **Embeddings**: Local Hugging Face `BAAI/bge-small-en-v1.5` via `sentence-transformers` / `llama-index-embeddings-huggingface` (**384 dimensions**, ~33.4M params). Embedding model name and version are stored on chunks/index metadata to support safe reindexing.
-- **Vector + Keyword Persistence**: PostgreSQL + `pgvector` (`vector(384)`) + PostgreSQL Full-Text Search (`tsvector` + GIN index).
-  - *Important design choice*: Manage the canonical `document_chunks` table via SQLAlchemy + Alembic rather than allowing LlamaIndex `PGVectorStore` to create isolated `data_*` tables with divergent schemas. LlamaIndex orchestrates chunking, query pipelines, and retrievers over our unified schema (or via a clean adapter).
-- **Hybrid Retrieval**:
-  1. Pre-filter by `workspace_id` and user metadata filters.
-  2. Dense vector similarity search (`pgvector` cosine distance).
-  3. Keyword search (`websearch_to_tsquery` / `ts_rank_cd`).
-  4. Reciprocal Rank Fusion (RRF).
-  5. Cross-encoder reranking via local `BAAI/bge-reranker-base` (~278M params).
-- **LLM Abstraction (`generation/`)**:
-  - `LLMProvider` interface returning validated structured outputs + latency + token counts.
-  - `GeminiProvider`: Free-tier Google AI Studio API (`google-genai`), strict timeouts, retry/backoff on `429`, **zero sensitive data policy**.
-  - `OllamaProvider`: Local HTTP fallback (`http://localhost:11434`) for completely offline or privacy-sensitive runs.
-- **Citation Verification**:
-  - Structural check: referenced `document_id`, `page_number`, and `chunk_id` exist, belong to the active `workspace_id`, and appeared in the retrieved context.
-  - Grounding check: deterministic overlap + optional evaluator scoring to flag unsupported claims or insufficient evidence.
+### 3.4 Retrieval & Generation Services (Phase 2 Implemented; Hybrid/Rerank Planned Phase 3)
+- **Chunking & Indexing (`chunking/`, `indexing/`)**:
+  - `DocumentChunkingService` wraps LlamaIndex `SentenceSplitter` with the `BAAI/bge-small-en-v1.5` Hugging Face tokenizer (`CHUNK_SIZE_TOKENS=480`, `CHUNK_OVERLAP_TOKENS=64`) over `DocumentSegment` boundaries, mapping chunk character spans to exact `page_numbers` and deterministic SHA-256 content hashes.
+  - `IndexingService` tracks `indexing_status` (`NOT_INDEXED | QUEUED | INDEXING | INDEXED | FAILED`) independently from Phase 1 extraction status, skips unchanged content digests, generates all embeddings before atomic DB replacement, and preserves prior valid chunks on failure.
+- **Embeddings (`embeddings/`)**:
+  - `EmbeddingProvider` interface implemented by singleton CPU `BGEEmbeddingProvider` (`BAAI/bge-small-en-v1.5`, **384 dimensions**, L2-normalized, BGE query prefix `"Represent this sentence for searching relevant passages: "`, configurable `EMBEDDING_BATCH_SIZE=16`), exposed to LlamaIndex via `CipherLlamaIndexEmbedding` without double-loading weights.
+- **Vector + Keyword Persistence**:
+  - Canonical `document_chunks` table managed via SQLAlchemy + Alembic (`0002_phase2_rag`) with `vector(384)` embeddings, `search_tsv` (`tsvector` + GIN index ready for Phase 3), chunking/embedding versions, and metadata snapshots—avoiding redundant LlamaIndex `PGVectorStore` `data_*` tables.
+- **Semantic Retrieval (`retrieval/`)**:
+  - Phase 2 implements exact `pgvector` cosine similarity search (`similarity_score = 1 - cosine_distance`) pre-filtered by `workspace_id`, `indexing_status == 'INDEXED'`, and optional document/metadata filters, wrapped in `CipherLlamaIndexRetriever` (`BaseRetriever`).
+  - *Phase 3 (Deferred)*: Keyword FTS (`websearch_to_tsquery` / `ts_rank_cd`), Reciprocal Rank Fusion (RRF), and cross-encoder reranking via `BAAI/bge-reranker-base`.
+- **LLM Abstraction (`llm/`)**:
+  - `LLMProvider` interface returning validated Pydantic outputs + latency + token usage:
+    - `GeminiProvider`: Free-tier Google AI Studio API (`google-genai`), request timeouts, bounded retries on `429`/transient errors, zero confidential data policy.
+    - `OllamaProvider`: Optional local HTTP adapter (`OLLAMA_BASE_URL/api/chat`), no auto-pulling of models.
+    - `MockLLMProvider`: Deterministic test-only adapter (never substituted silently when real providers are unconfigured).
+- **Evidence-Grounded QA & Structural Citation Verification (`rag/`)**:
+  - `RAGService` assembles retrieved chunks into escaped `<UNTRUSTED_SOURCE>` blocks within `RAG_MAX_CONTEXT_TOKENS=2200` using LlamaIndex `PromptTemplate`, short-circuits on insufficient evidence, validates citations strictly against retrieved workspace chunks (rejecting hallucinated/cross-workspace chunk IDs and resolving titles/pages from PostgreSQL), and persists single-turn interactions in `conversations`, `messages`, and `citations`.
+  - *Phase 3 (Deferred)*: Semantic grounding / passage-support entailment checks.
 
 ---
 

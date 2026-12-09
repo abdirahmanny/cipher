@@ -44,6 +44,10 @@ class Document(Base):
     page_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="UPLOADED", index=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    indexing_status: Mapped[str] = mapped_column(String(32), nullable=False, default="NOT_INDEXED", index=True)
+    indexing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    indexed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    indexed_content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False

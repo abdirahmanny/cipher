@@ -56,6 +56,20 @@ def health_check(
         detail=f"max_concurrency={settings.WORKER_MAX_CONCURRENCY}, active={active_jobs}",
     )
 
+    components["embeddings"] = HealthComponent(
+        status="ok",
+        detail=f"model={settings.HF_EMBEDDING_MODEL}, dim={settings.HF_EMBEDDING_DIM}, device={settings.HF_DEVICE}",
+    )
+
+    llm_prov = (settings.LLM_PROVIDER or "").strip().lower()
+    if not llm_prov:
+        llm_status, llm_detail = "unconfigured", "LLM_PROVIDER not set (semantic search active)"
+    elif llm_prov == "gemini" and not settings.GEMINI_API_KEY.strip():
+        llm_status, llm_detail = "unconfigured", f"provider=gemini, model={settings.GEMINI_MODEL} (GEMINI_API_KEY missing)"
+    else:
+        llm_status, llm_detail = "configured", f"provider={llm_prov}"
+    components["llm"] = HealthComponent(status=llm_status, detail=llm_detail)
+
     return HealthResponse(
         status=overall,
         app_name=settings.APP_NAME,

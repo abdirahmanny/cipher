@@ -16,7 +16,9 @@ from app.repositories.document_repo import DocumentRepository
 from app.repositories.job_repo import JobRepository
 from app.services.classification.service import ClassificationService
 from app.services.compliance.service import ComplianceService
+from app.services.embeddings.base import EmbeddingProvider
 from app.services.extraction.service import ExtractionService
+from app.services.indexing.service import IndexingService
 from app.services.ingestion.storage import LocalStorageBackend
 from app.services.metadata.service import MetadataExtractionService
 from app.services.segmentation.service import SegmentationService
@@ -25,13 +27,15 @@ logger = get_logger(__name__)
 
 
 class DocumentPipelineOrchestrator:
-    """Executes the end-to-end Phase 1 document intelligence pipeline for a job."""
+    """Executes the end-to-end Phase 1 + Phase 2 document intelligence and indexing pipeline."""
 
     def __init__(
         self,
         db: Session,
         settings: Settings,
         storage: LocalStorageBackend,
+        *,
+        embedding_provider: EmbeddingProvider | None = None,
     ) -> None:
         self.db = db
         self.settings = settings
@@ -44,6 +48,7 @@ class DocumentPipelineOrchestrator:
         self.classifier = ClassificationService()
         self.metadata_extractor = MetadataExtractionService()
         self.compliance_engine = ComplianceService(db, settings)
+        self.embedding_provider = embedding_provider
 
     def run_job(self, job_id: uuid.UUID) -> ProcessingJob:
         token = job_id_ctx.set(str(job_id))
@@ -56,6 +61,28 @@ class DocumentPipelineOrchestrator:
             doc = self.doc_repo.get_by_id(job.workspace_id, job.document_id)
             if doc is None:
                 raise ValueError(f"Document {job.document_id} not found in workspace {job.workspace_id}")
+
+            # Support index-only jobs for already-processed Phase 1 documents
+            if job.stage in ("INDEX_ONLY", "INDEX_FORCE"):
+                force_reindex = job.stage == "INDEX_FORCE"
+                self.job_repo.mark_running(job, stage="INDEX")
+                self.db.commit()
+                indexer = IndexingService(
+                    self.db,
+                    self.settings,
+                    embedding_provider=self.embedding_provider,
+                )
+                outcome = indexer.index_document(doc.workspace_id, doc.id, force=force_reindex)
+                timings["chunk_ms"] = outcome.chunking_ms
+                timings["embed_ms"] = outcome.embedding_ms
+                job.stage = "COMPLETE"
+                job.status = "SUCCEEDED"
+                job.stage_timings = timings
+                job.completed_at = datetime.now(UTC)
+                job.error_message = None
+                job.error_trace = None
+                self.db.commit()
+                return job
 
             self.job_repo.mark_running(job, stage="EXTRACT")
             self.doc_repo.update_status(doc, "PROCESSING", error_message=None)
@@ -221,11 +248,28 @@ class DocumentPipelineOrchestrator:
                 )
             timings["compliance_ms"] = round((time.perf_counter() - t4) * 1000.0, 2)
 
-            # 6. Finalize
+            # 6. Persist Phase 1 results before indexing so extraction/compliance never roll back
             needs_review = any(s.needs_review for s in db_segments) or len(finding_candidates) > 0
             doc.page_count = len(extracted_pages)
             doc.status = "NEEDS_REVIEW" if needs_review else "PROCESSED"
             doc.error_message = None
+            self.db.commit()
+
+            # 7. Phase 2 Chunking + Embedding + Vector Persistence
+            if any(p.extracted_text.strip() for p in extracted_pages):
+                job.stage = "INDEX"
+                self.db.commit()
+                indexer = IndexingService(
+                    self.db,
+                    self.settings,
+                    embedding_provider=self.embedding_provider,
+                )
+                outcome = indexer.index_document(doc.workspace_id, doc.id, force=False)
+                timings["chunk_ms"] = outcome.chunking_ms
+                timings["embed_ms"] = outcome.embedding_ms
+            else:
+                doc.indexing_status = "NOT_INDEXED"
+                doc.indexing_error = "No extracted text available for indexing."
 
             job.stage = "COMPLETE"
             job.status = "SUCCEEDED"
@@ -262,7 +306,7 @@ class DocumentPipelineOrchestrator:
                 job.stage_timings = timings
                 job.completed_at = datetime.now(UTC)
                 doc = self.doc_repo.get_by_id(job.workspace_id, job.document_id)
-                if doc is not None:
+                if doc is not None and doc.status in ("QUEUED", "PROCESSING", "UPLOADED"):
                     doc.status = "FAILED"
                     doc.error_message = str(exc)[:1000]
                 self.db.commit()

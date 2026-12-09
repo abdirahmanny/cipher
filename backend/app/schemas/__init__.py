@@ -23,6 +23,19 @@ from app.schemas.document import (
     ExtractedFieldSchema,
 )
 from app.schemas.job import ProcessingJobRead
+from app.schemas.rag import (
+    DocumentChunkRead,
+    DocumentIndexingStatusRead,
+    RAGCitationRead,
+    RAGQueryRequest,
+    RAGQueryResponse,
+    RetrievalEvalItemResult,
+    RetrievalEvaluationRequest,
+    RetrievalEvaluationRunRead,
+    RetrievedChunkRead,
+    SemanticSearchRequest,
+    SemanticSearchResponse,
+)
 from app.schemas.workspace import WorkspaceCreate, WorkspaceRead
 
 __all__ = [
@@ -50,4 +63,15 @@ __all__ = [
     "OCREngineSummary",
     "OCRBenchmarkItemResult",
     "OCRBenchmarkRunRead",
+    "DocumentIndexingStatusRead",
+    "DocumentChunkRead",
+    "SemanticSearchRequest",
+    "RetrievedChunkRead",
+    "SemanticSearchResponse",
+    "RAGQueryRequest",
+    "RAGCitationRead",
+    "RAGQueryResponse",
+    "RetrievalEvaluationRequest",
+    "RetrievalEvalItemResult",
+    "RetrievalEvaluationRunRead",
 ]
