@@ -31,9 +31,9 @@ from app.services.pipeline.orchestrator import DocumentPipelineOrchestrator
 DEMO_PASSWORD = "CipherDevDemo!2026"
 
 DEV_ACCOUNTS = (
-    ("owner@cipher.local", "Elena Vance (Demo Owner)", WorkspaceRole.OWNER.value),
-    ("analyst@cipher.local", "Marcus Sterling (Demo Analyst)", WorkspaceRole.ANALYST.value),
-    ("viewer@cipher.local", "Priya Nair (Demo Viewer)", WorkspaceRole.VIEWER.value),
+    ("owner@cipher.local", "Minato", WorkspaceRole.OWNER.value),
+    ("analyst@cipher.local", "Light Yagami", WorkspaceRole.ANALYST.value),
+    ("viewer@cipher.local", "Thorfinn", WorkspaceRole.VIEWER.value),
 )
 
 
@@ -70,6 +70,8 @@ def seed_demo() -> None:
                     display_name=display_name,
                     password_hash=hash_password(DEMO_PASSWORD),
                 )
+            elif user.display_name != display_name:
+                user.display_name = display_name
             seeded_users[email] = user
         db.flush()
 

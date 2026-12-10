@@ -87,9 +87,9 @@
    docker compose exec backend python /app/scripts/seed_phase4_demo.py
    ```
    Development-only accounts seeded for `cipher-demo`:
-   - **Owner**: `owner@cipher.local` / `CipherDevDemo!2026`
-   - **Analyst**: `analyst@cipher.local` / `CipherDevDemo!2026`
-   - **Viewer**: `viewer@cipher.local` / `CipherDevDemo!2026`
+   - **Owner (Minato)**: `owner@cipher.local` / `CipherDevDemo!2026`
+   - **Analyst (Light Yagami)**: `analyst@cipher.local` / `CipherDevDemo!2026`
+   - **Viewer (Thorfinn)**: `viewer@cipher.local` / `CipherDevDemo!2026`
 
 5. **Open the application**:
    - Web UI: `http://localhost:3000` (proxies `/api/v1/*` same-origin to `cipher_backend`)

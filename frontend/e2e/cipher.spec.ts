@@ -139,6 +139,7 @@ test.describe.serial("Cipher Phase 4 Full-Stack End-to-End Verification", () => 
     await page.getByRole("button", { name: /Sign In/i }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("complementary").getByText("VIEWER", { exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary").getByText("Thorfinn", { exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Documents", exact: true }).click();
     await expect(page.getByRole("button", { name: /Select PDF Files/i })).toHaveCount(0);
@@ -158,12 +159,23 @@ test.describe.serial("Cipher Phase 4 Full-Stack End-to-End Verification", () => 
     await page.getByRole("button", { name: /Sign Out/i }).click();
     await expect(page).toHaveURL("/login");
 
+    // 11b. Log in as Analyst and verify display name & role badge
+    await page.locator("#email").fill("analyst@cipher.local");
+    await page.locator("#password").fill("CipherDevDemo!2026");
+    await page.getByRole("button", { name: /Sign In/i }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("complementary").getByText("ANALYST", { exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary").getByText("Light Yagami", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: /Sign Out/i }).click();
+    await expect(page).toHaveURL("/login");
+
     // 12. Log in as Demo Owner and capture clean screenshots of every major view
     await page.locator("#email").fill("owner@cipher.local");
     await page.locator("#password").fill("CipherDevDemo!2026");
     await page.getByRole("button", { name: /Sign In/i }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("complementary").getByText("OWNER", { exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary").getByText("Minato", { exact: true })).toBeVisible();
     await expect(page.getByText("Total Documents")).toBeVisible();
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(ARTIFACT_DIR, "e2e-overview.png"), fullPage: false });
@@ -202,7 +214,10 @@ test.describe.serial("Cipher Phase 4 Full-Stack End-to-End Verification", () => 
 
     await page.getByRole("link", { name: "Workspace Settings", exact: true }).click();
     await expect(page.getByText(/Workspace Audit History/i)).toBeVisible();
-    await expect(page.getByRole("cell", { name: "owner@cipher.local" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "owner@cipher.local", exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Minato", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Light Yagami", exact: true })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "Thorfinn", exact: true })).toBeVisible();
     await page.screenshot({ path: path.join(ARTIFACT_DIR, "e2e-settings.png"), fullPage: false });
   });
 });

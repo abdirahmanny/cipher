@@ -130,9 +130,9 @@ export default function LoginPage() {
             When seeded locally via <code className="font-mono">seed_phase4_demo.py</code>, test RBAC roles on <code className="font-mono">cipher-demo</code>:
           </p>
           <ul className="mt-2 space-y-1 font-mono text-[11px] text-text-secondary">
-            <li>owner@cipher.local (Owner)</li>
-            <li>analyst@cipher.local (Analyst)</li>
-            <li>viewer@cipher.local (Viewer)</li>
+            <li>Minato — owner@cipher.local (Owner)</li>
+            <li>Light Yagami — analyst@cipher.local (Analyst)</li>
+            <li>Thorfinn — viewer@cipher.local (Viewer)</li>
           </ul>
           <p className="mt-1.5 text-[11px] text-text-muted">
             Use the password configured in <code className="font-mono">scripts/seed_phase4_demo.py</code>. Cipher is a portfolio tool and makes no legally authoritative decisions.
