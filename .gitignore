@@ -80,6 +80,7 @@ logs/
 evaluation/reports/*.tmp.*
 evaluation/reports/ocr_benchmark_*
 evaluation/reports/rag_eval_*
+evaluation/reports/phase3_comparative_*
 
 # OS & Editors
 .DS_Store

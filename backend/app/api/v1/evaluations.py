@@ -10,10 +10,14 @@ from app.core.exceptions import NotFoundError
 from app.repositories.evaluation_repo import EvaluationRepository
 from app.schemas.common import PaginatedResponse
 from app.schemas.rag import (
+    ComparativeEvaluationRequest,
+    ComparativeEvaluationRunRead,
     RetrievalEvalItemResult,
     RetrievalEvaluationRequest,
     RetrievalEvaluationRunRead,
+    StrategyBenchmarkMetrics,
 )
+from app.services.benchmark.comparative_evaluation import ComparativeEvaluationService
 from app.services.benchmark.rag_evaluation import RAGEvaluationService
 
 router = APIRouter(prefix="/evaluations", tags=["evaluations"])
@@ -121,3 +125,79 @@ def get_retrieval_evaluation_run(
         created_at=run.created_at,
         items=[RetrievalEvalItemResult.model_validate(v) for v in grouped.values()],
     )
+
+
+def _comp_run_to_read(run) -> ComparativeEvaluationRunRead:
+    raw_summaries = (run.summary_metrics or {}).get("strategy_summaries", {})
+    parsed_summaries = {
+        k: StrategyBenchmarkMetrics.model_validate(v) for k, v in raw_summaries.items()
+    }
+    return ComparativeEvaluationRunRead(
+        id=run.id,
+        workspace_id=run.workspace_id,
+        suite=run.suite,
+        dataset_version=run.dataset_version,
+        config_snapshot=run.config_snapshot or {},
+        strategy_summaries=parsed_summaries,
+        summary_metrics=run.summary_metrics or {},
+        status=run.status,
+        created_at=run.created_at,
+    )
+
+
+@router.post("/comparative", response_model=ComparativeEvaluationRunRead)
+def run_comparative_evaluation(
+    payload: ComparativeEvaluationRequest,
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+) -> ComparativeEvaluationRunRead:
+    service = ComparativeEvaluationService(db, settings)
+    run, _summaries = service.run_comparative(
+        workspace_id=workspace_id,
+        strategies=payload.strategies,
+        top_k_values=payload.top_k_values,
+        final_top_k=payload.final_top_k,
+        keyword_candidates=payload.keyword_candidates,
+        vector_candidates=payload.vector_candidates,
+        rrf_k=payload.rrf_k,
+        rerank_candidates=payload.rerank_candidates,
+        dataset_path=payload.dataset_path,
+        save_report=True,
+    )
+    return _comp_run_to_read(run)
+
+
+@router.get("/comparative", response_model=PaginatedResponse[ComparativeEvaluationRunRead])
+def list_comparative_evaluations(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> PaginatedResponse[ComparativeEvaluationRunRead]:
+    repo = EvaluationRepository(db)
+    runs, total = repo.list_runs(
+        suite="retrieval_phase3_comparative",
+        workspace_id=workspace_id,
+        limit=limit,
+        offset=offset,
+    )
+    return PaginatedResponse[ComparativeEvaluationRunRead](
+        items=[_comp_run_to_read(r) for r in runs],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )
+
+
+@router.get("/comparative/{run_id}", response_model=ComparativeEvaluationRunRead)
+def get_comparative_evaluation(
+    run_id: uuid.UUID,
+    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    db: Session = Depends(get_db),
+) -> ComparativeEvaluationRunRead:
+    repo = EvaluationRepository(db)
+    run = repo.get_run(run_id)
+    if run is None or (run.workspace_id is not None and run.workspace_id != workspace_id):
+        raise NotFoundError(f"Comparative evaluation run '{run_id}' not found.")
+    return _comp_run_to_read(run)

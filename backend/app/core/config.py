@@ -66,18 +66,40 @@ class Settings(BaseSettings):
     CHUNK_OVERLAP_TOKENS: int = Field(default=64, ge=0, le=256)
     CHUNKING_VERSION: str = "llama_sentence_480_64_v1"
 
-    # Retrieval & RAG Generation (Phase 2)
+    # Retrieval & RAG Generation (Phase 2 & Phase 3)
     RAG_TOP_K_DEFAULT: int = Field(default=5, ge=1, le=50)
     RAG_MIN_SIMILARITY_DEFAULT: float = Field(default=0.35, ge=0.0, le=1.0)
     RAG_MAX_CONTEXT_TOKENS: int = Field(default=2200, ge=256, le=16000)
     RAG_MAX_QUERY_CHARS: int = Field(default=1500, ge=10, le=10000)
+
+    # Phase 3 Advanced Retrieval, RRF & Reranking
+    RETRIEVAL_DEFAULT_STRATEGY: Literal[
+        "keyword", "vector", "metadata_filtered", "hybrid_rrf", "hybrid_rerank"
+    ] = "hybrid_rerank"
+    RETRIEVAL_KEYWORD_CANDIDATES: int = Field(default=20, ge=1, le=100)
+    RETRIEVAL_VECTOR_CANDIDATES: int = Field(default=20, ge=1, le=100)
+    RETRIEVAL_RRF_K: int = Field(default=60, ge=1, le=500)
+    FTS_TEXT_SEARCH_CONFIG: str = "english"
+    RERANKER_ENABLED: bool = True
+    HF_RERANKER_MODEL: str = "BAAI/bge-reranker-base"
+    RERANKER_VERSION: str = "bge-reranker-base-v1"
+    RERANKER_CANDIDATE_COUNT: int = Field(default=15, ge=1, le=50)
+    RERANKER_BATCH_SIZE: int = Field(default=4, ge=1, le=32)
+    RERANKER_MAX_LENGTH: int = Field(default=512, ge=64, le=1024)
+    RAG_DEDUP_SIMILARITY_THRESHOLD: float = Field(default=0.90, ge=0.5, le=1.0)
+    RAG_ADJACENT_CHUNK_WINDOW: int = Field(default=1, ge=0, le=2)
+
+    # Phase 3 Semantic Citation Verification & External Budget
+    SEMANTIC_VERIFICATION_MODE: Literal["hybrid", "deterministic", "disabled"] = "hybrid"
+    RAG_MAX_CORRECTION_ATTEMPTS: int = Field(default=1, ge=0, le=2)
+    EXTERNAL_EVAL_REQUEST_BUDGET: int = Field(default=40, ge=1, le=500)
 
     # LLM Provider (Zero-Cost Options: gemini | ollama | mock | "")
     LLM_PROVIDER: str = ""
     LLM_REQUEST_TIMEOUT_SECONDS: int = Field(default=30, ge=5, le=180)
     LLM_MAX_RETRIES: int = Field(default=2, ge=0, le=5)
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2:3b"
 

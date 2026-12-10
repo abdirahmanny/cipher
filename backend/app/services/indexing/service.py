@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import func
+from sqlalchemy import func, literal_column
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -167,6 +167,24 @@ class IndexingService:
 
             db_chunks: list[DocumentChunk] = []
             for cand, vec in zip(candidates, embed_res.vectors, strict=True):
+                snap = cand.metadata_snapshot or {}
+                id_rev_text = " ".join(
+                    str(snap.get(k) or "") for k in ("doc_identifier", "revision_number")
+                ).strip()
+                meta_text = " ".join(
+                    str(snap.get(k) or "")
+                    for k in ("title", "organization", "vendor_name", "manufacturer")
+                ).strip()
+                if is_postgres:
+                    tsv_expr = (
+                        func.setweight(func.to_tsvector("simple", id_rev_text), literal_column("'A'"))
+                        .op("||")(func.setweight(func.to_tsvector("english", meta_text), literal_column("'B'")))
+                        .op("||")(func.setweight(func.to_tsvector("english", cand.chunk_text), literal_column("'C'")))
+                        .op("||")(func.setweight(func.to_tsvector("simple", cand.chunk_text), literal_column("'D'")))
+                    )
+                else:
+                    tsv_expr = f"{id_rev_text} {meta_text} {cand.chunk_text}".strip()
+
                 db_chunks.append(
                     DocumentChunk(
                         id=cand.chunk_id,
@@ -186,11 +204,7 @@ class IndexingService:
                         embedding_version=embed_res.model_version,
                         metadata_snapshot=cand.metadata_snapshot,
                         embedding=vec,
-                        search_tsv=(
-                            func.to_tsvector("english", cand.chunk_text)
-                            if is_postgres
-                            else cand.chunk_text
-                        ),
+                        search_tsv=tsv_expr,
                     )
                 )
 

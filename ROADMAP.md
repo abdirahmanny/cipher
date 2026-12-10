@@ -55,22 +55,23 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 3 — Advanced RAG & Retrieval Benchmarking *(Next — Awaiting Approval)*
+## Phase 3 — Advanced RAG & Retrieval Benchmarking *(Completed)*
 
 - **Dependencies**: Phase 2 approved.
-- **Deliverables**:
-  - PostgreSQL Full-Text Search (`tsvector` + GIN index) on `document_chunks`.
-  - Modular retrieval strategies: keyword-only, vector-only, metadata-filtered, hybrid with Reciprocal Rank Fusion (RRF), and cross-encoder reranking with `BAAI/bge-reranker-base`.
-  - Citation verification service separating citation existence/authorization from semantic passage support.
-  - Reproducible retrieval benchmark dataset (synthetic/public regulatory QA + labeled relevant passages).
-  - Evaluation script computing Recall@K, Precision@K, MRR, nDCG, and latency across all 4 retrieval modes.
+- **Implemented Deliverables**:
+  - Weighted PostgreSQL Full-Text Search (`search_tsv` weighted `'simple'` for structured identifiers/revisions + `'english'` for body/metadata, `GIN` index) with parameterized exact/normalized hyphenated-identifier boosting.
+  - Modular retrieval strategies over canonical `document_chunks`: `keyword`, `vector` (Phase 2 baseline preserved), `metadata_filtered` (explicit + deterministic query-analyzed filters), `hybrid_rrf` (Reciprocal Rank Fusion `k=60`), and `hybrid_rerank` (CPU `BAAI/bge-reranker-base`, 15 candidates -> top 5, `batch_size=4`, explicit fallback to `hybrid_rrf`).
+  - Enhanced `ContextSelector` (token-budget enforcement, same-document near-duplicate suppression preserving conflicts across distinct documents, controlled adjacent-chunk expansion, exclusion tracing).
+  - Claim-level `CitationVerifier` separating structural provenance checks from deterministic numeric/date/identifier consistency checks and bounded LLM semantic entailment (`supported`, `partially_supported`, `unsupported`, `contradicted`, `insufficient_evidence`, `verification_unavailable`), plus single-pass bounded correction (`RAG_MAX_CORRECTION_ATTEMPTS=1`).
+  - Persisted `RetrievalTrace` observability (`retrieval_traces` table via Alembic `0003_phase3_advanced_rag`) and REST endpoints (`/api/v1/rag/traces`, `/api/v1/evaluations/comparative`).
+  - 54-question challenging benchmark (`evaluation/datasets/phase3_rag_eval.json`) across 15 synthetic PDFs, comparative 5-strategy benchmark, ablation studies, failure analysis, and budgeted 12-question live Gemini evaluation (`gemini-3.5-flash-lite`).
 - **Acceptance Criteria**:
-  - Retrieval benchmark runs reproducibly and outputs a Markdown/JSON report comparing all 4 retrieval modes without fabricated numbers.
-  - Citation verifier catches fabricated document IDs, invalid page numbers, unauthorized workspace chunks, and unsupported claims.
+  - Comparative benchmark executes reproducibly across all 5 strategies without fabricated metrics (`hybrid_rerank`: MRR `0.9896`, nDCG@5 `0.9906`, Recall@1 `0.8455` vs `vector` baseline MRR `0.8983`, Recall@1 `0.6997`). *(Met)*
+  - Citation verifier catches fabricated chunk IDs, cross-workspace chunks, numeric/date contradictions, and unsupported claims (45/45 tests passing against PostgreSQL 16 + `pgvector`). *(Met)*
 
 ---
 
-## Phase 4 — Full-Stack Application
+## Phase 4 — Full-Stack Application *(Next — Awaiting Approval)*
 
 - **Dependencies**: Phase 3 approved; detailed visual design approved before UI styling.
 - **Deliverables**:

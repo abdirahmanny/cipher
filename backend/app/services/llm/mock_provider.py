@@ -31,6 +31,45 @@ class MockLLMProvider(LLMProvider):
     ) -> None:
         self.forced_response = forced_response
         self.raw_malformed_text = raw_malformed_text
+        self.call_count = 0
+
+    def _mock_verify_claims(self, prompt: str) -> dict:
+        blocks = re.findall(
+            r"Citation #(\d+):\n- claim_text: (.*?)\n- quoted_excerpt: (.*?)\n<SOURCE>(.*?)</SOURCE>",
+            prompt,
+            re.DOTALL,
+        )
+        items = []
+        for idx_str, claim, quote, src in blocks:
+            clean_claim = re.sub(r"\[?\bSRC-\d+\b\]?", " ", claim)
+            src_lower = src.lower()
+            probe = f"{clean_claim} {quote}".lower()
+            words = [w for w in re.findall(r"[a-z0-9]{3,}", probe) if w not in {"based", "retrieved", "source"}]
+            matched = sum(1 for w in words if w in src_lower)
+            nums_probe = set(re.findall(r"(?<![A-Za-z0-9\-/])\d+(?:\.\d+)?%?(?![A-Za-z0-9\-/])", clean_claim))
+            nums_src = set(re.findall(r"(?<![A-Za-z0-9\-/])\d+(?:\.\d+)?%?(?![A-Za-z0-9\-/])", src))
+            unmatched_nums = nums_probe - nums_src
+            if unmatched_nums:
+                status = "contradicted" if nums_src else "unsupported"
+                expl = f"Numeric mismatch in mock verifier: {sorted(unmatched_nums)} not in source."
+            elif matched >= max(1, int(len(words) * 0.45)):
+                status = "supported"
+                expl = "Mock claim verifier matched cited source facts."
+            elif matched > 0:
+                status = "partially_supported"
+                expl = "Mock claim verifier found partial lexical support."
+            else:
+                status = "unsupported"
+                expl = "Mock claim verifier found insufficient lexical overlap."
+            items.append(
+                {
+                    "citation_index": int(idx_str),
+                    "claim_text": claim.strip()[:350],
+                    "semantic_status": status,
+                    "explanation": expl,
+                }
+            )
+        return {"items": items}
 
     def generate_structured(
         self,
@@ -39,7 +78,21 @@ class MockLLMProvider(LLMProvider):
         system_prompt: str,
         response_schema: type[T],
     ) -> LLMGenerationResult:
+        self.call_count += 1
         t0 = time.perf_counter()
+        if response_schema.__name__ == "BatchClaimVerificationDraft":
+            payload = self._mock_verify_claims(prompt)
+            raw = json.dumps(payload)
+            parsed = response_schema.model_validate(payload)
+            return LLMGenerationResult(
+                parsed=parsed,
+                raw_text=raw,
+                provider=self.provider_name,
+                model=self.model_name,
+                latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
+                token_usage={"prompt_tokens": 60, "completion_tokens": 30, "total_tokens": 90},
+            )
+
         if self.raw_malformed_text is not None:
             try:
                 parsed = response_schema.model_validate_json(self.raw_malformed_text)
@@ -53,7 +106,7 @@ class MockLLMProvider(LLMProvider):
                 latency_ms=round((time.perf_counter() - t0) * 1000.0, 2),
             )
 
-        if self.forced_response is not None:
+        if self.forced_response is not None and "Revision Requested" not in prompt:
             raw = json.dumps(self.forced_response)
             parsed = response_schema.model_validate(self.forced_response)
             return LLMGenerationResult(

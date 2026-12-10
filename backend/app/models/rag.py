@@ -131,6 +131,10 @@ class Message(Base):
     token_usage: Mapped[dict[str, Any]] = mapped_column(
         JSONType, nullable=False, default=default_dict
     )
+    verification_summary: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    original_answer: Mapped[str | None] = mapped_column(Text, nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
@@ -140,10 +144,13 @@ class Message(Base):
     citations: Mapped[list["Citation"]] = relationship(
         back_populates="message", cascade="all, delete-orphan"
     )
+    retrieval_trace: Mapped["RetrievalTrace | None"] = relationship(
+        back_populates="message", cascade="all, delete-orphan", uselist=False
+    )
 
 
 class Citation(Base):
-    """Persisted structural citation linking a generated answer to a workspace chunk."""
+    """Persisted structural & semantic citation linking a generated answer to a workspace chunk."""
 
     __tablename__ = "citations"
 
@@ -169,8 +176,60 @@ class Citation(Base):
     verification_status: Mapped[str] = mapped_column(
         String(40), nullable=False, default="valid_reference"
     )
+    claim_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    semantic_status: Mapped[str] = mapped_column(
+        String(40), nullable=False, default="verification_unavailable"
+    )
+    semantic_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    deterministic_checks: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
 
     message: Mapped["Message"] = relationship(back_populates="citations")
+
+
+class RetrievalTrace(Base):
+    """Structured observability record for retrieval stages, ranking transitions, and latencies."""
+
+    __tablename__ = "retrieval_traces"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    workspace_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    message_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("messages.id", ondelete="CASCADE"), nullable=True, unique=True, index=True
+    )
+    strategy: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    applied_filters: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    inferred_filters: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    stage_latencies: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    candidate_counts: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    model_versions: Mapped[dict[str, Any]] = mapped_column(
+        JSONType, nullable=False, default=default_dict
+    )
+    ranking_comparison: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONType, nullable=False, default=default_list
+    )
+    excluded_candidates: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONType, nullable=False, default=default_list
+    )
+    fallback_used: Mapped[bool] = mapped_column(default=False, nullable=False)
+    warnings: Mapped[list[str]] = mapped_column(JSONType, nullable=False, default=default_list)
+    errors: Mapped[list[str]] = mapped_column(JSONType, nullable=False, default=default_list)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utc_now, nullable=False
+    )
+
+    message: Mapped["Message | None"] = relationship(back_populates="retrieval_trace")

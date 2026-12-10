@@ -3,7 +3,7 @@ from app.models.document import Document, DocumentMetadata, DocumentPage, Docume
 from app.models.evaluation import EvaluationResult, EvaluationRun
 from app.models.job import ProcessingJob
 from app.models.ocr import OCRResult
-from app.models.rag import Citation, Conversation, DocumentChunk, Message
+from app.models.rag import Citation, Conversation, DocumentChunk, Message, RetrievalTrace
 from app.models.workspace import Workspace
 
 __all__ = [
@@ -22,4 +22,5 @@ __all__ = [
     "Conversation",
     "Message",
     "Citation",
+    "RetrievalTrace",
 ]

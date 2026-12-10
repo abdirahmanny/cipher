@@ -24,17 +24,24 @@ from app.schemas.document import (
 )
 from app.schemas.job import ProcessingJobRead
 from app.schemas.rag import (
+    ComparativeEvaluationRequest,
+    ComparativeEvaluationRunRead,
     DocumentChunkRead,
     DocumentIndexingStatusRead,
+    MetadataFiltersInput,
     RAGCitationRead,
     RAGQueryRequest,
     RAGQueryResponse,
     RetrievalEvalItemResult,
     RetrievalEvaluationRequest,
     RetrievalEvaluationRunRead,
+    RetrievalStrategy,
+    RetrievalTraceRead,
     RetrievedChunkRead,
     SemanticSearchRequest,
     SemanticSearchResponse,
+    SemanticVerificationStatus,
+    StrategyBenchmarkMetrics,
 )
 from app.schemas.workspace import WorkspaceCreate, WorkspaceRead
 
@@ -65,8 +72,12 @@ __all__ = [
     "OCRBenchmarkRunRead",
     "DocumentIndexingStatusRead",
     "DocumentChunkRead",
+    "RetrievalStrategy",
+    "SemanticVerificationStatus",
+    "MetadataFiltersInput",
     "SemanticSearchRequest",
     "RetrievedChunkRead",
+    "RetrievalTraceRead",
     "SemanticSearchResponse",
     "RAGQueryRequest",
     "RAGCitationRead",
@@ -74,4 +85,7 @@ __all__ = [
     "RetrievalEvaluationRequest",
     "RetrievalEvalItemResult",
     "RetrievalEvaluationRunRead",
+    "ComparativeEvaluationRequest",
+    "StrategyBenchmarkMetrics",
+    "ComparativeEvaluationRunRead",
 ]
