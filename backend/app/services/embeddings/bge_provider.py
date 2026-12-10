@@ -47,7 +47,12 @@ class BGEEmbeddingProvider(EmbeddingProvider):
                     from sentence_transformers import SentenceTransformer
 
                     t0 = time.perf_counter()
-                    model = SentenceTransformer(self.model_name, device=self.device)
+                    try:
+                        model = SentenceTransformer(
+                            self.model_name, device=self.device, local_files_only=True
+                        )
+                    except Exception:
+                        model = SentenceTransformer(self.model_name, device=self.device)
                     model.max_seq_length = self.max_tokens
                     self._model = model
                     load_ms = round((time.perf_counter() - t0) * 1000.0, 2)

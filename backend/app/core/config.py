@@ -103,9 +103,18 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_MODEL: str = "llama3.2:3b"
 
-    # Default development workspace (not production authentication)
+    # Default development workspace & Phase 4 authentication / session controls
     DEFAULT_WORKSPACE_ID: str = "00000000-0000-0000-0000-000000000001"
     DEFAULT_WORKSPACE_NAME: str = "default"
+    SESSION_COOKIE_NAME: str = "cipher_session"
+    CSRF_COOKIE_NAME: str = "cipher_csrf"
+    CSRF_HEADER_NAME: str = "X-CSRF-Token"
+    SESSION_TTL_HOURS: int = Field(default=24, ge=1, le=720)
+    COOKIE_SECURE: bool = False
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
+    LOGIN_RATE_LIMIT_MAX_ATTEMPTS: int = Field(default=10, ge=3, le=100)
+    LOGIN_RATE_LIMIT_WINDOW_SECONDS: int = Field(default=300, ge=30, le=3600)
+    DEMO_SEED_ENABLED: bool = True
 
     @property
     def max_upload_size_bytes(self) -> int:

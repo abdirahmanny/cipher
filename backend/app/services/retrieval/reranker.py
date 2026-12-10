@@ -54,11 +54,19 @@ class BGECrossEncoderReranker(RerankerProvider):
                         from sentence_transformers import CrossEncoder
 
                         t0 = time.perf_counter()
-                        model = CrossEncoder(
-                            self.model_name,
-                            max_length=self.max_length,
-                            device="cpu",
-                        )
+                        try:
+                            model = CrossEncoder(
+                                self.model_name,
+                                max_length=self.max_length,
+                                device="cpu",
+                                local_files_only=True,
+                            )
+                        except Exception:
+                            model = CrossEncoder(
+                                self.model_name,
+                                max_length=self.max_length,
+                                device="cpu",
+                            )
                         load_ms = round((time.perf_counter() - t0) * 1000.0, 2)
                         _RERANKER_MODEL_CACHE[cache_key] = model
                         logger.info(

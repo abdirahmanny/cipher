@@ -1,82 +1,44 @@
-# DESIGN.md — Preliminary Application & UI Design
+# DESIGN.md — Cipher Phase 4 Enterprise Design System
 
-> **Status**: Preliminary functional specification (Phase 0). Detailed visual design (color tokens, typography scale, spacing system, component styling) will be finalized separately prior to Phase 4 frontend implementation.
-
----
-
-## 1. Design Philosophy
-
-**Cipher** is an AI Document Intelligence & Compliance Workbench—not a generic single-box chatbot. The UI prioritizes:
-- **Traceability**: Every extracted metadata field, compliance flag, and RAG claim links back to a concrete document segment and PDF page.
-- **Human-in-the-Loop Control**: Compliance findings require explicit human review (`Approve`, `Reject`, `Correct`) and clearly distinguish deterministic rule flags from AI-assisted suggestions.
-- **Quantitative Transparency**: Model accuracy, OCR trade-offs, and retrieval gains are first-class views in the AI Evaluation Lab.
+> **Status**: Implemented (Phase 4 — Full-Stack Document Intelligence Platform & RBAC).
 
 ---
 
-## 2. Information Architecture & Navigation
+## 1. Visual Direction & Design System
 
-Primary workspace-scoped navigation (left sidebar + top workspace/status bar):
+**Cipher** adopts a quiet, information-dense, technical enterprise aesthetic engineered for compliance analysts, engineers, and technical reviewers—never a generic marketing dashboard or single-box chatbot.
 
-1. **Overview** (`/`) — Operational summary across the active workspace.
-2. **Document Library** (`/documents`) — Ingestion, bundled segment inspection, metadata, and PDF preview.
-3. **Intelligence Workspace** (`/workspace`) — Evidence-grounded Q&A with split-pane PDF citation navigation.
-4. **Compliance Center** (`/compliance`) — Rule configuration, flagged findings queue, and human review workflow.
-5. **AI Evaluation Lab** (`/evaluation`) — OCR, Retrieval, Generation (Ragas), and Compliance benchmark analytics.
-6. **Processing Monitor** (`/jobs`) — Background job pipeline tracking, error logs, and retries.
+### 1.1 Color Tokens (`frontend/tailwind.config.ts` & `src/app/globals.css`)
+- **Canvas**: `#0B0F14` (deep charcoal base)
+- **Primary Surface / Panels**: `#11161D` (`1px solid #1E293B` subtle slate border)
+- **Elevated Surface / Table Headers / Dropdowns**: `#18212C` (`#2E3A4E` strong divider)
+- **Cool-Blue Primary Accent**: `#3B82F6` (hover `#60A5FA`, muted tint `#1D4ED8`)
+- **Typography Contrast**: Primary `#E6EDF7`, Secondary `#94A3B8`, Muted `#64748B`
+- **Semantic Status Colors**:
+  - Verified / Processed / Supported: Emerald (`#10B981` / muted green badges)
+  - Review Required / Partial / Warning: Amber (`#F59E0B`)
+  - High Severity / Unsupported / Contradicted / Failed: Red (`#EF4444`)
 
-Global persistent header controls:
-- Active Workspace selector
-- Active LLM/OCR mode indicator (read-only status badge)
-- User account menu & sign-out
+### 1.2 Typography & Layout Hierarchy
+- **UI Sans**: `Inter` (`--font-inter`) for clean scannable headers, labels, and tables.
+- **Technical Monospace**: `JetBrains Mono` (`--font-mono`) with `tabular-nums` for document identifiers (`COA-NVB-2026-014`), revisions, SHA-256 digests, latency timings, candidate scores, and audit logs.
+- **Motion Discipline**: Restrained transitions (`150ms` sidebar collapse, expandable drawers, modal focus) honoring `@media (prefers-reduced-motion: reduce)` with Recharts bar/scatter animations disabled for crisp instant quantitative inspection.
 
 ---
 
-## 3. Page-by-Page Functional Requirements
+## 2. Information Architecture & Implemented Routes
 
-### 3.1 Overview Dashboard (`/`)
-- **KPI Summary Cards**: Total original PDFs, total split segments, active processing jobs, open compliance findings, documents pending human review.
-- **Charts (Recharts)**: Document type distribution; compliance findings by severity (`High`, `Medium`, `Low`).
-- **Activity & Health Panels**: Recent ingestion/review audit events; latest evaluation run summary scores; quick upload CTA.
+### Public Auth Routes
+- `/login`: Local email + password sign-in (`zod`-validated), rate-limited on the backend, HttpOnly cookie session + `cipher_csrf` token.
+- `/register`: Self-service registration creating a user account and initial `Owner` workspace.
 
-### 3.2 Document Library (`/documents` & `/documents/[id]`)
-- **Multi-PDF Upload Dropzone**: Client-side file type/size pre-check, upload progress, duplicate-hash notification.
-- **Filter & Search Bar**: Filter by `document_type`, `validation_status`, `compliance_status`, `processing_status`, vendor/manufacturer, or date range.
-- **Document & Segment Table**: Shows original bundled PDFs expandable into detected child `document_segments`, page ranges, classification confidence, and status badges.
-- **Document Detail Drawer / Page**:
-  - Embedded `PDF.js` viewer (`ssr: false`) with page jump controls.
-  - Structured metadata inspector showing extracted fields, `extraction_method` (`regex` vs. `llm_assisted`), `validation_status`, and `source_evidence` snippets.
-  - Actions: Reprocess document, run comparative OCR (single doc), delete document (with confirmation).
+### Protected Application Shell (`AppShell` + `ProtectedRoute`)
+Persistent collapsible sidebar, active workspace switcher, create-workspace modal, role badge (`OWNER` / `ANALYST` / `VIEWER`), breadcrumb bar, and single-click Sign Out. Navigation items respect server-granted permissions:
 
-### 3.3 Intelligence Workspace (`/workspace`)
-- **Split-Pane Layout**:
-  - **Left/Center Pane (Query & Synthesis)**:
-    - Pre-retrieval metadata filters (`document_type`, `vendor`, `manufacturer`, date range, specific documents).
-    - Conversation history list + new session button.
-    - Structured response cards displaying:
-      - Answer prose with inline numbered citations (`[1]`, `[2]`).
-      - **Insufficient Evidence Banner** when context cannot support a complete answer.
-      - **Verification Badges** per citation (`Verified Grounded`, `Exists / Unverified Support`, `Rejected`).
-      - Collapsible retrieval trace (retrieved chunks, RRF rank, cross-encoder score, latency).
-  - **Right Pane (Evidence Viewer)**:
-    - Interactive `PDF.js` viewer synchronized with citation clicks. Clicking `[1]` loads the cited document and jumps directly to the cited page with the source snippet highlighted in a side callout.
-
-### 3.4 Compliance Center (`/compliance`)
-- **Findings Queue**: Filterable by severity, rule, review status (`OPEN`, `APPROVED`, `REJECTED`, `CORRECTED`), and document type.
-- **Side-by-Side Evidence Inspector**:
-  - Rule ID, deterministic explanation, non-authoritative disclaimer badge, source page snippet, and quick link to open in PDF viewer.
-  - Human review actions: Approve finding, Reject (false positive) with reason, or Correct underlying metadata field and re-evaluate.
-- **Configurable Rules Tab**:
-  - Enable/disable deterministic rules and adjust thresholds (e.g., `demo_max_document_age_years = 3` or `4`, required fields per document category).
-
-### 3.5 AI Evaluation Lab (`/evaluation`)
-- **4 Evaluation Tabs**:
-  1. **OCR Comparison**: Recharts comparison of Tesseract vs. PaddleOCR vs. EasyOCR across CER, WER, metadata accuracy, failure rate, and latency.
-  2. **Retrieval Benchmarks**: Grouped bar charts comparing Keyword-Only, Vector-Only, Hybrid (RRF), and Hybrid + Cross-Encoder Reranking across Recall@K, Precision@K, MRR, nDCG, and latency.
-  3. **Generation (Ragas + Deterministic)**: Faithfulness, Answer Relevance, Context Precision/Recall, Citation Correctness, Unsupported Claim Rate, and LLM judge caveats.
-  4. **Compliance Accuracy**: Precision, Recall, F1, False Positives, False Negatives on labeled evaluation datasets.
-- **Run History Table**: Timestamp, dataset version, model/provider configuration snapshot, and raw report export (JSON/Markdown).
-
-### 3.6 Processing Monitor (`/jobs`)
-- **Job Pipeline Table**: Job ID, document filename, current stage (`INGEST -> EXTRACT -> OCR -> SPLIT -> CLASSIFY -> COMPLIANCE -> INDEX`), status (`QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `INTERRUPTED`), duration, and retry count.
-- **Error Inspector**: Expandable stack/error details for failed jobs.
-- **Controls**: Bounded retry button for failed/interrupted jobs; live polling or manual refresh (no heavy WebSocket infrastructure required initially).
+1. **Overview** (`/`) — Workspace-scoped operational KPIs (Total Documents, Processed & Indexed, Needs Attention, Open Findings), processing status & compliance severity Recharts bar charts, recent processing jobs, recent intelligence queries, and empty states.
+2. **Document Library** (`/documents`) — Multi-PDF drag-and-drop upload (`document:upload` permission gated), real stage-based background job polling (`INGEST` -> `EXTRACT` -> `OCR` -> `SPLIT` -> `CLASSIFY` -> `COMPLIANCE` -> `INDEX`), search/status/type/compliance filters, sort controls, pagination, and Owner-only deletion confirmation modal.
+3. **Document Detail & PDF Inspector** (`/documents/[id]`) — Authorization-protected `PDF.js` (`pdfjs-dist` v4, dynamic client render with `public/pdf.worker.min.mjs`) page viewer with zoom/jump controls synchronized with tabbed provenance panels: **Extracted Text** (method, OCR indicator, quality score, word count, warnings), **Metadata** (validation errors, missing indicators), **Segments & Chunks** (confidence + token count + page links), and **Findings**.
+4. **Intelligence Workspace** (`/intelligence`) — Persistent workspace query history, pre-retrieval strategy switcher (`hybrid_rerank` Accuracy Default, `hybrid_rrf` Fast Interactive Default, `keyword`, `vector`, `metadata_filtered`), explicit metadata filter drawer, safe escaped answer rendering, **Citation & Evidence Panel** (structural validity, semantic claim status `supported`/`unsupported`/`contradicted`, deterministic number/date/identifier checks, expandable initial draft if bounded correction ran, citation page navigation `?page=N`), and expandable **Retrieval Pipeline Inspector** (`Query -> Retrieval -> Fusion -> Reranking -> Context -> Generation -> Verification`, candidate counts, stage latencies, ranking transitions, fallback alerts, restricted to `Owner`/`Analyst`).
+5. **Compliance Center** (`/compliance`) — Filterable deterministic rule findings table (`OPEN` / `APPROVED` / `REJECTED` / `CORRECTED`), evidence snippets, citation links to PDF viewer page, modal review workflow (`compliance:review` permission), configurable rules tab (`compliance:manage_rules` Owner-only), and prominent disclaimer noting Cipher is a decision-support tool, not a regulatory authority.
+6. **AI Evaluation Lab** (`/evaluation`) — Persisted Phase 3 5-strategy comparative benchmark visualizations (Recall@1, MRR, nDCG@5 bar chart; MRR vs. Latency scatter plot), ablation breakdown, bounded live Gemini subset results, OCR benchmark run log, explicit synthetic corpus badges (`15 docs · 17 chunks`), and Owner/Analyst-gated workspace benchmark execution (never auto-triggered on page load).
+7. **Workspace Settings & Governance** (`/settings`) — Workspace metadata editor (`Owner`), RBAC member roster + role mutation + last-owner removal protection + single-use expiring local invitation token generator/acceptor, active session revocation panel, and Owner-only sanitized **Workspace Audit History**.

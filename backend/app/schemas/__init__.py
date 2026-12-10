@@ -1,3 +1,13 @@
+from app.schemas.auth import (
+    AcceptInvitationRequest,
+    AuditEventRead,
+    AuthResponse,
+    AuthSessionRead,
+    LoginRequest,
+    RegisterRequest,
+    UserRead,
+    WorkspaceMembershipSummary,
+)
 from app.schemas.benchmark import (
     OCRBenchmarkItemResult,
     OCRBenchmarkRequest,
@@ -43,15 +53,40 @@ from app.schemas.rag import (
     SemanticVerificationStatus,
     StrategyBenchmarkMetrics,
 )
-from app.schemas.workspace import WorkspaceCreate, WorkspaceRead
+from app.schemas.workspace import (
+    WorkspaceCreate,
+    WorkspaceDashboardRead,
+    WorkspaceInvitationCreate,
+    WorkspaceInvitationRead,
+    WorkspaceMemberAdd,
+    WorkspaceMemberRead,
+    WorkspaceMemberRoleUpdate,
+    WorkspaceRead,
+    WorkspaceUpdate,
+)
 
 __all__ = [
     "PaginatedResponse",
     "ErrorDetail",
     "HealthComponent",
     "HealthResponse",
+    "RegisterRequest",
+    "LoginRequest",
+    "UserRead",
+    "WorkspaceMembershipSummary",
+    "AuthResponse",
+    "AuthSessionRead",
+    "AcceptInvitationRequest",
+    "AuditEventRead",
     "WorkspaceCreate",
+    "WorkspaceUpdate",
     "WorkspaceRead",
+    "WorkspaceMemberAdd",
+    "WorkspaceMemberRoleUpdate",
+    "WorkspaceMemberRead",
+    "WorkspaceInvitationCreate",
+    "WorkspaceInvitationRead",
+    "WorkspaceDashboardRead",
     "DocumentRead",
     "DocumentDetailRead",
     "DocumentUploadItemResult",

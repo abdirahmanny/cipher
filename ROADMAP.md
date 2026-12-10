@@ -71,22 +71,18 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 4 — Full-Stack Application *(Next — Awaiting Approval)*
+## Phase 4 — Full-Stack Application *(Complete)*
 
-- **Dependencies**: Phase 3 approved; detailed visual design approved before UI styling.
-- **Deliverables**:
-  - FastAPI REST API endpoints: auth & RBAC, workspaces, documents, search/chat, compliance review, evaluation summaries, jobs, health checks.
-  - Next.js (TypeScript + Tailwind + `shadcn/ui`) application implementing:
-    - Overview Dashboard
-    - Document Library (upload, search, metadata, PDF preview)
-    - Intelligence Workspace (filters, chat, page-level citation navigation via `pdfjs-dist`)
-    - Compliance Center (rules, findings, human approval/rejection/correction)
-    - Processing Monitor (stage status, errors, retries)
-    - AI Evaluation Lab (baseline views wired to real evaluation outputs)
-  - API & frontend integration tests.
+- **Dependencies**: Phase 3 approved.
+- **Deliverables (Implemented)**:
+  - **Local Authentication & Session Security**: Argon2id password hashing, opaque server-managed HttpOnly `cipher_session` cookies (SHA-256 hashed tokens in `auth_sessions`), `cipher_csrf` double-submit CSRF validation (`X-CSRF-Token`), sliding-window login rate limiting, restricted CORS, and session listing/revocation.
+  - **Workspace Membership, RBAC & Audit Logging**: Centralized permission matrix (`Owner`, `Analyst`, `Viewer`) enforced server-side via `WorkspaceContext` across every router (`workspaces`, `documents`, `jobs`, `compliance`, `rag`, `benchmarks`, `evaluations`), last-owner guard, protected PDF streaming (`GET /documents/{id}/file`), single-use expiring invitations, Alembic migration `0004_phase4_auth_rbac_audit`, and persistent sanitized `audit_events`.
+  - **Next.js App Router Platform (`frontend/`)**: Strict TypeScript dark-slate enterprise UI implementing `/login`, `/register`, Overview (`/`), Document Library (`/documents`), Split-Pane PDF.js Inspector (`/documents/[id]`), Intelligence Workspace (`/intelligence`) with Citation Verification & Retrieval Pipeline Inspector, Compliance Center (`/compliance`), AI Evaluation Lab (`/evaluation`), and Workspace Settings & Audit Governance (`/settings`).
+  - **Docker & Idempotent Demo Seeding**: Containerized `cipher_frontend` service in `docker-compose.yml` + `scripts/seed_phase4_demo.py` provisioning isolated synthetic `cipher-demo` workspace and `Owner`/`Analyst`/`Viewer` development accounts.
+  - **Security, Unit & E2E Testing**: Backend RBAC/CSRF/session/populated cross-workspace isolation tests, Vitest frontend unit tests, and Playwright E2E suite verifying all 14 core workflows end-to-end.
 - **Acceptance Criteria**:
-  - Users can upload a bundled PDF, inspect split segments and compliance findings, approve/reject a finding, query the workspace, and click a citation to jump to the exact page in the PDF viewer.
-  - Cross-workspace unauthorized access is blocked and covered by integration tests.
+  - Users can authenticate, upload a bundled/synthetic PDF, inspect split segments and compliance findings, approve/reject a finding, query the workspace, click a citation to jump to the exact page in the PDF viewer, and inspect retrieval traces and benchmark evaluations. *(Met)*
+  - Viewer restrictions and cross-workspace unauthorized access across populated workspaces are blocked server-side and verified via automated integration & E2E tests. *(Met)*
 
 ---
 

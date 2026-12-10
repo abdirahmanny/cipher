@@ -1,12 +1,21 @@
+import json
 import uuid
+from pathlib import Path
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_app_settings, get_workspace_id
+from app.api.deps import (
+    REQUIRES_EVALUATION_READ,
+    REQUIRES_EVALUATION_RUN,
+    WorkspaceContext,
+    get_app_settings,
+)
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
+from app.repositories.audit_repo import AuditRepository
 from app.repositories.evaluation_repo import EvaluationRepository
 from app.schemas.common import PaginatedResponse
 from app.schemas.rag import (
@@ -26,10 +35,11 @@ router = APIRouter(prefix="/evaluations", tags=["evaluations"])
 @router.post("/retrieval", response_model=RetrievalEvaluationRunRead)
 def run_retrieval_evaluation(
     payload: RetrievalEvaluationRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_RUN),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> RetrievalEvaluationRunRead:
+    workspace_id = ctx.workspace_id
     service = RAGEvaluationService(db, settings)
     run, items = service.run_evaluation(
         workspace_id=workspace_id,
@@ -39,6 +49,17 @@ def run_retrieval_evaluation(
         include_generation=payload.include_generation,
         save_report=True,
     )
+    AuditRepository(db).record(
+        action="evaluation.executed",
+        resource_type="evaluation_run",
+        resource_id=str(run.id),
+        workspace_id=workspace_id,
+        actor_user_id=ctx.user.id,
+        actor_email=ctx.user.email,
+        outcome="success",
+        details={"suite": run.suite, "include_generation": payload.include_generation},
+    )
+    db.commit()
     return RetrievalEvaluationRunRead(
         id=run.id,
         workspace_id=run.workspace_id,
@@ -56,12 +77,12 @@ def run_retrieval_evaluation(
 def list_retrieval_evaluations(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[RetrievalEvaluationRunRead]:
     repo = EvaluationRepository(db)
     runs, total = repo.list_runs(
-        suite="retrieval_phase2", workspace_id=workspace_id, limit=limit, offset=offset
+        suite="retrieval_phase2", workspace_id=ctx.workspace_id, limit=limit, offset=offset
     )
     items = [
         RetrievalEvaluationRunRead(
@@ -85,12 +106,12 @@ def list_retrieval_evaluations(
 @router.get("/retrieval/{run_id}", response_model=RetrievalEvaluationRunRead)
 def get_retrieval_evaluation_run(
     run_id: uuid.UUID,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> RetrievalEvaluationRunRead:
     repo = EvaluationRepository(db)
     run = repo.get_run(run_id)
-    if run is None or (run.workspace_id is not None and run.workspace_id != workspace_id):
+    if run is None or run.workspace_id != ctx.workspace_id:
         raise NotFoundError(f"Retrieval evaluation run '{run_id}' not found.")
 
     rows = repo.list_results_for_run(run_id)
@@ -148,10 +169,11 @@ def _comp_run_to_read(run) -> ComparativeEvaluationRunRead:
 @router.post("/comparative", response_model=ComparativeEvaluationRunRead)
 def run_comparative_evaluation(
     payload: ComparativeEvaluationRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_RUN),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> ComparativeEvaluationRunRead:
+    workspace_id = ctx.workspace_id
     service = ComparativeEvaluationService(db, settings)
     run, _summaries = service.run_comparative(
         workspace_id=workspace_id,
@@ -165,6 +187,17 @@ def run_comparative_evaluation(
         dataset_path=payload.dataset_path,
         save_report=True,
     )
+    AuditRepository(db).record(
+        action="evaluation.executed",
+        resource_type="evaluation_run",
+        resource_id=str(run.id),
+        workspace_id=workspace_id,
+        actor_user_id=ctx.user.id,
+        actor_email=ctx.user.email,
+        outcome="success",
+        details={"suite": "retrieval_phase3_comparative", "strategies": list(payload.strategies)},
+    )
+    db.commit()
     return _comp_run_to_read(run)
 
 
@@ -172,13 +205,13 @@ def run_comparative_evaluation(
 def list_comparative_evaluations(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[ComparativeEvaluationRunRead]:
     repo = EvaluationRepository(db)
     runs, total = repo.list_runs(
         suite="retrieval_phase3_comparative",
-        workspace_id=workspace_id,
+        workspace_id=ctx.workspace_id,
         limit=limit,
         offset=offset,
     )
@@ -193,11 +226,25 @@ def list_comparative_evaluations(
 @router.get("/comparative/{run_id}", response_model=ComparativeEvaluationRunRead)
 def get_comparative_evaluation(
     run_id: uuid.UUID,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> ComparativeEvaluationRunRead:
     repo = EvaluationRepository(db)
     run = repo.get_run(run_id)
-    if run is None or (run.workspace_id is not None and run.workspace_id != workspace_id):
+    if run is None or run.workspace_id != ctx.workspace_id:
         raise NotFoundError(f"Comparative evaluation run '{run_id}' not found.")
     return _comp_run_to_read(run)
+
+
+@router.get("/reference-report")
+def get_reference_phase3_report(
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
+    settings: Settings = Depends(get_app_settings),
+) -> dict[str, Any]:
+    """Return the persisted synthetic Phase 3 benchmark/ablation/Gemini summary without triggering live calls."""
+    report_path = (Path(settings.EVALUATION_REPORTS_DIR) / "phase3_benchmark_summary.json").resolve()
+    if not report_path.is_file():
+        return {"available": False}
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    data["available"] = True
+    return data

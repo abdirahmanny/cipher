@@ -49,6 +49,17 @@ class LocalStorageBackend:
     def read_bytes(self, storage_uri: str) -> bytes:
         return self.resolve_path(storage_uri).read_bytes()
 
+    def delete_object(self, storage_uri: str) -> None:
+        path = self._safe_resolve(storage_uri)
+        if path.is_file():
+            path.unlink(missing_ok=True)
+            parent = path.parent
+            try:
+                if parent.is_relative_to(self.base_dir) and parent != self.base_dir and not any(parent.iterdir()):
+                    parent.rmdir()
+            except OSError:
+                pass
+
     def is_writable(self) -> bool:
         try:
             probe = self.base_dir / ".health_probe"

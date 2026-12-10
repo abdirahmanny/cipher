@@ -14,46 +14,23 @@
 
 ---
 
-## 2. System Context & Layer Overview
+## 2. System Context & Layer Overview (Phase 4)
 
-```
-+-------------------------------------------------------------------+
-|                     Presentation Layer (Next.js)                  |
-|  Overview | Document Library | Intelligence Workspace | Compliance  |
-|  AI Evaluation Lab | Processing Monitor | PDF.js Citation Viewer  |
-+---------------------------------+---------------------------------+
-                                  | REST / JSON (Auth Token)
-                                  v
-+-------------------------------------------------------------------+
-|                     Application Layer (FastAPI)                   |
-|  Auth & Workspace Guard | Request Validation | Job Orchestration  |
-|  Document API | Query/RAG API | Compliance API | Evaluation API   |
-+----------------+----------------------------------+---------------+
-                 |                                  |
-                 v                                  v
-+----------------------------------+  +-----------------------------+
-|  Document Intelligence Layer     |  | Retrieval & Generation Layer|
-|  1. File Validation & SHA-256    |  | 1. Query Validation         |
-|  2. PyMuPDF / pdfplumber Extract |  | 2. Workspace & Meta Filter  |
-|  3. Page-Level OCR Routing       |  | 3. pgvector + Postgres FTS  |
-|     (Tesseract|PaddleOCR|EasyOCR)|  | 4. Reciprocal Rank Fusion   |
-|  4. Bundled PDF Splitting        |  | 5. BGE Cross-Encoder Rerank |
-|  5. Classification & Metadata    |  | 6. LLM Adapter (Gemini/Local|
-|  6. Deterministic Compliance     |  | 7. Citation Verification    |
-|  7. Structure-Aware Chunking     |  +--------------+--------------+
-|  8. BGE-small-en-v1.5 Embeddings |                 |
-+----------------+-----------------+                 |
-                 |                                   |
-                 v                                   v
-+-------------------------------------------------------------------+
-|                  Persistence & Storage Layer                      |
-|  PostgreSQL 16 + pgvector (384-dim) + GIN Full-Text Search        |
-|  Local Private Object Storage (or Supabase Free Tier Alternative) |
-+-------------------------------------------------------------------+
-|                  Evaluation & Observability Layer                 |
-|  OCR Benchmarks (CER/WER) | Retrieval Metrics | Ragas (Local/Free)|
-|  Compliance P/R/F1 | Structured JSON Logs | Reproducible Reports  |
-+-------------------------------------------------------------------+
+```mermaid
+flowchart LR
+    UI["Next.js App Router (frontend:3000)\nOverview | Documents | PDF.js | Intelligence\nCompliance | Evaluation | Settings"]
+    API["FastAPI Application (backend:8000)\nSession/CSRF Auth Guard -> Permission Matrix\nBoundedJobWorker & REST v1 Routers"]
+    DI["Document Intelligence Services\nPyMuPDF + pdfplumber -> Tesseract/Paddle/EasyOCR\nSegmentation -> Classification -> Compliance"]
+    RAG["Advanced RAG & Evaluation\nLlamaIndex Chunking -> BGE Embeddings\nKeyword FTS + pgvector -> RRF -> BGE Reranker\nContextSelector -> CitationVerifier -> Gemini/Ollama"]
+    DB[("PostgreSQL 16 + pgvector\n21 Tables incl. auth_sessions,\nworkspace_memberships, audit_events,\ndocument_chunks (vector + GIN tsvector),\nretrieval_traces, evaluation_runs")]
+    FS[("Local Private Storage\nUUID-keyed PDF objects\n+ HF/OCR Docker volumes")]
+
+    UI -- "Same-Origin Proxy /api/v1/*\nHttpOnly cipher_session + X-CSRF-Token + X-Workspace-Id" --> API
+    API --> DI
+    API --> RAG
+    DI --> DB
+    DI --> FS
+    RAG --> DB
 ```
 
 ---
@@ -61,12 +38,21 @@
 ## 3. Approved Technology Stack & Service Boundaries
 
 ### 3.1 Presentation Layer (`frontend/`)
-- **Framework**: Next.js (App Router), React, TypeScript
-- **UI & Styling**: Tailwind CSS, `shadcn/ui`
-- **Charts**: Recharts (OCR, retrieval, RAG, and compliance benchmarks)
-- **PDF Viewing**: `pdfjs-dist` (dynamically loaded with `ssr: false` and explicit `.mjs` worker configuration to avoid Next.js SSR `DOMMatrix` errors)
+- **Framework**: Next.js 15 (App Router, `standalone` Linux image / `.next` local build), React 19, Strict TypeScript
+- **UI & State**: Tailwind CSS dark charcoal/slate tokens (`#0B0F14` / `#11161D` / `#3B82F6`), TanStack Query, Zod client validation, Lucide icons
+- **Charts**: Recharts (`isAnimationActive={false}` deterministic bar & accuracy-vs-latency scatter charts)
+- **PDF Viewing**: `pdfjs-dist` dynamically imported client-side with `public/pdf.worker.min.mjs` fetching authorization-protected `GET /api/v1/documents/{id}/file` via HttpOnly session cookies
+- **Same-Origin Cookie & CSRF Proxy**: `next.config.ts` rewrites `/api/v1/:path*` to `BACKEND_INTERNAL_URL` (`http://backend:8000` in Compose) so `cipher_session` (`HttpOnly`, `SameSite=Lax`) and `cipher_csrf` work seamlessly on `localhost:3000` without `localStorage` tokens.
 
-### 3.2 Application & Worker Layer (`backend/app/`)
+### 3.2 Authentication, RBAC & Audit Governance (Phase 4 Implemented)
+- **Password Hashing & Rate Limiting (`app/core/security.py`)**: Argon2id via `argon2-cffi` + constant-time dummy verification on unknown emails; in-memory sliding-window login attempt limiter (`LOGIN_RATE_LIMIT_MAX_ATTEMPTS=10`, `LOGIN_RATE_LIMIT_WINDOW_SECONDS=300`, returning HTTP `429`).
+- **Server-Managed Opaque Sessions (`auth_sessions`)**: Cryptographic random tokens (`secrets.token_urlsafe(32)`) stored only as SHA-256 hashes in PostgreSQL with `expires_at`, `revoked_at`, IP, User-Agent, and explicit revocation endpoints.
+- **CSRF Double-Submit Validation**: Non-HttpOnly `cipher_csrf` cookie paired with mandatory constant-time `X-CSRF-Token` validation on authenticated `POST`, `PUT`, `PATCH`, and `DELETE` requests (`csrf_token` matches `auth_sessions.csrf_token_hash`).
+- **Workspace Membership & Permission Matrix (`app/core/permissions.py`)**: Client-supplied `X-Workspace-Id` selects among **verified DB `workspace_memberships`** only (never grants access). Unauthorized workspace targets return `403 Forbidden`; valid members without the required permission fail server-side in `api/deps.py`:
+  - **`owner`** (all 15 permissions): Workspace settings & metadata updates, member & role management (protected against removing the last owner), invitation token generation, audit history (`audit:read`), document upload/process/delete, compliance review & rule management (`compliance:manage_rules`), RAG query, retrieval traces (`trace:read`), benchmark & evaluation execution.
+  - **`analyst`** (9 permissions): `workspace:read`, `document:read|upload|process`, `compliance:read|review`, `rag:query`, `trace:read`, `evaluation:read|run`. Blocked from `document:delete`, `compliance:manage_rules`, `workspace:update|manage_members`, `audit:read`.
+  - **`viewer`** (5 permissions): `workspace:read`, `document:read`, `compliance:read`, `rag:query`, `evaluation:read`. Blocked from upload/process/delete, compliance updates, retrieval trace & original-draft inspection, evaluation runs, settings mutation, and audit logs.
+- **Sanitized Audit Trail (`audit_events`)**: Persists authentication logins/failures/logouts, session revocations, workspace creation/updates, membership/role/invitation changes, document uploads/reprocesses/deletions, compliance finding/rule updates, and evaluation runs without storing plaintext passwords, secrets, session tokens, or document payloads.
 - **API**: FastAPI + Pydantic v2
 - **Local Background Processing**: Bounded local worker queue (`asyncio` + bounded `ThreadPoolExecutor` / `max_workers=1..2`) backed by persistent `processing_jobs` records in PostgreSQL (no Redis/Celery in Phase 0–5).
 - **Logging**: Python structured logging (`logging` with JSON formatter, correlation/job IDs, stage timings, token usage when returned by provider).
@@ -108,14 +94,18 @@
 
 ---
 
-## 4. Logical Data Model & Consolidation Strategy
+## 4. Logical Data Model & Consolidation Strategy (21 Physical Tables)
 
-All 17 logical entities from the project specification will be implemented in PostgreSQL via SQLAlchemy + Alembic, consolidating tightly coupled 1:1 or low-cardinality data where appropriate:
+All Phase 1–4 entities are persisted in PostgreSQL via SQLAlchemy 2.0 + Alembic (`0001_phase1_initial` through `0004_phase4_auth_rbac_audit`):
 
 | Table (Physical) | Logical Entities Covered | Key Design Notes |
 |---|---|---|
-| `users` | Users | Local auth hash (or Supabase Auth subject ID), role, timestamps |
-| `workspaces` | Workspaces | Multi-tenant / project boundary; `workspace_members` for RBAC |
+| `users` | Users | Argon2id password hash, `display_name`, `is_active`, timestamps |
+| `auth_sessions` | Auth Sessions (Phase 4) | SHA-256 `token_hash` & `csrf_token_hash`, `expires_at`, `revoked_at`, IP, User-Agent |
+| `workspaces` | Workspaces | Tenant boundary; access controlled exclusively via `workspace_memberships` |
+| `workspace_memberships` | RBAC Memberships (Phase 4) | Unique `(workspace_id, user_id)`, `role` (`owner`/`analyst`/`viewer`) |
+| `workspace_invitations` | Local Invitations (Phase 4) | Single-use SHA-256 `token_hash`, target `email`, `role`, `expires_at`, `accepted_at` |
+| `audit_events` | Sanitized Audit Trail (Phase 4) | `actor_user_id`, `actor_email`, `workspace_id`, `action`, `resource_type`, `resource_id`, `outcome`, sanitized JSONB `details` |
 | `documents` | Documents | `sha256_hash`, storage URI, filename, size, page_count, status |
 | `document_pages` | Document Pages | `document_id`, `page_number`, extracted text, quality score, `ocr_used` |
 | `document_segments` | Document Segments | Logical sub-documents split from bundled PDFs (`start_page`, `end_page`, `doc_type`) |
@@ -131,7 +121,6 @@ All 17 logical entities from the project specification will be implemented in Po
 | `retrieval_traces` | Retrieval Observability (Phase 3) | `workspace_id`, `message_id`, `strategy`, `applied_filters`, `inferred_filters`, `stage_latencies`, `candidate_counts`, `model_versions`, `ranking_comparison`, `excluded_candidates`, `fallback_used` |
 | `evaluation_runs` | Evaluation Runs | Suite (`ocr`/`retrieval`/`rag`/`compliance`), config snapshot JSONB, dataset version |
 | `evaluation_results` | Evaluation Results | Per-item and aggregate metrics (CER, WER, Recall@K, MRR, nDCG, Ragas metrics, P/R/F1) |
-| `audit_logs` | Audit Logs | `user_id`, `workspace_id`, action, target_type, target_id, details JSONB, timestamp |
 
 *Consolidation Note*: Rather than creating separate tables for document-level vs. segment-level metadata or separate tables for vector vs. FTS chunks, `document_metadata` attaches to `document_segments` (with a default 1-segment fallback for single-document PDFs), and `document_chunks` stores both `embedding` and `tsvector` in one row so hybrid queries stay transactional and atomic.
 

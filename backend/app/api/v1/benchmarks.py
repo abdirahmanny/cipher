@@ -3,10 +3,16 @@ import uuid
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_app_settings, get_workspace_id
+from app.api.deps import (
+    REQUIRES_EVALUATION_READ,
+    REQUIRES_EVALUATION_RUN,
+    WorkspaceContext,
+    get_app_settings,
+)
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
+from app.repositories.audit_repo import AuditRepository
 from app.repositories.evaluation_repo import EvaluationRepository
 from app.schemas.benchmark import OCRBenchmarkItemResult, OCRBenchmarkRequest, OCRBenchmarkRunRead
 from app.schemas.common import PaginatedResponse
@@ -18,10 +24,11 @@ router = APIRouter(prefix="/benchmarks", tags=["benchmarks"])
 @router.post("/ocr", response_model=OCRBenchmarkRunRead)
 def run_ocr_benchmark(
     payload: OCRBenchmarkRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_RUN),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> OCRBenchmarkRunRead:
+    workspace_id = ctx.workspace_id
     service = OCRBenchmarkService(db, settings)
     run, items = service.run_benchmark(
         workspace_id=workspace_id,
@@ -31,6 +38,17 @@ def run_ocr_benchmark(
         dataset_manifest_path=payload.dataset_manifest_path,
         save_report=True,
     )
+    AuditRepository(db).record(
+        action="evaluation.executed",
+        resource_type="evaluation_run",
+        resource_id=str(run.id),
+        workspace_id=workspace_id,
+        actor_user_id=ctx.user.id,
+        actor_email=ctx.user.email,
+        outcome="success",
+        details={"suite": "ocr", "engines": list(payload.engines)},
+    )
+    db.commit()
     return OCRBenchmarkRunRead(
         id=run.id,
         workspace_id=run.workspace_id,
@@ -49,11 +67,13 @@ def run_ocr_benchmark(
 def list_ocr_benchmarks(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[OCRBenchmarkRunRead]:
     repo = EvaluationRepository(db)
-    runs, total = repo.list_runs(suite="ocr", workspace_id=workspace_id, limit=limit, offset=offset)
+    runs, total = repo.list_runs(
+        suite="ocr", workspace_id=ctx.workspace_id, limit=limit, offset=offset
+    )
     items = [
         OCRBenchmarkRunRead(
             id=r.id,
@@ -77,12 +97,12 @@ def list_ocr_benchmarks(
 @router.get("/ocr/{run_id}", response_model=OCRBenchmarkRunRead)
 def get_ocr_benchmark_run(
     run_id: uuid.UUID,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
     db: Session = Depends(get_db),
 ) -> OCRBenchmarkRunRead:
     repo = EvaluationRepository(db)
     run = repo.get_run(run_id)
-    if run is None or (run.workspace_id is not None and run.workspace_id != workspace_id):
+    if run is None or run.workspace_id != ctx.workspace_id:
         raise NotFoundError(f"OCR benchmark run '{run_id}' not found.")
 
     ocr_rows = repo.list_ocr_results_for_run(run_id)
@@ -98,7 +118,6 @@ def get_ocr_benchmark_run(
             failed=bool(row.error_message) or not bool(row.raw_text.strip()),
             error=row.error_message,
             warnings=row.warnings or [],
-            extracted_text_preview=row.raw_text[:240],
         )
         for row in ocr_rows
     ]

@@ -64,10 +64,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="Cipher Document Intelligence API",
-        version="0.1.0",
+        version="0.2.0",
         description=(
-            "Phase 1 Document Intelligence Pipeline API (modular monolith). "
-            "Note: Workspace scoping via X-Workspace-Id is not production authentication."
+            "Cipher Document Intelligence, Compliance & Advanced RAG API (modular monolith) "
+            "with cookie-based session authentication, CSRF protection, and workspace RBAC."
         ),
         lifespan=lifespan,
     )
@@ -76,8 +76,13 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Content-Type",
+            "X-CSRF-Token",
+            "X-Workspace-Id",
+            "X-Correlation-Id",
+        ],
     )
 
     @app.middleware("http")

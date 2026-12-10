@@ -23,6 +23,12 @@ class DocumentRead(BaseModel):
     indexed_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
+    title: str | None = None
+    doc_type: str | None = None
+    doc_identifier: str | None = None
+    revision_number: str | None = None
+    open_finding_count: int = 0
+    high_severity_finding_count: int = 0
 
 
 class DocumentDetailRead(DocumentRead):

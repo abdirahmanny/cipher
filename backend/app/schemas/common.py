@@ -29,6 +29,6 @@ class HealthResponse(BaseModel):
     environment: str
     components: dict[str, HealthComponent]
     workspace_scoping_note: str = (
-        "Workspace scoping uses X-Workspace-Id / workspace_id parameter; "
-        "full authentication and RBAC are scheduled for Phase 4."
+        "Workspace access is enforced server-side via authenticated session cookies, "
+        "CSRF verification, and database-backed RBAC memberships."
     )

@@ -181,5 +181,37 @@ def api_client(
     app.state.worker = worker
     with TestClient(app, raise_server_exceptions=False) as client:
         app.state.worker = worker
+        # Authenticate test client via real /auth/register + default workspace owner membership
+        from app.models.auth import WorkspaceMembership
+
+        reg = client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": "test-owner@cipher.local",
+                "password": "TestPassword!234",
+                "display_name": "Test Owner",
+            },
+        )
+        assert reg.status_code == 201, reg.text
+        reg_data = reg.json()
+        csrf_token = reg_data["csrf_token"]
+        user_id = uuid.UUID(reg_data["user"]["id"])
+
+        db = db_session_factory()
+        try:
+            default_ws_id = uuid.UUID(test_settings.DEFAULT_WORKSPACE_ID)
+            # Attach default workspace as FIRST membership (earlier created_at) so omitted X-Workspace-Id resolves to default
+            m = WorkspaceMembership(
+                workspace_id=default_ws_id,
+                user_id=user_id,
+                role="owner",
+                created_by_user_id=user_id,
+            )
+            db.add(m)
+            db.commit()
+        finally:
+            db.close()
+
+        client.headers[test_settings.CSRF_HEADER_NAME] = csrf_token
         yield client
     worker.shutdown(wait=True)

@@ -50,6 +50,9 @@ pnpm-debug.log*
 *.tsbuildinfo
 next-env.ts
 next-env.d.ts
+frontend/test-results/
+frontend/playwright-report/
+frontend/public/pdf.worker.min.mjs
 
 # AI Models, Weights & Caches
 /models/

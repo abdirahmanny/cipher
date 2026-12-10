@@ -3,10 +3,17 @@ import uuid
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_app_settings, get_workspace_id
+from app.api.deps import (
+    REQUIRES_COMPLIANCE_MANAGE_RULES,
+    REQUIRES_COMPLIANCE_READ,
+    REQUIRES_COMPLIANCE_REVIEW,
+    WorkspaceContext,
+    get_app_settings,
+)
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
+from app.repositories.audit_repo import AuditRepository
 from app.repositories.compliance_repo import ComplianceRepository
 from app.schemas.compliance import (
     ComplianceFindingRead,
@@ -28,12 +35,12 @@ def list_compliance_findings(
     rule_key: str | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_COMPLIANCE_READ),
     db: Session = Depends(get_db),
 ) -> ComplianceFindingsListResponse:
     repo = ComplianceRepository(db)
     items, total = repo.list_findings(
-        workspace_id,
+        ctx.workspace_id,
         document_id=document_id,
         severity=severity,
         review_status=review_status,
@@ -53,16 +60,31 @@ def list_compliance_findings(
 def review_compliance_finding(
     finding_id: uuid.UUID,
     payload: ComplianceFindingReviewRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_COMPLIANCE_REVIEW),
     db: Session = Depends(get_db),
 ) -> ComplianceFindingRead:
     repo = ComplianceRepository(db)
-    finding = repo.get_finding_by_id(workspace_id, finding_id)
+    finding = repo.get_finding_by_id(ctx.workspace_id, finding_id)
     if finding is None:
         raise NotFoundError(f"Compliance finding '{finding_id}' not found in workspace.")
+    old_status = finding.review_status
     finding.review_status = payload.review_status
     if payload.reviewer_notes is not None:
         finding.reviewer_notes = payload.reviewer_notes
+    AuditRepository(db).record(
+        action="compliance.finding_reviewed",
+        resource_type="compliance_finding",
+        resource_id=str(finding.id),
+        workspace_id=ctx.workspace_id,
+        actor_user_id=ctx.user.id,
+        actor_email=ctx.user.email,
+        outcome="success",
+        details={
+            "rule_key": finding.rule_key,
+            "old_status": old_status,
+            "new_status": finding.review_status,
+        },
+    )
     db.commit()
     db.refresh(finding)
     return ComplianceFindingRead.model_validate(finding)
@@ -70,12 +92,12 @@ def review_compliance_finding(
 
 @router.get("/rules", response_model=list[ComplianceRuleRead])
 def list_compliance_rules(
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_COMPLIANCE_READ),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> list[ComplianceRuleRead]:
     service = ComplianceService(db, settings)
-    rules = service.ensure_default_rules(workspace_id)
+    rules = service.ensure_default_rules(ctx.workspace_id)
     db.commit()
     return [ComplianceRuleRead.model_validate(r) for r in rules]
 
@@ -84,14 +106,14 @@ def list_compliance_rules(
 def update_compliance_rule(
     rule_key: str,
     payload: ComplianceRuleUpdate,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_COMPLIANCE_MANAGE_RULES),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> ComplianceRuleRead:
     service = ComplianceService(db, settings)
-    service.ensure_default_rules(workspace_id)
+    service.ensure_default_rules(ctx.workspace_id)
     repo = ComplianceRepository(db)
-    rule = repo.get_rule_by_key(workspace_id, rule_key)
+    rule = repo.get_rule_by_key(ctx.workspace_id, rule_key)
     if rule is None:
         raise NotFoundError(f"Compliance rule '{rule_key}' not found in workspace.")
     if payload.enabled is not None:
@@ -99,9 +121,17 @@ def update_compliance_rule(
     if payload.severity is not None:
         rule.severity = payload.severity
     if payload.parameters is not None:
-        merged = dict(rule.parameters or {})
-        merged.update(payload.parameters)
-        rule.parameters = merged
+        rule.parameters = payload.parameters
+    AuditRepository(db).record(
+        action="compliance.rule_updated",
+        resource_type="compliance_rule",
+        resource_id=rule.rule_key,
+        workspace_id=ctx.workspace_id,
+        actor_user_id=ctx.user.id,
+        actor_email=ctx.user.email,
+        outcome="success",
+        details={"enabled": rule.enabled, "severity": rule.severity},
+    )
     db.commit()
     db.refresh(rule)
     return ComplianceRuleRead.model_validate(rule)

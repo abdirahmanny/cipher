@@ -23,7 +23,12 @@ def get_hf_tokenizer(model_name: str):
         try:
             from transformers import AutoTokenizer
 
-            _TOKENIZER_CACHE[model_name] = AutoTokenizer.from_pretrained(model_name)
+            try:
+                _TOKENIZER_CACHE[model_name] = AutoTokenizer.from_pretrained(
+                    model_name, local_files_only=True
+                )
+            except Exception:
+                _TOKENIZER_CACHE[model_name] = AutoTokenizer.from_pretrained(model_name)
         except Exception as exc:
             logger.warning(
                 "Falling back to whitespace token estimator; HF tokenizer unavailable",

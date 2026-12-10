@@ -3,10 +3,16 @@ import uuid
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_app_settings, get_workspace_id
+from app.api.deps import (
+    REQUIRES_RAG_QUERY,
+    REQUIRES_TRACE_READ,
+    WorkspaceContext,
+    get_app_settings,
+)
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
+from app.core.permissions import Permission
 from app.models.rag import RetrievalTrace
 from app.repositories.rag_repo import RAGQueryRepository
 from app.schemas.common import PaginatedResponse
@@ -66,10 +72,12 @@ def _extract_filters(payload: MetadataFiltersInput) -> MetadataFiltersInput:
 @router.post("/search", response_model=SemanticSearchResponse)
 def semantic_search(
     payload: SemanticSearchRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_RAG_QUERY),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> SemanticSearchResponse:
+    workspace_id = ctx.workspace_id
+    can_view_trace = Permission.TRACE_READ.value in ctx.permissions
     service = SemanticRetrievalService(db, settings)
     res = service.search(
         workspace_id=workspace_id,
@@ -116,20 +124,21 @@ def semantic_search(
         embedding_version=res.embedding_version,
         reranker_model=res.reranker_model,
         rerank_fallback_used=res.rerank_fallback_used,
-        trace=res.trace,
+        trace=res.trace if can_view_trace else None,
     )
 
 
 @router.post("/query", response_model=RAGQueryResponse)
 def rag_query(
     payload: RAGQueryRequest,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_RAG_QUERY),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_app_settings),
 ) -> RAGQueryResponse:
+    can_view_trace = Permission.TRACE_READ.value in ctx.permissions
     service = RAGService(db, settings)
-    return service.answer_question(
-        workspace_id=workspace_id,
+    resp = service.answer_question(
+        workspace_id=ctx.workspace_id,
         question=payload.question,
         strategy=payload.strategy,
         top_k=payload.top_k,
@@ -142,9 +151,15 @@ def rag_query(
         semantic_verification_mode=payload.semantic_verification_mode,
         filters=_extract_filters(payload),
     )
+    if not can_view_trace:
+        resp.trace = None
+        resp.original_answer = None
+    return resp
 
 
-def _message_to_response(msg, conv_title: str) -> RAGQueryResponse:
+def _message_to_response(
+    msg, conv_title: str, *, include_trace: bool = True
+) -> RAGQueryResponse:
     struct = msg.structured_response or {}
     raw_sources = struct.get("retrieved_sources", [])
     retrieved_sources = [RetrievedChunkRead.model_validate(s) for s in raw_sources]
@@ -171,7 +186,11 @@ def _message_to_response(msg, conv_title: str) -> RAGQueryResponse:
                 deterministic_checks=c.deterministic_checks or {},
             )
         )
-    trace_read = _trace_model_to_read(msg.retrieval_trace) if msg.retrieval_trace else None
+    trace_read = (
+        _trace_model_to_read(msg.retrieval_trace)
+        if (include_trace and msg.retrieval_trace)
+        else None
+    )
     return RAGQueryResponse(
         query_id=msg.id,
         conversation_id=msg.conversation_id,
@@ -179,7 +198,7 @@ def _message_to_response(msg, conv_title: str) -> RAGQueryResponse:
         question=conv_title,
         strategy=struct.get("strategy", (msg.retrieval_config or {}).get("strategy", "vector")),
         answer=msg.content,
-        original_answer=msg.original_answer,
+        original_answer=msg.original_answer if include_trace else None,
         answer_status=msg.answer_status,
         citations=citations,
         retrieved_sources=retrieved_sources,
@@ -204,13 +223,18 @@ def _message_to_response(msg, conv_title: str) -> RAGQueryResponse:
 def list_rag_queries(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_RAG_QUERY),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[RAGQueryResponse]:
+    include_trace = Permission.TRACE_READ.value in ctx.permissions
     repo = RAGQueryRepository(db)
-    msgs, total = repo.list_queries(workspace_id, limit=limit, offset=offset)
+    msgs, total = repo.list_queries(ctx.workspace_id, limit=limit, offset=offset)
     items = [
-        _message_to_response(m, m.conversation.title if m.conversation else "")
+        _message_to_response(
+            m,
+            m.conversation.title if m.conversation else "",
+            include_trace=include_trace,
+        )
         for m in msgs
     ]
     return PaginatedResponse[RAGQueryResponse](
@@ -221,25 +245,30 @@ def list_rag_queries(
 @router.get("/queries/{query_id}", response_model=RAGQueryResponse)
 def get_rag_query(
     query_id: uuid.UUID,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_RAG_QUERY),
     db: Session = Depends(get_db),
 ) -> RAGQueryResponse:
+    include_trace = Permission.TRACE_READ.value in ctx.permissions
     repo = RAGQueryRepository(db)
-    msg = repo.get_query_by_id(workspace_id, query_id)
+    msg = repo.get_query_by_id(ctx.workspace_id, query_id)
     if msg is None:
         raise NotFoundError(f"RAG query '{query_id}' not found in workspace.")
-    return _message_to_response(msg, msg.conversation.title if msg.conversation else "")
+    return _message_to_response(
+        msg,
+        msg.conversation.title if msg.conversation else "",
+        include_trace=include_trace,
+    )
 
 
 @router.get("/traces", response_model=PaginatedResponse[RetrievalTraceRead])
 def list_retrieval_traces(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_TRACE_READ),
     db: Session = Depends(get_db),
 ) -> PaginatedResponse[RetrievalTraceRead]:
     repo = RAGQueryRepository(db)
-    rows, total = repo.list_traces(workspace_id, limit=limit, offset=offset)
+    rows, total = repo.list_traces(ctx.workspace_id, limit=limit, offset=offset)
     return PaginatedResponse[RetrievalTraceRead](
         items=[_trace_model_to_read(tr) for tr in rows],
         total=total,
@@ -251,11 +280,11 @@ def list_retrieval_traces(
 @router.get("/traces/{trace_or_query_id}", response_model=RetrievalTraceRead)
 def get_retrieval_trace(
     trace_or_query_id: uuid.UUID,
-    workspace_id: uuid.UUID = Depends(get_workspace_id),
+    ctx: WorkspaceContext = Depends(REQUIRES_TRACE_READ),
     db: Session = Depends(get_db),
 ) -> RetrievalTraceRead:
     repo = RAGQueryRepository(db)
-    tr = repo.get_trace(workspace_id, trace_or_query_id)
+    tr = repo.get_trace(ctx.workspace_id, trace_or_query_id)
     if tr is None:
         raise NotFoundError(f"Retrieval trace '{trace_or_query_id}' not found in workspace.")
     return _trace_model_to_read(tr)

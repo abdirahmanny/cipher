@@ -52,3 +52,18 @@ class ProviderConfigurationError(CipherError):
 class ProviderUnavailableError(CipherError):
     def __init__(self, message: str, *, code: str = "provider_unavailable", details: dict[str, Any] | None = None) -> None:
         super().__init__(message, code=code, status_code=502, details=details)
+
+
+class UnauthorizedError(CipherError):
+    def __init__(self, message: str = "Authentication required.", *, code: str = "unauthorized", details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code=code, status_code=401, details=details)
+
+
+class ForbiddenError(CipherError):
+    def __init__(self, message: str = "Insufficient permissions.", *, code: str = "forbidden", details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code=code, status_code=403, details=details)
+
+
+class RateLimitError(CipherError):
+    def __init__(self, message: str = "Too many requests. Please try again later.", *, code: str = "rate_limited", details: dict[str, Any] | None = None) -> None:
+        super().__init__(message, code=code, status_code=429, details=details)
