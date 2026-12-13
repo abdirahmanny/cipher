@@ -99,15 +99,15 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 6 — Deployment & Portfolio Readiness
+## Phase 6 — Deployment, Public Demonstration, Documentation & Portfolio Readiness *(Completed — Repo Ready; Manual Vercel Launch & Recording Pending)*
 
 - **Dependencies**: Phase 5 approved.
-- **Deliverables**:
-  - Production-grade `docker-compose.yml` running Postgres+pgvector, FastAPI backend, and Next.js frontend cleanly at $0.
-  - GitHub Actions CI workflow (linting, type-checking, unit/integration tests within free minutes).
-  - Synthetic pharmaceutical/regulatory demonstration dataset (`sample_documents/`).
-  - Security review checklist, architecture diagrams, published reproducible benchmark reports, and interview-ready documentation.
-  - Zero-cost deployment feasibility verification (local Docker Compose + optional Vercel frontend / demo recording if public backend hosting exceeds free-tier RAM/CPU).
+- **Deliverables (Implemented)**:
+  - **Dual-Mode Frontend Architecture (`Cipher Core` + `Cipher Live`)**: Built zero-backend `NEXT_PUBLIC_APP_MODE=live` showcase inside the existing Next.js 15 App Router frontend (`/demo`, `/demo/documents`, `/demo/intelligence`, `/demo/compliance`, `/demo/evaluation`, `/demo/architecture`, `/demo/walkthrough`), reusing PDF.js, Citation Evidence Panel, Retrieval Trace Panel, and Recharts without exposing login/settings/DB controls.
+  - **Reproducible Public Data Sanitization & Export Pipeline**: `scripts/export_public_demo.py` (`FIXTURE_VERSION=cipher-public-demo-v1`) exports 9 synthetic PDFs (~101 KB), 7 real Gemini RAG QA responses, 5-strategy retrieval traces, and Phase 5 benchmarks into `evaluation/public_demo/` and `frontend/public/demo-{data,pdfs}/`, scrubbing private fields and validating allowlists/SHA-256 hashes.
+  - **Zero-Cost Hosting & Deployment Config**: Assessed Render, Railway, Fly.io, and Vercel Hobby against measured Docker RSS (`1.154 GiB` backend, `4.15 GiB` PaddleOCR peak), selecting Vercel Hobby (`frontend/vercel.json`, `frontend/.env.example`) for Cipher Live while keeping Cipher Core intact locally.
+  - **Recording Guide, Architecture Diagrams & Portfolio Readiness**: Added `docs/architecture.md`, `docs/VIDEO_WALKTHROUGH_GUIDE.md`, `docs/PORTFOLIO_HANDOFF.md`, `docs/screenshots/`, polished `README.md`, extended `.github/workflows/ci.yml` to verify both Core and Live Next.js builds, and added Pytest (`tests/test_phase6_public_export.py`), Vitest (`public-demo.test.tsx`), and Playwright (`e2e/public-demo.spec.ts`) verification.
 - **Acceptance Criteria**:
-  - Clean `docker compose up --build` reproduces the entire platform locally from scratch.
-  - CI passes on GitHub Actions free tier with zero paid services or secrets committed.
+  - Standalone `NEXT_PUBLIC_APP_MODE=live` production server serves all 7 showcase routes with PDF.js rendering, citation-to-page navigation, trace exploration, and zero backend dependencies (`$0` Vercel Hobby ready). *(Met)*
+  - Cipher Core local Docker stack, personalized demo accounts, persisted volumes, and Phase 1–5 tests pass without regression. *(Met)*
+  - Manual user actions remaining outside automation: connecting the Vercel Hobby project dashboard (`frontend/` root directory, `NEXT_PUBLIC_APP_MODE=live`) and recording/linking the 2–3 minute video via `NEXT_PUBLIC_WALKTHROUGH_VIDEO_URL`. *(Documented)*

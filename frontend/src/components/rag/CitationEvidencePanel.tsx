@@ -29,10 +29,12 @@ export function CitationEvidencePanel({
   citations,
   originalAnswer,
   verificationSummary,
+  buildDocumentHref,
 }: {
   citations: RAGCitationRead[];
   originalAnswer?: string | null;
   verificationSummary?: Record<string, unknown>;
+  buildDocumentHref?: (documentId: string, page: number) => string;
 }) {
   const [showOriginal, setShowOriginal] = React.useState(false);
 
@@ -89,7 +91,9 @@ export function CitationEvidencePanel({
             };
             const page = cit.start_page || 1;
             const docHref = cit.document_id
-              ? `/documents/${cit.document_id}?page=${page}`
+              ? buildDocumentHref
+                ? buildDocumentHref(cit.document_id, page)
+                : `/documents/${cit.document_id}?page=${page}`
               : null;
 
             return (

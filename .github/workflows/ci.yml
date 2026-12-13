@@ -66,7 +66,12 @@ jobs:
             tests/test_hybrid_rrf_and_reranker.py \
             tests/test_auth_rbac_and_security.py \
             tests/test_phase5_reliability_and_security.py \
+            tests/test_phase6_public_export.py \
             -k "not real_bge_reranker"
+
+      - name: Verify synced Cipher Live public demo fixtures
+        run: |
+          python -c "import hashlib, pathlib; a = pathlib.Path('evaluation/public_demo/demo-data'); b = pathlib.Path('frontend/public/demo-data'); assert sorted(p.name for p in a.glob('*.json')) == sorted(p.name for p in b.glob('*.json')); assert all(hashlib.sha256((a/p.name).read_bytes()).hexdigest() == hashlib.sha256(p.read_bytes()).hexdigest() for p in b.glob('*.json'))"
 
   frontend-checks:
     name: Frontend Typecheck, ESLint, Vitest & Production Build
@@ -97,6 +102,12 @@ jobs:
         working-directory: frontend
         run: npm test
 
-      - name: Production Next.js build
+      - name: Production Next.js build (Cipher Core)
         working-directory: frontend
+        run: npm run build
+
+      - name: Production Next.js build (Cipher Live)
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_APP_MODE: live
         run: npm run build

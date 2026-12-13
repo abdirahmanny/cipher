@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { api, setActiveWorkspaceHeader, setCsrfToken } from "@/lib/api";
+import { isPublicLiveMode } from "@/lib/demo-data";
 import type { UserRead, WorkspaceMembershipSummary } from "@/types/api";
 
 interface AuthContextValue {
@@ -55,6 +56,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshAuth = useCallback(async () => {
+    if (isPublicLiveMode()) {
+      setUser(null);
+      setMemberships([]);
+      setActiveWorkspaceIdState(null);
+      setActiveWorkspaceHeader(null);
+      setLoading(false);
+      return;
+    }
     try {
       const res = await api.auth.me();
       setUser(res.user);

@@ -1,0 +1,38 @@
+{
+  "fixture_version": "cipher-public-demo-v1",
+  "exported_at": "2026-12-13T02:08:55.643040+00:00",
+  "demo_workspace_name": "Cipher Live Public Showcase",
+  "showcase_metrics": {
+    "total_documents": 9,
+    "processed_documents": 9,
+    "indexed_documents": 9,
+    "needs_attention_documents": 4,
+    "total_chunks": 14,
+    "open_findings": 8,
+    "high_severity_findings": 3,
+    "status_distribution": {
+      "PROCESSED": 5,
+      "NEEDS_REVIEW": 4
+    },
+    "doc_type_distribution": {
+      "certificate_of_analysis": 3,
+      "supplier_data_form": 1,
+      "vendor_certificate": 1,
+      "manufacturing_record": 1,
+      "compliance_form": 1,
+      "safety_data_sheet": 1,
+      "revision_notice": 1
+    },
+    "compliance_severity_distribution": {
+      "high": 3,
+      "medium": 3,
+      "low": 2
+    }
+  },
+  "full_benchmark_scope": {
+    "phase5_documents": 105,
+    "phase5_chunks": 1553,
+    "phase5_heldout_questions": 166,
+    "phase5_compliance_cases": 105
+  }
+}

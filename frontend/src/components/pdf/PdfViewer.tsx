@@ -38,7 +38,7 @@ export function PdfViewer({
       try {
         const resp = await fetch(fileUrl, { credentials: "include" });
         if (!resp.ok) {
-          throw new Error(`Unable to fetch protected PDF (HTTP ${resp.status})`);
+          throw new Error(`Unable to fetch PDF document (HTTP ${resp.status})`);
         }
         const buf = await resp.arrayBuffer();
         const pdfjs = await import("pdfjs-dist");

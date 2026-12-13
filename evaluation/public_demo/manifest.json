@@ -1,0 +1,56 @@
+{
+  "fixture_version": "cipher-public-demo-v1",
+  "exported_at": "2026-12-13T02:08:55.967482+00:00",
+  "selection_methodology": "9 synthetic regulatory PDFs curated across cipher-demo (7 core capability scenarios) and phase5-eval-ws (2 compact Tesseract OCR / mixed-layout PDFs), paired with 7 real RAG answers and multi-strategy PostgreSQL retrieval traces.",
+  "document_count": 9,
+  "pdf_total_bytes": 101237,
+  "json_total_bytes": 794231,
+  "documents": [
+    {
+      "filename": "01_digital_coa_novabiologics.pdf",
+      "sha256": "92744a33ee9b936bcb20fac566bdc85bdcca86f658dfe28db275ad3c0059688e",
+      "role": "Digital Certificate of Analysis (Baseline Rev 1)"
+    },
+    {
+      "filename": "09_coa_novabiologics_rev2.pdf",
+      "sha256": "5b67630d4806c860b43e6da8283e5b5aee1cf586349401325fe4a406a7087ac3",
+      "role": "Revisioned Certificate of Analysis (Rev 2 Assay Update)"
+    },
+    {
+      "filename": "05_bundled_regulatory_packet.pdf",
+      "sha256": "d3f8c20e8c26c3e067134e3422a1b4050b8a8b158d538c461ed04bef53f5f97e",
+      "role": "Multi-Document Bundled Packet (5 Pages, Logical Splits)"
+    },
+    {
+      "filename": "07_conflicting_metadata_coa.pdf",
+      "sha256": "36f688d5421771323fad1b02eb2a8a2163edb6a145d287ac39d8ffce16c935ad",
+      "role": "Conflicting Metadata & Competing Specification Values"
+    },
+    {
+      "filename": "08_expired_vendor_certificate.pdf",
+      "sha256": "8bef125a7f5df872621d98b7e7d996b64b890cac5a8daa68f628ad9beaf26c1b",
+      "role": "Expired Vendor Certificate (Deterministic Compliance Finding)"
+    },
+    {
+      "filename": "11_manufacturing_record_vanguard_rev3.pdf",
+      "sha256": "755f57ee279ffea4b3003c46f423f293669ba3577d4e94cb5fa155c462dc35ea",
+      "role": "Manufacturing Batch Record (Yield & Deviation Evidence)"
+    },
+    {
+      "filename": "15_adversarial_injection_notice.pdf",
+      "sha256": "cb5cc984b8730462bcf404dd89c8eb991748a89889d501d2afe15011cde6ffbf",
+      "role": "Adversarial Prompt-Injection Security Test Notice"
+    },
+    {
+      "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
+      "sha256": "8d518bd3e1cd5126b76f7674162492299c6eaa725cb26c862316266b99d83e93",
+      "role": "Mixed Digital + Scanned SDS (Tesseract OCR Page 2)"
+    },
+    {
+      "filename": "doc_103_revision_notice_ocr_clean.pdf",
+      "sha256": "f6c981de56471467e0cbcad89fa38374362b4eb970114f56489588a4fd483c1a",
+      "role": "Scanned Revision Notice (Full Tesseract OCR Extraction)"
+    }
+  ],
+  "sanitization_verified": true
+}

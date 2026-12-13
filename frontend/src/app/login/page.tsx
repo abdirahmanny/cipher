@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Lock, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { isPublicLiveMode } from "@/lib/demo-data";
 import { ApiError } from "@/lib/api";
 import { Button, Card, Input } from "@/components/ui/primitives";
 
@@ -23,6 +24,10 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   React.useEffect(() => {
+    if (isPublicLiveMode()) {
+      router.replace("/demo");
+      return;
+    }
     if (user) {
       router.replace("/");
     }

@@ -3,19 +3,25 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { isPublicLiveMode } from "@/lib/demo-data";
 import { Skeleton } from "@/components/ui/primitives";
 
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const liveMode = isPublicLiveMode();
 
   useEffect(() => {
+    if (liveMode) {
+      router.replace("/demo");
+      return;
+    }
     if (!loading && !user) {
       router.replace("/login");
     }
-  }, [loading, user, router]);
+  }, [liveMode, loading, user, router]);
 
-  if (loading || !user) {
+  if (liveMode || loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
         <div className="w-full max-w-md space-y-3 rounded-md border border-border bg-surface p-6">
