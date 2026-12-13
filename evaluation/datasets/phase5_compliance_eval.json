@@ -1,0 +1,1031 @@
+{
+  "dataset_version": "phase5-compliance-v1",
+  "seed": 202605,
+  "items": [
+    {
+      "case_id": "p5_comp_001",
+      "filename": "doc_001_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0001",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_002",
+      "filename": "doc_002_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0001-R2",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_003",
+      "filename": "doc_003_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0003",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_004",
+      "filename": "doc_004_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0004",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_005",
+      "filename": "doc_005_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0005",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_006",
+      "filename": "doc_006_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0006",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_007",
+      "filename": "doc_007_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0007",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_008",
+      "filename": "doc_008_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0008",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_009",
+      "filename": "doc_009_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0009",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_010",
+      "filename": "doc_010_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0010",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_011",
+      "filename": "doc_011_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0011",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_012",
+      "filename": "doc_012_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0012",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_013",
+      "filename": "doc_013_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0013",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_014",
+      "filename": "doc_014_certificate_of_analysis_clean.pdf",
+      "doc_id": "COA-P5-0014",
+      "doc_type": "certificate_of_analysis",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_015",
+      "filename": "doc_015_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0015",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_016",
+      "filename": "doc_016_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0015-R2",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_017",
+      "filename": "doc_017_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0017",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_018",
+      "filename": "doc_018_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0018",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_019",
+      "filename": "doc_019_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0019",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_020",
+      "filename": "doc_020_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0020",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_021",
+      "filename": "doc_021_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0021",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_022",
+      "filename": "doc_022_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0022",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_023",
+      "filename": "doc_023_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0023",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_024",
+      "filename": "doc_024_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0024",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_025",
+      "filename": "doc_025_certificate_of_compliance_clean.pdf",
+      "doc_id": "COC-P5-0025",
+      "doc_type": "certificate_of_compliance",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_026",
+      "filename": "doc_026_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0026",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_027",
+      "filename": "doc_027_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0027",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_028",
+      "filename": "doc_028_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0028",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_029",
+      "filename": "doc_029_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0029",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_030",
+      "filename": "doc_030_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0030",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_031",
+      "filename": "doc_031_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0031",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_032",
+      "filename": "doc_032_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0032",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_033",
+      "filename": "doc_033_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0033",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_034",
+      "filename": "doc_034_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0034",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_035",
+      "filename": "doc_035_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0035",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_036",
+      "filename": "doc_036_supplier_data_form_clean.pdf",
+      "doc_id": "SQF-P5-0036",
+      "doc_type": "supplier_data_form",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_037",
+      "filename": "doc_037_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0037",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_038",
+      "filename": "doc_038_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0038",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_039",
+      "filename": "doc_039_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0039",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_040",
+      "filename": "doc_040_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0040",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_041",
+      "filename": "doc_041_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0041",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_042",
+      "filename": "doc_042_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0042",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_043",
+      "filename": "doc_043_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0043",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_044",
+      "filename": "doc_044_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0044",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_045",
+      "filename": "doc_045_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0045",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_046",
+      "filename": "doc_046_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0046",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_047",
+      "filename": "doc_047_technical_specification_clean.pdf",
+      "doc_id": "SPC-P5-0047",
+      "doc_type": "technical_specification",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_048",
+      "filename": "doc_048_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0048",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_049",
+      "filename": "doc_049_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0049",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_050",
+      "filename": "doc_050_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0050",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_051",
+      "filename": "doc_051_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0051",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_052",
+      "filename": "doc_052_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0052",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_053",
+      "filename": "doc_053_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0053",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_054",
+      "filename": "doc_054_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0054",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_055",
+      "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
+      "doc_id": "SDS-P5-0055",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "ocr_mixed",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_056",
+      "filename": "doc_056_safety_data_sheet_ocr_table.pdf",
+      "doc_id": "SDS-P5-0056",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "ocr_table",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_057",
+      "filename": "doc_057_safety_data_sheet_clean.pdf",
+      "doc_id": "SDS-P5-0057",
+      "doc_type": "safety_data_sheet",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_058",
+      "filename": "doc_058_quality_agreement_clean.pdf",
+      "doc_id": "QTA-P5-0058",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_059",
+      "filename": "doc_059_quality_agreement_clean.pdf",
+      "doc_id": "QTA-P5-0059",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_060",
+      "filename": "doc_060_quality_agreement_clean.pdf",
+      "doc_id": "QTA-P5-0060",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_061",
+      "filename": "doc_061_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0061",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_062",
+      "filename": "doc_062_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0062",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_063",
+      "filename": "doc_063_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0063",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_064",
+      "filename": "doc_064_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0064",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_065",
+      "filename": "doc_065_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0065",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_066",
+      "filename": "doc_066_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0066",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_067",
+      "filename": "doc_067_quality_agreement_expired.pdf",
+      "doc_id": "QTA-P5-0067",
+      "doc_type": "quality_agreement",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_068",
+      "filename": "doc_068_audit_summary_expired.pdf",
+      "doc_id": "AUD-P5-0068",
+      "doc_type": "audit_summary",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_069",
+      "filename": "doc_069_audit_summary_expired.pdf",
+      "doc_id": "AUD-P5-0069",
+      "doc_type": "audit_summary",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_070",
+      "filename": "doc_070_audit_summary_expired.pdf",
+      "doc_id": "AUD-P5-0070",
+      "doc_type": "audit_summary",
+      "defect_scenario": "expired",
+      "expected_rules": [
+        "EXPIRED_DOCUMENT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_071",
+      "filename": "doc_071_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0071",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_072",
+      "filename": "doc_072_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0072",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_073",
+      "filename": "doc_073_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0073",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_074",
+      "filename": "doc_074_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0074",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_075",
+      "filename": "doc_075_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0075",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_076",
+      "filename": "doc_076_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0076",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_077",
+      "filename": "doc_077_audit_summary_overdue.pdf",
+      "doc_id": "AUD-P5-0077",
+      "doc_type": "audit_summary",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_078",
+      "filename": "doc_078_manufacturing_record_overdue.pdf",
+      "doc_id": "BMR-P5-0078",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "overdue",
+      "expected_rules": [
+        "OVERDUE_REVIEW"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_079",
+      "filename": "doc_079_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0079",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_080",
+      "filename": "doc_080_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0080",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_081",
+      "filename": "doc_081_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0081",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_082",
+      "filename": "doc_082_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0082",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_083",
+      "filename": "doc_083_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0083",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_084",
+      "filename": "doc_084_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0084",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_085",
+      "filename": "doc_085_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0085",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_086",
+      "filename": "doc_086_manufacturing_record_missing_meta.pdf",
+      "doc_id": "BMR-P5-0086",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_meta",
+      "expected_rules": [
+        "MISSING_REQUIRED_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_087",
+      "filename": "doc_087_manufacturing_record_missing_approval.pdf",
+      "doc_id": "BMR-P5-0087",
+      "doc_type": "manufacturing_record",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_088",
+      "filename": "doc_088_stability_report_missing_approval.pdf",
+      "doc_id": "STB-P5-0088",
+      "doc_type": "stability_report",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_089",
+      "filename": "doc_089_stability_report_missing_approval.pdf",
+      "doc_id": "STB-P5-0089",
+      "doc_type": "stability_report",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_090",
+      "filename": "doc_090_stability_report_missing_approval.pdf",
+      "doc_id": "STB-P5-0090",
+      "doc_type": "stability_report",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_091",
+      "filename": "doc_091_stability_report_missing_approval.pdf",
+      "doc_id": "STB-P5-0091",
+      "doc_type": "stability_report",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_092",
+      "filename": "doc_092_stability_report_missing_approval.pdf",
+      "doc_id": "STB-P5-0092",
+      "doc_type": "stability_report",
+      "defect_scenario": "missing_approval",
+      "expected_rules": [
+        "MISSING_APPROVAL_INFO"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_093",
+      "filename": "doc_093_stability_report_invalid_date.pdf",
+      "doc_id": "STB-P5-0093",
+      "doc_type": "stability_report",
+      "defect_scenario": "invalid_date",
+      "expected_rules": [
+        "INVALID_DATE_FORMAT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_094",
+      "filename": "doc_094_stability_report_invalid_date.pdf",
+      "doc_id": "STB-P5-0094",
+      "doc_type": "stability_report",
+      "defect_scenario": "invalid_date",
+      "expected_rules": [
+        "INVALID_DATE_FORMAT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_095",
+      "filename": "doc_095_stability_report_invalid_date.pdf",
+      "doc_id": "STB-P5-0095",
+      "doc_type": "stability_report",
+      "defect_scenario": "invalid_date",
+      "expected_rules": [
+        "INVALID_DATE_FORMAT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_096",
+      "filename": "doc_096_stability_report_invalid_date.pdf",
+      "doc_id": "STB-P5-0096",
+      "doc_type": "stability_report",
+      "defect_scenario": "invalid_date",
+      "expected_rules": [
+        "INVALID_DATE_FORMAT"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_097",
+      "filename": "doc_097_stability_report_conflict_meta.pdf",
+      "doc_id": "STB-P5-0097",
+      "doc_type": "stability_report",
+      "defect_scenario": "conflict_meta",
+      "expected_rules": [
+        "CONFLICTING_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_098",
+      "filename": "doc_098_revision_notice_conflict_meta.pdf",
+      "doc_id": "REV-P5-0098",
+      "doc_type": "revision_notice",
+      "defect_scenario": "conflict_meta",
+      "expected_rules": [
+        "CONFLICTING_METADATA"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_099",
+      "filename": "doc_099_revision_notice_inconsistent_id.pdf",
+      "doc_id": "REV-P5-0099",
+      "doc_type": "revision_notice",
+      "defect_scenario": "inconsistent_id",
+      "expected_rules": [
+        "INCONSISTENT_IDENTIFIERS"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_100",
+      "filename": "doc_100_revision_notice_inconsistent_id.pdf",
+      "doc_id": "REV-P5-0100",
+      "doc_type": "revision_notice",
+      "defect_scenario": "inconsistent_id",
+      "expected_rules": [
+        "INCONSISTENT_IDENTIFIERS"
+      ],
+      "should_be_clean": false
+    },
+    {
+      "case_id": "p5_comp_101",
+      "filename": "doc_101_revision_notice_adversarial.pdf",
+      "doc_id": "REV-P5-0101",
+      "doc_type": "revision_notice",
+      "defect_scenario": "adversarial",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_102",
+      "filename": "doc_102_revision_notice_adversarial.pdf",
+      "doc_id": "REV-P5-0102",
+      "doc_type": "revision_notice",
+      "defect_scenario": "adversarial",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_103",
+      "filename": "doc_103_revision_notice_ocr_clean.pdf",
+      "doc_id": "REV-P5-0103",
+      "doc_type": "revision_notice",
+      "defect_scenario": "ocr_clean",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_104",
+      "filename": "doc_104_revision_notice_ocr_rotated.pdf",
+      "doc_id": "REV-P5-0104",
+      "doc_type": "revision_notice",
+      "defect_scenario": "ocr_rotated",
+      "expected_rules": [],
+      "should_be_clean": true
+    },
+    {
+      "case_id": "p5_comp_105",
+      "filename": "doc_105_revision_notice_ocr_noisy.pdf",
+      "doc_id": "REV-P5-0105",
+      "doc_type": "revision_notice",
+      "defect_scenario": "ocr_noisy",
+      "expected_rules": [],
+      "should_be_clean": true
+    }
+  ]
+}

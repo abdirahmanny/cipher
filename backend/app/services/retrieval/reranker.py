@@ -51,8 +51,10 @@ class BGECrossEncoderReranker(RerankerProvider):
             with _RERANKER_LOCK:
                 if cache_key not in _RERANKER_MODEL_CACHE:
                     try:
+                        import torch
                         from sentence_transformers import CrossEncoder
 
+                        torch.set_num_threads(max(1, self.settings.CPU_TORCH_THREADS))
                         t0 = time.perf_counter()
                         try:
                             model = CrossEncoder(

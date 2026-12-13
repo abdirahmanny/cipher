@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -56,6 +56,14 @@ function DocumentsContent() {
   const [activeJobIds, setActiveJobIds] = useState<string[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<DocumentRead | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOffset(0);
+    setActiveJobIds([]);
+    setDeleteTarget(null);
+    setUploadNotice(null);
+    setActionError(null);
+  }, [wsId]);
 
   const canUpload = hasPermission("document:upload");
   const canProcess = hasPermission("document:process");

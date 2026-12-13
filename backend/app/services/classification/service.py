@@ -37,7 +37,7 @@ CATEGORY_RULES: tuple[CategoryRuleSet, ...] = (
         doc_type="supplier_data_form",
         header_patterns=(
             re.compile(r"\bsupplier\s+data\s+form\b", re.IGNORECASE),
-            re.compile(r"\bsupplier\s+qualification\s+form\b", re.IGNORECASE),
+            re.compile(r"\bsupplier\s+qualification\s+(?:form|document|dossier)\b", re.IGNORECASE),
             re.compile(r"\bvendor\s+information\s+form\b", re.IGNORECASE),
         ),
         body_patterns=(
@@ -85,6 +85,93 @@ CATEGORY_RULES: tuple[CategoryRuleSet, ...] = (
             re.compile(r"\b(?:in-process\s+control|line\s+clearance|equipment\s+id)\b", re.IGNORECASE),
             re.compile(r"\b(?:dispensing|granulation|compression|coating|blending)\b", re.IGNORECASE),
             re.compile(r"\b(?:operator\s+sign|verified\s+by|step\s+\d+)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="certificate_of_compliance",
+        header_patterns=(
+            re.compile(r"\bcertificate\s+of\s+compliance\b", re.IGNORECASE),
+            re.compile(r"\bcoc\s*(?:no\.?|id|#)\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:conforms\s+to|regulatory\s+requirements|comply\s+with)\b", re.IGNORECASE),
+            re.compile(r"\b(?:eu\s+gmp|21\s+cfr|iso\s+15378|part\s+211)\b", re.IGNORECASE),
+            re.compile(r"\b(?:quality\s+assurance\s+release|lot\s+compliance)\b", re.IGNORECASE),
+            re.compile(r"\b(?:traceability|valid\s+until)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="technical_specification",
+        header_patterns=(
+            re.compile(r"\b(?:technical|material|product)\s+specification\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:tolerance|tensile|particle\s+size|test\s+parameter)\b", re.IGNORECASE),
+            re.compile(r"\b(?:storage\s+condition|packaging\s+configuration|shelf\s+life)\b", re.IGNORECASE),
+            re.compile(r"\b(?:critical\s+quality\s+attribute|cqa|limit)\b", re.IGNORECASE),
+            re.compile(r"\b(?:analytical\s+method|reference\s+standard)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="safety_data_sheet",
+        header_patterns=(
+            re.compile(r"\bsafety\s+data\s+sheet\b", re.IGNORECASE),
+            re.compile(r"\bsds\s*(?:no\.?|id|#)\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:hazard\s+identification|ghs\s+classification|signal\s+word)\b", re.IGNORECASE),
+            re.compile(r"\b(?:first[\s\-]aid\s+measures|fire[\s\-]fighting|exposure\s+control)\b", re.IGNORECASE),
+            re.compile(r"\b(?:flash\s+point|personal\s+protective\s+equipment|ppe)\b", re.IGNORECASE),
+            re.compile(r"\b(?:handling\s+and\s+storage|toxicological)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="quality_agreement",
+        header_patterns=(
+            re.compile(r"\bquality\s+(?:technical\s+)?agreement\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:change\s+control|notification\s+window|subcontract)\b", re.IGNORECASE),
+            re.compile(r"\b(?:responsibility\s+matrix|deviation\s+reporting|capa)\b", re.IGNORECASE),
+            re.compile(r"\b(?:right\s+to\s+audit|retain\s+samples)\b", re.IGNORECASE),
+            re.compile(r"\b(?:mutual\s+obligations|contract\s+manufacturer)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="audit_summary",
+        header_patterns=(
+            re.compile(r"\b(?:quality\s+)?audit\s+(?:summary|report)\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:audit\s+scope|lead\s+auditor|audit\s+observation)\b", re.IGNORECASE),
+            re.compile(r"\b(?:critical\s+finding|major\s+finding|minor\s+finding)\b", re.IGNORECASE),
+            re.compile(r"\b(?:corrective\s+and\s+preventive\s+action|capa\s+due)\b", re.IGNORECASE),
+            re.compile(r"\b(?:follow[\s\-]up\s+verification|closure\s+status)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="stability_report",
+        header_patterns=(
+            re.compile(r"\bstability\s+(?:study\s+)?report\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:ich\s+q1a|accelerated\s+condition|long[\s\-]term\s+storage)\b", re.IGNORECASE),
+            re.compile(r"\b(?:time[\s\-]point|30\s*c|40\s*c|25\s*c|60%\s*rh|75%\s*rh)\b", re.IGNORECASE),
+            re.compile(r"\b(?:impurity\s+profile|potency|out[\s\-]of[\s\-]trend|shelf[\s\-]life)\b", re.IGNORECASE),
+            re.compile(r"\b(?:stability\s+chamber|pull\s+schedule)\b", re.IGNORECASE),
+        ),
+    ),
+    CategoryRuleSet(
+        doc_type="revision_notice",
+        header_patterns=(
+            re.compile(r"\b(?:document\s+)?revision\s+notice\b", re.IGNORECASE),
+            re.compile(r"\bchange\s+control\s+notice\b", re.IGNORECASE),
+        ),
+        body_patterns=(
+            re.compile(r"\b(?:supersedes|previous\s+revision|summary\s+of\s+changes)\b", re.IGNORECASE),
+            re.compile(r"\b(?:impact\s+assessment|effective\s+transition)\b", re.IGNORECASE),
+            re.compile(r"\b(?:change\s+rationale|obsolete\s+version)\b", re.IGNORECASE),
+            re.compile(r"\b(?:controlled\s+distribution|training\s+impact)\b", re.IGNORECASE),
         ),
     ),
 )

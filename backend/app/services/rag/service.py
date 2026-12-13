@@ -1,6 +1,6 @@
 import time
 import uuid
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 
 from llama_index.core.prompts import PromptTemplate
@@ -195,6 +195,7 @@ class RAGService:
         expiration_date_from: date | None = None,
         expiration_date_to: date | None = None,
         compliance_status: str | None = None,
+        persist: bool = True,
     ) -> RAGQueryResponse:
         cleaned_q = question.strip()
         if not cleaned_q:
@@ -279,6 +280,39 @@ class RAGService:
                 "Insufficient evidence in the indexed workspace documents to answer this question "
                 f"(strategy={search_res.strategy}, min_similarity={effective_min_sim})."
             )
+            ver_summary = {
+                "mode": semantic_verification_mode or self.settings.SEMANTIC_VERIFICATION_MODE,
+                "overall_status": "insufficient_evidence",
+                "total_citations": 0,
+            }
+            if not persist:
+                return RAGQueryResponse(
+                    query_id=uuid.uuid4(),
+                    conversation_id=uuid.uuid4(),
+                    workspace_id=workspace_id,
+                    question=cleaned_q,
+                    strategy=search_res.strategy,
+                    answer=answer_text,
+                    original_answer=None,
+                    answer_status="insufficient_evidence",
+                    citations=[],
+                    retrieved_sources=[],
+                    retrieval_latency_ms=search_res.retrieval_latency_ms,
+                    generation_latency_ms=0.0,
+                    verification_latency_ms=0.0,
+                    embedding_model=search_res.embedding_model,
+                    embedding_version=search_res.embedding_version,
+                    reranker_model=search_res.reranker_model,
+                    llm_provider=llm.provider_name,
+                    llm_model=llm.model_name,
+                    token_usage={},
+                    verification_summary=ver_summary,
+                    trace=trace,
+                    warnings=warnings,
+                    limitations=limitations,
+                    created_at=datetime.now(UTC),
+                )
+
             trace_payload = trace.model_dump(mode="json") if trace else None
             conv, msg, _, db_trace = self.rag_repo.create_single_turn_interaction(
                 workspace_id=workspace_id,
@@ -301,11 +335,7 @@ class RAGService:
                 retrieval_latency_ms=search_res.retrieval_latency_ms,
                 generation_latency_ms=0.0,
                 token_usage={},
-                verification_summary={
-                    "mode": semantic_verification_mode or self.settings.SEMANTIC_VERIFICATION_MODE,
-                    "overall_status": "insufficient_evidence",
-                    "total_citations": 0,
-                },
+                verification_summary=ver_summary,
                 original_answer=None,
                 error_message=None,
                 citations_data=[],
@@ -496,6 +526,36 @@ class RAGService:
             trace.model_versions["llm_model"] = gen_res.model
             trace.warnings = list(dict.fromkeys([*trace.warnings, *warnings]))
 
+        dedup_warnings = list(dict.fromkeys(warnings))
+        dedup_limitations = list(dict.fromkeys(limitations))
+        if not persist:
+            return RAGQueryResponse(
+                query_id=uuid.uuid4(),
+                conversation_id=uuid.uuid4(),
+                workspace_id=workspace_id,
+                question=cleaned_q,
+                strategy=search_res.strategy,
+                answer=draft.answer,
+                original_answer=original_answer,
+                answer_status=final_status,
+                citations=citations,
+                retrieved_sources=assembled.included_sources,
+                retrieval_latency_ms=search_res.retrieval_latency_ms,
+                generation_latency_ms=total_gen_latency,
+                verification_latency_ms=total_ver_latency,
+                embedding_model=search_res.embedding_model,
+                embedding_version=search_res.embedding_version,
+                reranker_model=search_res.reranker_model,
+                llm_provider=gen_res.provider,
+                llm_model=gen_res.model,
+                token_usage=combined_tokens,
+                verification_summary=verification_summary,
+                trace=trace,
+                warnings=dedup_warnings,
+                limitations=dedup_limitations,
+                created_at=datetime.now(UTC),
+            )
+
         trace_payload = trace.model_dump(mode="json") if trace else None
         conv, msg, db_cits, db_trace = self.rag_repo.create_single_turn_interaction(
             workspace_id=workspace_id,
@@ -507,8 +567,8 @@ class RAGService:
                 "strategy": search_res.strategy,
                 "reranker_model": search_res.reranker_model,
                 "verification_latency_ms": total_ver_latency,
-                "warnings": list(dict.fromkeys(warnings)),
-                "limitations": list(dict.fromkeys(limitations)),
+                "warnings": dedup_warnings,
+                "limitations": dedup_limitations,
                 "retrieved_sources": [s.model_dump(mode="json") for s in assembled.included_sources],
             },
             retrieved_chunk_ids=[str(s.chunk_id) for s in assembled.included_sources],

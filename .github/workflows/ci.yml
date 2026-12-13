@@ -1,0 +1,102 @@
+name: Cipher CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-checks:
+    name: Backend Lint & Unit/Security Tests (PostgreSQL 16 + pgvector)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: cipher_user
+          POSTGRES_PASSWORD: cipher_ci_password
+          POSTGRES_DB: cipher_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U cipher_user -d cipher_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install system OCR baseline & lightweight CI dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Ruff lint checks
+        working-directory: backend
+        run: ruff check app tests
+
+      - name: Verify Alembic migrations against PostgreSQL 16 + pgvector
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://cipher_user:cipher_ci_password@localhost:5432/cipher_test
+        run: alembic upgrade head
+
+      - name: Run offline unit, compliance, provider, worker & RBAC security pytest suite
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://cipher_user:cipher_ci_password@localhost:5432/cipher_test
+          LLM_PROVIDER: mock
+          RERANKER_ENABLED: "false"
+        run: |
+          pytest -v \
+            tests/test_ingestion.py \
+            tests/test_metadata_and_compliance.py \
+            tests/test_segmentation_and_classification.py \
+            tests/test_llm_providers.py \
+            tests/test_hybrid_rrf_and_reranker.py \
+            tests/test_auth_rbac_and_security.py \
+            tests/test_phase5_reliability_and_security.py \
+            -k "not real_bge_reranker"
+
+  frontend-checks:
+    name: Frontend Typecheck, ESLint, Vitest & Production Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript type check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: ESLint check
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Vitest unit tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Production Next.js build
+        working-directory: frontend
+        run: npm run build

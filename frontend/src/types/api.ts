@@ -5,7 +5,8 @@ export type RetrievalStrategy =
   | "vector"
   | "metadata_filtered"
   | "hybrid_rrf"
-  | "hybrid_rerank";
+  | "hybrid_rerank"
+  | "adaptive";
 
 export type SemanticVerificationStatus =
   | "supported"

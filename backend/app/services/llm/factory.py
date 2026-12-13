@@ -22,6 +22,7 @@ def get_llm_provider(settings: Settings) -> LLMProvider:
             model_name=settings.GEMINI_MODEL,
             timeout_seconds=settings.LLM_REQUEST_TIMEOUT_SECONDS,
             max_retries=settings.LLM_MAX_RETRIES,
+            retry_jitter_seconds=settings.LLM_RETRY_JITTER_SECONDS,
         )
 
     if provider == "ollama":
@@ -29,6 +30,7 @@ def get_llm_provider(settings: Settings) -> LLMProvider:
             base_url=settings.OLLAMA_BASE_URL,
             model_name=settings.OLLAMA_MODEL,
             timeout_seconds=settings.LLM_REQUEST_TIMEOUT_SECONDS,
+            retry_jitter_seconds=settings.LLM_RETRY_JITTER_SECONDS,
         )
 
     if provider == "mock":

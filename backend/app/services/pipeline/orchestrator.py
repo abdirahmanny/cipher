@@ -5,8 +5,10 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.core.cache import get_cache_registry
 from app.core.config import Settings
 from app.core.logging import get_logger, job_id_ctx
+from app.core.metrics import get_telemetry
 from app.models.compliance import ComplianceFinding
 from app.models.document import DocumentMetadata, DocumentPage, DocumentSegment
 from app.models.job import ProcessingJob
@@ -82,6 +84,7 @@ class DocumentPipelineOrchestrator:
                 job.error_message = None
                 job.error_trace = None
                 self.db.commit()
+                get_cache_registry().invalidate_workspace(doc.workspace_id)
                 return job
 
             self.job_repo.mark_running(job, stage="EXTRACT")
@@ -279,6 +282,11 @@ class DocumentPipelineOrchestrator:
             job.error_trace = None
 
             self.db.commit()
+            get_cache_registry().invalidate_workspace(doc.workspace_id)
+            telemetry = get_telemetry()
+            for stage_name, ms in timings.items():
+                telemetry.record_stage(stage_name.removesuffix("_ms"), ms)
+            telemetry.record_job_outcome("SUCCEEDED")
             logger.info(
                 "Document processing succeeded",
                 extra={
@@ -310,6 +318,8 @@ class DocumentPipelineOrchestrator:
                     doc.status = "FAILED"
                     doc.error_message = str(exc)[:1000]
                 self.db.commit()
+                get_cache_registry().invalidate_workspace(job.workspace_id)
+                get_telemetry().record_job_outcome("FAILED")
                 return job
             raise
         finally:

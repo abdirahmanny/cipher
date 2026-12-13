@@ -1,5 +1,7 @@
+import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from threading import Lock
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -7,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import Settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.logging import get_logger
+from app.core.metrics import get_telemetry
 from app.models.job import ProcessingJob
 from app.repositories.document_repo import DocumentRepository
 from app.repositories.job_repo import JobRepository
@@ -36,13 +39,13 @@ class BoundedJobWorker:
         self._lock = Lock()
         self._in_flight: dict[uuid.UUID, Future] = {}
 
-    def submit_job(self, job_id: uuid.UUID) -> bool:
-        """Enqueue job_id onto bounded ThreadPoolExecutor idempotently."""
+    def submit_job(self, job_id: uuid.UUID, *, delay_seconds: float = 0.0) -> bool:
+        """Enqueue job_id onto bounded ThreadPoolExecutor idempotently with optional retry backoff."""
         with self._lock:
             existing = self._in_flight.get(job_id)
             if existing is not None and not existing.done():
                 return False
-            future = self._executor.submit(self._execute_job, job_id)
+            future = self._executor.submit(self._execute_job, job_id, delay_seconds)
             self._in_flight[job_id] = future
             future.add_done_callback(lambda _f: self._cleanup_future(job_id))
             return True
@@ -51,9 +54,24 @@ class BoundedJobWorker:
         with self._lock:
             self._in_flight.pop(job_id, None)
 
-    def _execute_job(self, job_id: uuid.UUID) -> None:
+    def _execute_job(self, job_id: uuid.UUID, delay_seconds: float = 0.0) -> None:
+        if delay_seconds > 0:
+            time.sleep(delay_seconds)
         db = self.session_factory()
         try:
+            job_repo = JobRepository(db)
+            doc_repo = DocumentRepository(db)
+            job = job_repo.get_by_id_unscoped(job_id)
+            if job is None:
+                return
+            doc = doc_repo.get_by_id(job.workspace_id, job.document_id)
+            if doc is None:
+                job.status = "FAILED"
+                job.error_message = "Target document was deleted before processing executed."
+                job.completed_at = datetime.now(UTC)
+                db.commit()
+                get_telemetry().record_job_outcome("FAILED")
+                return
             orchestrator = DocumentPipelineOrchestrator(db, self.settings, self.storage)
             orchestrator.run_job(job_id)
         finally:
@@ -157,8 +175,44 @@ class BoundedJobWorker:
 
         db.commit()
         db.refresh(job)
-        self.submit_job(job.id)
+        backoff_s = min(
+            30.0,
+            float(self.settings.JOB_RETRY_BACKOFF_SECONDS) * (2 ** max(0, job.retry_count - 1)),
+        )
+        self.submit_job(job.id, delay_seconds=backoff_s)
         return job
+
+    def reconcile_stale_jobs(self, *, max_age_minutes: int = 30) -> int:
+        """Mark long-running RUNNING jobs with no live executor future as INTERRUPTED."""
+        cutoff = datetime.now(UTC) - timedelta(minutes=max(1, max_age_minutes))
+        db = self.session_factory()
+        reconciled = 0
+        try:
+            job_repo = JobRepository(db)
+            doc_repo = DocumentRepository(db)
+            with self._lock:
+                live_ids = {jid for jid, fut in self._in_flight.items() if not fut.done()}
+            for job in job_repo.list_by_status(["RUNNING"]):
+                started = job.started_at or job.created_at
+                if started.tzinfo is None:
+                    started = started.replace(tzinfo=UTC)
+                if job.id not in live_ids and started < cutoff:
+                    job.status = "INTERRUPTED"
+                    job.error_message = (
+                        f"Stale RUNNING job exceeded {max_age_minutes}m timeout without active worker future."
+                    )
+                    job.completed_at = datetime.now(UTC)
+                    doc = doc_repo.get_by_id(job.workspace_id, job.document_id)
+                    if doc is not None and doc.status in ("QUEUED", "PROCESSING"):
+                        doc.status = "FAILED"
+                        doc.error_message = job.error_message
+                    reconciled += 1
+                    get_telemetry().record_job_outcome("INTERRUPTED")
+            if reconciled:
+                db.commit()
+            return reconciled
+        finally:
+            db.close()
 
     def active_count(self) -> int:
         with self._lock:

@@ -29,7 +29,11 @@ const STRATEGY_INFO: Record<
 > = {
   hybrid_rerank: {
     label: "Hybrid + Cross-Encoder Rerank (Accuracy Default)",
-    tradeOff: "Highest ranking precision (MRR 0.990); adds ~5–7 s CPU cross-encoder scoring (window=10).",
+    tradeOff: "Highest ranking precision; adds CPU cross-encoder scoring latency over the candidate window.",
+  },
+  adaptive: {
+    label: "Adaptive Hybrid (RRF + Conditional Rerank, Experimental)",
+    tradeOff: "Fast Hybrid RRF when top rank margin is decisive; escalates ambiguous queries to BGE cross-encoder reranking.",
   },
   hybrid_rrf: {
     label: "Hybrid RRF (Fast Interactive Default)",
@@ -78,6 +82,14 @@ function IntelligenceInner() {
   });
 
   const requestedQueryId = searchParams.get("queryId");
+  useEffect(() => {
+    setSelectedQuery(null);
+    setSubmitError(null);
+    setDocType("");
+    setDocIdentifier("");
+    setOrganization("");
+  }, [wsId]);
+
   useEffect(() => {
     if (!requestedQueryId || !wsId) return;
     void api.rag

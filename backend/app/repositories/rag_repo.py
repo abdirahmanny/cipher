@@ -3,7 +3,7 @@ import uuid
 from datetime import date
 from typing import Any
 
-from sqlalchemy import case, delete, exists, false, func, or_, select
+from sqlalchemy import case, delete, exists, false, func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.models.compliance import ComplianceFinding
@@ -366,6 +366,8 @@ class ChunkRepository:
         expiration_date_from: date | None = None,
         expiration_date_to: date | None = None,
         compliance_status: str | None = None,
+        use_hnsw: bool | None = None,
+        hnsw_ef_search: int | None = None,
     ) -> list[tuple[DocumentChunk, float]]:
         """Execute workspace-scoped exact cosine similarity search via pgvector (or SQLite fallback)."""
         bind = self.db.get_bind()
@@ -398,6 +400,14 @@ class ChunkRepository:
         stmt = self._apply_common_filters(stmt, workspace_id, resolved, is_postgres=is_postgres)
 
         if is_postgres:
+            if use_hnsw is False:
+                self.db.execute(text("SET LOCAL enable_indexscan = off"))
+                self.db.execute(text("SET LOCAL enable_bitmapscan = off"))
+            elif use_hnsw is True:
+                self.db.execute(text("SET LOCAL enable_seqscan = off"))
+                if hnsw_ef_search is not None:
+                    safe_ef = max(10, min(1000, int(hnsw_ef_search)))
+                    self.db.execute(text(f"SET LOCAL hnsw.ef_search = {safe_ef}"))
             distance_col = DocumentChunk.embedding.cosine_distance(query_embedding).label(
                 "cosine_distance"
             )

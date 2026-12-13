@@ -1,7 +1,10 @@
 import hashlib
+import re
 from dataclasses import dataclass
 
 import fitz
+
+_DANGEROUS_PDF_ACTION_RE = re.compile(rb"/(?:JavaScript|JS|Launch)(?=[\s/<>\[\](])")
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,7 @@ def validate_pdf_bytes(
     filename: str,
     content_type: str | None,
     max_size_bytes: int,
+    max_pages: int = 200,
 ) -> PDFValidationResult:
     """Validate uploaded PDF bytes for type, size, magic header, encryption, and structure."""
     if not filename.lower().endswith(".pdf"):
@@ -51,6 +55,12 @@ def validate_pdf_bytes(
     if b"%PDF-" not in data[:1024]:
         return PDFValidationResult(valid=False, error="Invalid file signature; missing %PDF- header.")
 
+    if _DANGEROUS_PDF_ACTION_RE.search(data):
+        return PDFValidationResult(
+            valid=False,
+            error="PDF contains unsupported active scripting or launch actions (/JavaScript, /JS, or /Launch).",
+        )
+
     sha256_hash = hashlib.sha256(data).hexdigest()
 
     try:
@@ -75,6 +85,12 @@ def validate_pdf_bytes(
                 valid=False,
                 sha256_hash=sha256_hash,
                 error="PDF contains zero pages.",
+            )
+        if page_count > max_pages:
+            return PDFValidationResult(
+                valid=False,
+                sha256_hash=sha256_hash,
+                error=f"PDF page count ({page_count}) exceeds maximum allowed limit of {max_pages} pages.",
             )
         # Smoke-check first page load to catch truncated/broken page trees early
         _ = doc.load_page(0)

@@ -1,0 +1,1226 @@
+{
+  "dataset_version": "phase5-dev-v1",
+  "seed": 202605,
+  "items": [
+    {
+      "question_id": "p5_dev_001",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "certificate_of_analysis",
+      "question": "What lot number and manufacturer are listed on document COA-P5-0001-R2?",
+      "expected_doc_filenames": [
+        "doc_002_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0001-R2"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2014",
+        "98.6%"
+      ],
+      "expected_answer": "COA-P5-0001-R2 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2014 with assay purity 98.6%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_002",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2028.",
+      "expected_doc_filenames": [
+        "doc_004_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0004"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2028",
+        "98.2%"
+      ],
+      "expected_answer": "COA-P5-0004 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2028 with assay purity 98.2%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_003",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "How many notification days and CAPA items apply to COA-P5-0006?",
+      "expected_doc_filenames": [
+        "doc_006_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0006"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2042",
+        "98.4%"
+      ],
+      "expected_answer": "COA-P5-0006 (Vanguard Specialty Formulation) tracks lot LOT-P5-2042 with assay purity 98.4%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_004",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "For Solis Regulatory Partners document COA-P5-0008, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_008_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0008"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2056",
+        "98.6%"
+      ],
+      "expected_answer": "COA-P5-0008 (Solis Regulatory Partners) tracks lot LOT-P5-2056 with assay purity 98.6%.",
+      "metadata_filters": {
+        "doc_identifier": "COA-P5-0008"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_005",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "certificate_of_analysis",
+      "question": "What lot number and manufacturer are listed on document COA-P5-0010?",
+      "expected_doc_filenames": [
+        "doc_010_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0010"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2070",
+        "98.8%"
+      ],
+      "expected_answer": "COA-P5-0010 (Calypso Sterile Packaging) tracks lot LOT-P5-2070 with assay purity 98.8%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_006",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2084.",
+      "expected_doc_filenames": [
+        "doc_012_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0012"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2084",
+        "99.0%"
+      ],
+      "expected_answer": "COA-P5-0012 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2084 with assay purity 99.0%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_007",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "How many notification days and CAPA items apply to COA-P5-0014?",
+      "expected_doc_filenames": [
+        "doc_014_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0014"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2098",
+        "99.2%"
+      ],
+      "expected_answer": "COA-P5-0014 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2098 with assay purity 99.2%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_008",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_compliance",
+      "question": "For Vanguard Specialty Formulation document COC-P5-0015-R2, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_016_certificate_of_compliance_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COC-P5-0015-R2"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2112",
+        "99.4%"
+      ],
+      "expected_answer": "COC-P5-0015-R2 (Vanguard Specialty Formulation) tracks lot LOT-P5-2112 with assay purity 99.4%.",
+      "metadata_filters": {
+        "doc_identifier": "COC-P5-0015-R2"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_009",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "certificate_of_compliance",
+      "question": "What lot number and manufacturer are listed on document COC-P5-0018?",
+      "expected_doc_filenames": [
+        "doc_018_certificate_of_compliance_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COC-P5-0018"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2126",
+        "99.6%"
+      ],
+      "expected_answer": "COC-P5-0018 (Solis Regulatory Partners) tracks lot LOT-P5-2126 with assay purity 99.6%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_010",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_compliance",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2140.",
+      "expected_doc_filenames": [
+        "doc_020_certificate_of_compliance_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COC-P5-0020"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2140",
+        "99.8%"
+      ],
+      "expected_answer": "COC-P5-0020 (Calypso Sterile Packaging) tracks lot LOT-P5-2140 with assay purity 99.8%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_011",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_compliance",
+      "question": "How many notification days and CAPA items apply to COC-P5-0022?",
+      "expected_doc_filenames": [
+        "doc_022_certificate_of_compliance_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COC-P5-0022"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2154",
+        "97.9%"
+      ],
+      "expected_answer": "COC-P5-0022 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2154 with assay purity 97.9%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_012",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_compliance",
+      "question": "For Aetheris BioLogistics Ltd document COC-P5-0024, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_024_certificate_of_compliance_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COC-P5-0024"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2168",
+        "98.1%"
+      ],
+      "expected_answer": "COC-P5-0024 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2168 with assay purity 98.1%.",
+      "metadata_filters": {
+        "doc_identifier": "COC-P5-0024"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_013",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "supplier_data_form",
+      "question": "What lot number and manufacturer are listed on document SQF-P5-0026?",
+      "expected_doc_filenames": [
+        "doc_026_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0026"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2182",
+        "98.3%"
+      ],
+      "expected_answer": "SQF-P5-0026 (Vanguard Specialty Formulation) tracks lot LOT-P5-2182 with assay purity 98.3%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_014",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "supplier_data_form",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2196.",
+      "expected_doc_filenames": [
+        "doc_028_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0028"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2196",
+        "98.5%"
+      ],
+      "expected_answer": "SQF-P5-0028 (Solis Regulatory Partners) tracks lot LOT-P5-2196 with assay purity 98.5%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_015",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "supplier_data_form",
+      "question": "How many notification days and CAPA items apply to SQF-P5-0030?",
+      "expected_doc_filenames": [
+        "doc_030_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0030"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2210",
+        "98.7%"
+      ],
+      "expected_answer": "SQF-P5-0030 (Calypso Sterile Packaging) tracks lot LOT-P5-2210 with assay purity 98.7%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_016",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "supplier_data_form",
+      "question": "For NovaBiologics Europe GmbH document SQF-P5-0032, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_032_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0032"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2224",
+        "98.9%"
+      ],
+      "expected_answer": "SQF-P5-0032 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2224 with assay purity 98.9%.",
+      "metadata_filters": {
+        "doc_identifier": "SQF-P5-0032"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_017",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "supplier_data_form",
+      "question": "What lot number and manufacturer are listed on document SQF-P5-0034?",
+      "expected_doc_filenames": [
+        "doc_034_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0034"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2238",
+        "99.1%"
+      ],
+      "expected_answer": "SQF-P5-0034 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2238 with assay purity 99.1%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_018",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "supplier_data_form",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2252.",
+      "expected_doc_filenames": [
+        "doc_036_supplier_data_form_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SQF-P5-0036"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2252",
+        "99.3%"
+      ],
+      "expected_answer": "SQF-P5-0036 (Vanguard Specialty Formulation) tracks lot LOT-P5-2252 with assay purity 99.3%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_019",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "technical_specification",
+      "question": "How many notification days and CAPA items apply to SPC-P5-0038?",
+      "expected_doc_filenames": [
+        "doc_038_technical_specification_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SPC-P5-0038"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2266",
+        "99.5%"
+      ],
+      "expected_answer": "SPC-P5-0038 (Solis Regulatory Partners) tracks lot LOT-P5-2266 with assay purity 99.5%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_020",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "technical_specification",
+      "question": "For Calypso Sterile Packaging document SPC-P5-0040, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_040_technical_specification_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SPC-P5-0040"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2280",
+        "99.7%"
+      ],
+      "expected_answer": "SPC-P5-0040 (Calypso Sterile Packaging) tracks lot LOT-P5-2280 with assay purity 99.7%.",
+      "metadata_filters": {
+        "doc_identifier": "SPC-P5-0040"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_021",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "technical_specification",
+      "question": "What lot number and manufacturer are listed on document SPC-P5-0042?",
+      "expected_doc_filenames": [
+        "doc_042_technical_specification_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SPC-P5-0042"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2294",
+        "97.8%"
+      ],
+      "expected_answer": "SPC-P5-0042 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2294 with assay purity 97.8%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_022",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "technical_specification",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2308.",
+      "expected_doc_filenames": [
+        "doc_044_technical_specification_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SPC-P5-0044"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2308",
+        "98.0%"
+      ],
+      "expected_answer": "SPC-P5-0044 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2308 with assay purity 98.0%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_023",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "technical_specification",
+      "question": "How many notification days and CAPA items apply to SPC-P5-0046?",
+      "expected_doc_filenames": [
+        "doc_046_technical_specification_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SPC-P5-0046"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2322",
+        "98.2%"
+      ],
+      "expected_answer": "SPC-P5-0046 (Vanguard Specialty Formulation) tracks lot LOT-P5-2322 with assay purity 98.2%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_024",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "safety_data_sheet",
+      "question": "For Solis Regulatory Partners document SDS-P5-0048, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_048_safety_data_sheet_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SDS-P5-0048"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2336",
+        "98.4%"
+      ],
+      "expected_answer": "SDS-P5-0048 (Solis Regulatory Partners) tracks lot LOT-P5-2336 with assay purity 98.4%.",
+      "metadata_filters": {
+        "doc_identifier": "SDS-P5-0048"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_025",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "safety_data_sheet",
+      "question": "What lot number and manufacturer are listed on document SDS-P5-0050?",
+      "expected_doc_filenames": [
+        "doc_050_safety_data_sheet_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SDS-P5-0050"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2350",
+        "98.6%"
+      ],
+      "expected_answer": "SDS-P5-0050 (Calypso Sterile Packaging) tracks lot LOT-P5-2350 with assay purity 98.6%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_026",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "safety_data_sheet",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2364.",
+      "expected_doc_filenames": [
+        "doc_052_safety_data_sheet_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SDS-P5-0052"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2364",
+        "98.8%"
+      ],
+      "expected_answer": "SDS-P5-0052 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2364 with assay purity 98.8%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_027",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "safety_data_sheet",
+      "question": "How many notification days and CAPA items apply to SDS-P5-0054?",
+      "expected_doc_filenames": [
+        "doc_054_safety_data_sheet_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "SDS-P5-0054"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2378",
+        "99.0%"
+      ],
+      "expected_answer": "SDS-P5-0054 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2378 with assay purity 99.0%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_028",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "quality_agreement",
+      "question": "For Solis Regulatory Partners document QTA-P5-0058, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_058_quality_agreement_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "QTA-P5-0058"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2406",
+        "99.4%"
+      ],
+      "expected_answer": "QTA-P5-0058 (Solis Regulatory Partners) tracks lot LOT-P5-2406 with assay purity 99.4%.",
+      "metadata_filters": {
+        "doc_identifier": "QTA-P5-0058"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_029",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "quality_agreement",
+      "question": "What lot number and manufacturer are listed on document QTA-P5-0060?",
+      "expected_doc_filenames": [
+        "doc_060_quality_agreement_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "QTA-P5-0060"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2420",
+        "99.6%"
+      ],
+      "expected_answer": "QTA-P5-0060 (Calypso Sterile Packaging) tracks lot LOT-P5-2420 with assay purity 99.6%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_030",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "quality_agreement",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2434.",
+      "expected_doc_filenames": [
+        "doc_062_quality_agreement_expired.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "QTA-P5-0062"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2434",
+        "99.8%"
+      ],
+      "expected_answer": "QTA-P5-0062 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2434 with assay purity 99.8%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_031",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "quality_agreement",
+      "question": "How many notification days and CAPA items apply to QTA-P5-0064?",
+      "expected_doc_filenames": [
+        "doc_064_quality_agreement_expired.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "QTA-P5-0064"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2448",
+        "97.9%"
+      ],
+      "expected_answer": "QTA-P5-0064 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2448 with assay purity 97.9%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_032",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "quality_agreement",
+      "question": "For Vanguard Specialty Formulation document QTA-P5-0066, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_066_quality_agreement_expired.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "QTA-P5-0066"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2462",
+        "98.1%"
+      ],
+      "expected_answer": "QTA-P5-0066 (Vanguard Specialty Formulation) tracks lot LOT-P5-2462 with assay purity 98.1%.",
+      "metadata_filters": {
+        "doc_identifier": "QTA-P5-0066"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_033",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "audit_summary",
+      "question": "What lot number and manufacturer are listed on document AUD-P5-0068?",
+      "expected_doc_filenames": [
+        "doc_068_audit_summary_expired.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "AUD-P5-0068"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2476",
+        "98.3%"
+      ],
+      "expected_answer": "AUD-P5-0068 (Solis Regulatory Partners) tracks lot LOT-P5-2476 with assay purity 98.3%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_034",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "audit_summary",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2490.",
+      "expected_doc_filenames": [
+        "doc_070_audit_summary_expired.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "AUD-P5-0070"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2490",
+        "98.5%"
+      ],
+      "expected_answer": "AUD-P5-0070 (Calypso Sterile Packaging) tracks lot LOT-P5-2490 with assay purity 98.5%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_035",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "audit_summary",
+      "question": "How many notification days and CAPA items apply to AUD-P5-0072?",
+      "expected_doc_filenames": [
+        "doc_072_audit_summary_overdue.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "AUD-P5-0072"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2504",
+        "98.7%"
+      ],
+      "expected_answer": "AUD-P5-0072 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2504 with assay purity 98.7%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_036",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "audit_summary",
+      "question": "For Aetheris BioLogistics Ltd document AUD-P5-0074, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_074_audit_summary_overdue.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "AUD-P5-0074"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2518",
+        "98.9%"
+      ],
+      "expected_answer": "AUD-P5-0074 (Aetheris BioLogistics Ltd) tracks lot LOT-P5-2518 with assay purity 98.9%.",
+      "metadata_filters": {
+        "doc_identifier": "AUD-P5-0074"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_037",
+      "split": "dev",
+      "category": "exact_identifier",
+      "difficulty": "easy",
+      "doc_type": "audit_summary",
+      "question": "What lot number and manufacturer are listed on document AUD-P5-0076?",
+      "expected_doc_filenames": [
+        "doc_076_audit_summary_overdue.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "AUD-P5-0076"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2532",
+        "99.1%"
+      ],
+      "expected_answer": "AUD-P5-0076 (Vanguard Specialty Formulation) tracks lot LOT-P5-2532 with assay purity 99.1%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_038",
+      "split": "dev",
+      "category": "semantic_paraphrase",
+      "difficulty": "medium",
+      "doc_type": "manufacturing_record",
+      "question": "Explain the primary quality purity outcome and endotoxin limit recorded for LOT-P5-2546.",
+      "expected_doc_filenames": [
+        "doc_078_manufacturing_record_overdue.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "BMR-P5-0078"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2546",
+        "99.3%"
+      ],
+      "expected_answer": "BMR-P5-0078 (Solis Regulatory Partners) tracks lot LOT-P5-2546 with assay purity 99.3%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_039",
+      "split": "dev",
+      "category": "numeric_and_date",
+      "difficulty": "medium",
+      "doc_type": "revision_notice",
+      "question": "How many notification days and CAPA items apply to REV-P5-0098?",
+      "expected_doc_filenames": [
+        "doc_098_revision_notice_conflict_meta.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "REV-P5-0098"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2686",
+        "99.2%"
+      ],
+      "expected_answer": "REV-P5-0098 (Solis Regulatory Partners) tracks lot LOT-P5-2686 with assay purity 99.2%.",
+      "metadata_filters": null,
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_040",
+      "split": "dev",
+      "category": "metadata_filtering",
+      "difficulty": "medium",
+      "doc_type": "certificate_of_analysis",
+      "question": "For NovaBiologics Europe GmbH document COA-P5-0001-R2, what storage temperature envelope is validated?",
+      "expected_doc_filenames": [
+        "doc_002_certificate_of_analysis_clean.pdf"
+      ],
+      "expected_doc_identifiers": [
+        "COA-P5-0001-R2"
+      ],
+      "expected_pages": [
+        1,
+        2
+      ],
+      "expected_facts": [
+        "LOT-P5-2014",
+        "98.6%"
+      ],
+      "expected_answer": "COA-P5-0001-R2 (NovaBiologics Europe GmbH) tracks lot LOT-P5-2014 with assay purity 98.6%.",
+      "metadata_filters": {
+        "doc_identifier": "COA-P5-0001-R2"
+      },
+      "answerable": true,
+      "expected_refusal": false
+    },
+    {
+      "question_id": "p5_dev_unans_01",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-900?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_02",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-901?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_03",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-902?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_04",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-903?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_05",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-904?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_06",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-905?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_07",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-906?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_08",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-907?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_09",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-908?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    },
+    {
+      "question_id": "p5_dev_unans_10",
+      "split": "dev",
+      "category": "unanswerable",
+      "difficulty": "hard",
+      "doc_type": "unknown",
+      "question": "What clinical Phase III pediatric dosing concentration was approved under protocol ZETA-UNKN-909?",
+      "expected_doc_filenames": [],
+      "expected_doc_identifiers": [],
+      "expected_pages": [],
+      "expected_facts": [],
+      "expected_answer": "Insufficient evidence in the synthetic corpus.",
+      "metadata_filters": null,
+      "answerable": false,
+      "expected_refusal": true
+    }
+  ]
+}

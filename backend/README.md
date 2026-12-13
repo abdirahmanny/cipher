@@ -1,6 +1,6 @@
 # Backend
 
-FastAPI modular monolith service implementing Phase 1 (Document Intelligence Pipeline), Phase 2 (Core RAG), Phase 3 (Hybrid Retrieval, Reranking, Semantic Citation Verification, and Benchmarking), and Phase 4 (Local Authentication, Server-Managed Sessions, RBAC, and Audit Logging).
+FastAPI modular monolith service implementing Phase 1 (Document Intelligence Pipeline), Phase 2 (Core RAG), Phase 3 (Hybrid Retrieval, Reranking, Semantic Citation Verification, and Benchmarking), Phase 4 (Local Authentication, Server-Managed Sessions, RBAC, and Audit Logging), and Phase 5 (HNSW Indexing, Adaptive Retrieval, Bounded Caching, Hardening & Expanded Evaluation).
 
 ## Structure
 
@@ -10,9 +10,9 @@ FastAPI modular monolith service implementing Phase 1 (Document Intelligence Pip
 - `app/repositories/`: Workspace-scoped database access layer (`AuthRepository`, `AuditRepository`, `DocumentRepository`, `ChunkRepository` vector + FTS keyword + metadata filters, `RAGQueryRepository`, `EvaluationRepository`).
 - `app/services/`: `auth/`, `ingestion/`, `extraction/`, `ocr/`, `segmentation/`, `classification/`, `metadata/`, `compliance/`, `chunking/`, `embeddings/`, `indexing/`, `retrieval/` (`query_analyzer`, `rrf`, `reranker`, unified `SemanticRetrievalService`), `llm/`, `rag/` (`context_selector`, `citation_verifier`, `RAGService`), `pipeline/`, `benchmark/` (`rag_evaluation`, `comparative_evaluation`).
 - `app/workers/`: `BoundedJobWorker` (`ThreadPoolExecutor` + startup recovery for extraction and indexing jobs).
-- `app/api/`: Shared cookie/CSRF/RBAC dependencies (`deps.py`) and versioned REST routers (`v1/auth.py`, `v1/workspaces.py`, `v1/documents.py`, `v1/jobs.py`, `v1/rag.py`, `v1/compliance.py`, `v1/benchmarks.py`, `v1/evaluations.py`, `v1/health.py`).
-- `alembic/`: Database schema migrations (`0001_phase1_initial`, `0002_phase2_rag`, `0003_phase3_advanced_rag`, `0004_phase4_auth_rbac_audit`).
-- `tests/`: 47 unit and PostgreSQL 16 + `pgvector` integration tests across Phases 1–4.
+- `app/api/`: Shared cookie/CSRF/RBAC dependencies (`deps.py`) and versioned REST routers (`v1/auth.py`, `v1/workspaces.py`, `v1/documents.py`, `v1/jobs.py`, `v1/rag.py`, `v1/compliance.py`, `v1/benchmarks.py`, `v1/evaluations.py`, `v1/observability.py`, `v1/health.py`).
+- `alembic/`: Database schema migrations (`0001_phase1_initial` through `0005_phase5_hnsw_and_indexes`).
+- `tests/`: 54 unit and PostgreSQL 16 + `pgvector` integration tests across Phases 1–5.
 
 ## Key Commands
 

@@ -10,6 +10,7 @@ from app.api.deps import (
     WorkspaceContext,
     get_app_settings,
 )
+from app.core.cache import get_cache_registry
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
@@ -87,6 +88,7 @@ def review_compliance_finding(
     )
     db.commit()
     db.refresh(finding)
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     return ComplianceFindingRead.model_validate(finding)
 
 
@@ -134,4 +136,5 @@ def update_compliance_rule(
     )
     db.commit()
     db.refresh(rule)
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     return ComplianceRuleRead.model_validate(rule)

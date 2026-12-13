@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckSquare, ExternalLink, ShieldAlert, Sliders } from "lucide-react";
@@ -41,6 +41,14 @@ function ComplianceContent() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setOffset(0);
+    setDocIdFilter("");
+    setSelectedFinding(null);
+    setNotes("");
+    setActionError(null);
+  }, [wsId]);
 
   const findingsQuery = useQuery({
     queryKey: ["compliance-findings", wsId, severity, reviewStatus, docIdFilter, offset],

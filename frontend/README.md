@@ -1,6 +1,6 @@
 # Frontend (`cipher-frontend`)
 
-Next.js App Router + TypeScript + Tailwind CSS enterprise workbench for Cipher Phase 4.
+Next.js App Router + TypeScript + Tailwind CSS enterprise workbench for Cipher Phases 4–5 (including the 5-tab AI Evaluation Dashboard and `adaptive` retrieval selector).
 
 ## Architecture & Routes
 

@@ -86,21 +86,16 @@ Development proceeds **strictly one phase at a time**. Each phase requires passi
 
 ---
 
-## Phase 5 — Reliability, Observability & Full AI Evaluation
+## Phase 5 — Reliability, Optimization, Observability & Advanced AI Evaluation *(Completed)*
 
 - **Dependencies**: Phase 4 approved.
-- **Deliverables**:
-  - Persistent local background processing worker with bounded concurrency, startup recovery for interrupted jobs, bounded retries, and idempotent ingestion guards.
-  - Structured JSON logging with latency and token tracking.
-  - Complete quantitative evaluation suites in `evaluation/`:
-    - OCR Benchmark (Tesseract vs. PaddleOCR vs. EasyOCR: CER, WER, metadata accuracy, latency, failure rate).
-    - Retrieval Benchmark (4 strategies).
-    - Generation Evaluation (Ragas configured strictly with local/free-tier providers + deterministic citation checks).
-    - Compliance Evaluation (Precision, Recall, F1, FP/FN on synthetic ground-truth documents).
-  - AI Evaluation Lab frontend visualizations (Recharts) consuming persisted `evaluation_runs` / `evaluation_results`.
+- **Deliverables (Implemented)**:
+  - **Expanded 105-Doc / 1,553-Chunk Corpus & Ground-Truth Datasets**: Deterministic synthetic regulatory corpus ingested into `phase5-eval-ws`, with `50`-Q dev tuning split, `166`-Q held-out retrieval split, `48`-Q generation evaluation, `105`-case compliance evaluation, `30`-case OCR/DI evaluation, and `16`-case adversarial prompt injection suite (`evaluation/datasets/phase5_*.json`).
+  - **Database, Caching & CPU Optimizations**: Alembic `0005_phase5_hnsw_and_indexes` (pgvector HNSW `m=16, ef_construction=64` + expression index + `EXPLAIN ANALYZE`), `CPU_TORCH_THREADS=4` cross-encoder speedup, experimental `adaptive` retrieval routing, and workspace-isolated bounded LRU+TTL cache (`app/core/cache.py`).
+  - **Worker, Provider, Security & Observability Hardening**: Worker retry backoff, stale `RUNNING` reconciliation, mid-flight deletion guards; fail-fast auth handling & jittered retry on Gemini/Ollama providers; PDF max-page cap & active `/JavaScript`/`/JS`/`/Launch` rejection; `/health/ready`, HTTP timing middleware, and Owner/Analyst `/api/v1/observability/metrics` (JSON & Prometheus).
+  - **5-Tab Evaluation Dashboard & Split E2E / CI**: Upgraded `/evaluation` frontend UI (`Retrieval`, `Generation`, `Document Intelligence`, `Compliance`, `System Performance`), `.github/workflows/ci.yml`, `EVALUATION.md`, `PERFORMANCE.md`, and `SECURITY.md`.
 - **Acceptance Criteria**:
-  - All 4 evaluation pipelines execute end-to-end and persist results to PostgreSQL + `evaluation/reports/`.
-  - Interrupted job recovery and retry limits are verified via tests.
+  - Offline & paced live Gemini evaluations, controlled `1/5/10` concurrency load tests, `54` backend Pytest tests, `4` Vitest tests, and `3` split Playwright E2E specs pass with reproducible persisted metrics. *(Met)*
 
 ---
 

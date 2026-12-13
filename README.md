@@ -32,9 +32,15 @@
 - **Comparative Benchmark & Live Gemini Evaluation**: 15 synthetic distractor/revisioned/conflicting/adversarial PDFs and 54-question benchmark (`evaluation/datasets/phase3_rag_eval.json`) evaluated across all 5 strategies plus a budgeted 12-question live `gemini-3.5-flash-lite` run.
 
 #### Phase 4 — Full-Stack Platform, Auth & RBAC
-- **Local Authentication & Session Security**: Argon2id password hashing (`argon2-cffi`), opaque server-managed HttpOnly `cipher_session` cookies (SHA-256 hashed in `auth_sessions`), `cipher_csrf` + `X-CSRF-Token` validation on state-changing requests, sliding-window login rate limiting, restricted CORS, and session listing/revocation.
-- **Server-Side Workspace RBAC & Audit Trail**: Centralized `owner` / `analyst` / `viewer` permission matrix (`app/core/permissions.py`) enforced on every API route (`403` on non-member or insufficient role), protected PDF file streaming (`GET /documents/{id}/file`), last-owner protection, single-use expiring local invitations, Alembic `0004_phase4_auth_rbac_audit`, and sanitized `audit_events`.
+- **Local Authentication & Session Security**: Argon2id password hashing (`argon2-cffi`), opaque server-managed HttpOnly `cipher_session` cookies (SHA-256 hashed in `auth_sessions`), `cipher_csrf` double-submit CSRF validation, sliding-window login rate limiting, restricted CORS, and session listing/revocation.
+- **Server-Side Workspace RBAC & Audit Trail**: Centralized `owner` / `analyst` / `viewer` permission matrix (`app/core/permissions.py`) enforced on every API route (`403` on non-member or insufficient role), protected PDF streaming (`GET /documents/{id}/file`), last-owner protection, single-use expiring local invitations, Alembic `0004_phase4_auth_rbac_audit`, and sanitized `audit_events`.
 - **Enterprise Next.js 15 App Router UI (`frontend/`)**: Deep charcoal/slate workbench (`/login`, `/register`, Overview `/`, Document Library `/documents`, `PDF.js` Split-Pane Inspector `/documents/[id]`, Intelligence Workspace `/intelligence` with Citation Evidence & Retrieval Pipeline Inspector, Compliance Center `/compliance`, AI Evaluation Lab `/evaluation`, and Workspace Settings `/settings`).
+
+#### Phase 5 — Reliability, Optimization, Observability, Hardening & Expanded Evaluation
+- **105-Doc / 1,553-Chunk Synthetic Evaluation Corpus**: Deterministic generator (`scripts/generate_phase5_corpus.py`) & ingested workspace `phase5-eval-ws` with dev (`50` Qs) & held-out (`166` retrieval Qs, `48` generation Qs, `105` compliance cases, `30` OCR/DI cases, `16` adversarial prompts) splits. See [EVALUATION.md](./EVALUATION.md).
+- **Indexing, CPU Threading & Caching Optimizations**: Alembic `0005_phase5_hnsw_and_indexes` (pgvector HNSW `m=16, ef_construction=64` + workspace `doc_identifier` index), `EXPLAIN ANALYZE` exact-vs-HNSW study, `CPU_TORCH_THREADS=4` speedup, experimental `adaptive` retrieval routing, and zero-Redis bounded LRU+TTL `CipherCacheRegistry` with strict workspace/role isolation. See [PERFORMANCE.md](./PERFORMANCE.md).
+- **Observability, Hardening & CI**: Strict readiness probe (`/health/ready`), Owner/Analyst runtime telemetry (`/api/v1/observability/metrics` JSON & Prometheus text), PDF DoS/active-JS rejection (`MAX_PDF_PAGES=200`), worker retry backoff & stale job reconciliation, non-retryable LLM auth failure detection, GitHub Actions CI (`.github/workflows/ci.yml`), and controlled load testing (`1`, `5`, `10` concurrent users). See [SECURITY.md](./SECURITY.md).
+- **5-Tab AI Evaluation Dashboard**: Upgraded `/evaluation` UI (`Retrieval`, `Generation`, `Document Intelligence`, `Compliance`, `System Performance`) consuming persisted `/api/v1/evaluations/phase5-report` and live observability telemetry.
 
 ---
 
@@ -47,7 +53,7 @@
 | **Core & Advanced RAG (Implemented)** | `sentence-transformers` (`BAAI/bge-small-en-v1.5` 384-dim CPU + `BAAI/bge-reranker-base` CPU cross-encoder), `llama-index-core`, `llama-index-embeddings-huggingface`, RRF (`k=60`), `google-genai`, optional Ollama HTTP |
 | **Database (Implemented)** | PostgreSQL 16 + `pgvector` + weighted `tsvector` GIN FTS (`auth_sessions`, `workspace_memberships`, `audit_events`, `retrieval_traces`) |
 | **Frontend (Implemented)** | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Lucide, Recharts, `pdfjs-dist`, TanStack Query, Zod, Vitest, Playwright |
-| **Advanced Eval (Phase 5)** | Ragas (local/free-tier) & full Compliance Precision/Recall/F1 suite |
+| **Advanced Eval & CI (Phase 5)** | Custom Ragas-compatible `Phase5GenerationEvalService`, Compliance P/R/F1, Sequential OCR/DI, Adversarial suite, `TelemetryCollector`, GitHub Actions CI |
 | **Infrastructure** | Docker, Docker Compose (`postgres`, `backend`, `frontend` + persistent volumes) |
 
 ---
@@ -59,8 +65,9 @@
 - **Phase 2 — Core RAG**: Complete
 - **Phase 3 — Advanced RAG & Retrieval Benchmarking**: Complete
 - **Phase 4 — Full-Stack Application & RBAC**: Complete
-- **Next Phase**: **Phase 5 — Reliability, Observability & Full AI Evaluation** *(awaiting explicit approval)*
-- See [ROADMAP.md](./ROADMAP.md), [DESIGN.md](./DESIGN.md), and [ARCHITECTURE.md](./ARCHITECTURE.md) for details.
+- **Phase 5 — Reliability, Optimization, Observability, Hardening & Expanded Evaluation**: Complete
+- **Next Phase**: **Phase 6 — Deployment & Portfolio Polish** *(awaiting explicit approval)*
+- See [ROADMAP.md](./ROADMAP.md), [DESIGN.md](./DESIGN.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [EVALUATION.md](./EVALUATION.md), [PERFORMANCE.md](./PERFORMANCE.md), and [SECURITY.md](./SECURITY.md).
 
 ---
 
@@ -147,34 +154,39 @@ curl -b cookies.txt -X POST http://localhost:8000/api/v1/rag/query \
 ## Testing, Linting & Evaluation Commands
 
 ```bash
-# Backend Ruff linter & full Phase 1–4 Pytest suite (47 tests against PostgreSQL 16 + pgvector)
+# Backend Ruff linter & full Phase 1–5 Pytest suite (54 tests against PostgreSQL 16 + pgvector)
 docker compose exec backend ruff check app tests
 docker compose exec -e TEST_DATABASE_URL=postgresql+psycopg://cipher_user:cipher_local_dev@postgres:5432/cipher_test backend pytest -v
 
-# Frontend TypeScript check, ESLint, Vitest unit tests, production build & Playwright E2E
+# Frontend TypeScript check, ESLint, Vitest unit tests, production build & split Playwright E2E
 npm --prefix frontend run typecheck
 npm --prefix frontend run lint
 npm --prefix frontend test
 npm --prefix frontend run build
 npm --prefix frontend run e2e
 
-# Reproducible Phase 3 comparative benchmark, ablations & budgeted live Gemini eval
-docker compose exec backend python /app/scripts/run_phase3_benchmarks.py
+# Reproducible Phase 5 corpus generation, ingestion, offline/live eval & load testing
+docker compose exec backend python /app/scripts/generate_phase5_corpus.py
+docker compose exec backend python /app/scripts/ingest_phase5_corpus.py
+docker compose exec backend python -u /app/scripts/run_phase5_evaluations.py --mode offline --resume
+docker compose exec backend python -u /app/scripts/run_phase5_evaluations.py --mode live --live-budget 8
+docker compose exec backend python -u /app/scripts/run_load_test.py
 ```
 
 ---
 
-## Benchmark Summary, Resource Consumption & Limitations (Phases 3–4)
+## Benchmark Summary, Resource Consumption & Limitations (Phases 3–5)
 
-- **5-Strategy Retrieval Benchmark (48 answerable + 4 unanswerable + 2 isolation questions, 15 synthetic docs)**:
-  - `hybrid_rerank` (`15 -> 5`): Recall@1 `0.8455`, Recall@3 `0.9948`, Recall@5 `1.0`, Precision@1 `0.9792`, MRR `0.9896`, nDCG@5 `0.9906`, mean latency `7375.15 ms`.
-  - `hybrid_rrf` (`k=60`): Recall@1 `0.7517`, Recall@3 `0.9740`, Recall@5 `1.0`, Precision@1 `0.8750`, MRR `0.9288`, nDCG@5 `0.9466`, mean latency `67.62 ms`.
-  - `keyword` (FTS + ID boost): Recall@1 `0.7517`, Recall@3 `0.9635`, Recall@5 `1.0`, Precision@1 `0.8750`, MRR `0.9313`, nDCG@5 `0.9488`, mean latency `12.73 ms`.
-  - `vector` (Phase 2 baseline): Recall@1 `0.6997`, Recall@3 `0.9531`, Recall@5 `1.0`, Precision@1 `0.8333`, MRR `0.8983`, nDCG@5 `0.9221`, mean latency `50.04 ms`.
-  - `metadata_filtered` *(reported separately with explicit/inferred filters)*: Recall@5 `0.8333`, Precision@5 `0.4229`, MRR `0.7969`, mean latency `61.74 ms` (improves precision on cleanly filtered subsets, but deterministic inferred filters reduced recall when narrowing overly aggressively).
-- **Observed Memory Footprint (`docker stats --no-stream` & `/proc/self/status`)**:
-  - Idle full-stack containers: `cipher_frontend` `~53.7 MiB`, `cipher_backend` `~452.1 MiB`, `cipher_postgres` `~105.6 MiB` (~611 MiB total of `7.558 GiB` Docker memory limit).
-  - Under heavy CPU inference (embeddings + `BAAI/bge-reranker-base` + Pytest): `cipher_backend` measured `1.572–1.624 GiB` (`2.278 GiB` peak).
+- **Phase 5 Held-Out Retrieval (105 synthetic docs / 1,553 chunks / 166 Qs)**:
+  - `hybrid_rerank` (`10 -> 5`): Recall@1 `0.9357`, Recall@5 `1.0000`, Precision@1 `0.9929`, MRR `0.9964`, nDCG@5 `0.9901`, mean latency `4032.60 ms`.
+  - `adaptive` *(experimental)*: Recall@1 `0.9071`, Recall@5 `1.0000`, MRR `0.9774`, mean latency `2922.88 ms`.
+  - `hybrid_rrf` (`k=60`): Recall@1 `0.5786`, Recall@5 `0.9929`, MRR `0.7921`, nDCG@5 `0.8416`, mean latency `216.80 ms`.
+  - `keyword` (weighted FTS + ID boost): Recall@1 `0.8286`, Recall@5 `0.9893`, MRR `0.9273`, mean latency `184.45 ms`.
+  - `vector` (exact cosine): Recall@1 `0.2714`, Recall@5 `0.5750`, MRR `0.4366`, mean latency `25.42 ms`.
+- **Phase 5 Compliance, Generation & OCR**:
+  - Deterministic Compliance (`105` cases): overall Precision `0.5000`, Recall `0.8000`, F1 `0.6154` (document-level F1 `0.7529`, severity accuracy `1.0000`); `16/16` (`100%`) MockLLM + `5/5` (`100%`) live Gemini adversarial injection defense; `8/8` live `gemini-3.5-flash-lite` `93.75%` fact match & `100%` citation correctness; `92.38%` (`97/105`) classification accuracy. See [EVALUATION.md](./EVALUATION.md), [PERFORMANCE.md](./PERFORMANCE.md), and [SECURITY.md](./SECURITY.md).
+- **Observed Memory Footprint (`docker stats --no-stream`)**:
+  - Post-load active containers: `cipher_backend` `1.154 GiB`, `cipher_postgres` `103.4 MiB`, `cipher_frontend` `51.62 MiB` (~`1.31 GiB` total of `7.558 GiB` Docker memory limit); isolated subprocess peak RSS `4,245.29 MiB` during PaddleOCR benchmark vs `278.34 MiB` for Tesseract.
 - **Remaining Limitations**:
   - **Local Development Deployment Scope**: Cookies default to `COOKIE_SECURE=false` for HTTP `localhost` development; set `COOKIE_SECURE=true` behind HTTPS reverse proxies before any network exposure, and avoid exposing development demo credentials publicly.
   - **CPU Reranker Latency**: `BAAI/bge-reranker-base` on CPU adds `~5.2–7.6 s` per query (`rerank_candidates=10` vs `15`); `hybrid_rrf` (`~68 ms`) provides a fast interactive default when low latency matters more than top-1 precision.

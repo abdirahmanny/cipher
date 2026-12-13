@@ -19,5 +19,6 @@ def get_embedding_provider(settings: Settings) -> EmbeddingProvider:
                 dimension=settings.HF_EMBEDDING_DIM,
                 device=settings.HF_DEVICE,
                 batch_size=settings.EMBEDDING_BATCH_SIZE,
+                cpu_threads=settings.CPU_TORCH_THREADS,
             )
         return _PROVIDER_CACHE[key]

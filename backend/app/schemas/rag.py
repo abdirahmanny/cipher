@@ -10,6 +10,7 @@ RetrievalStrategy = Literal[
     "metadata_filtered",
     "hybrid_rrf",
     "hybrid_rerank",
+    "adaptive",
 ]
 
 SemanticVerificationStatus = Literal[

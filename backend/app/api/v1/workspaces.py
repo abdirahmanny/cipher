@@ -12,8 +12,11 @@ from app.api.deps import (
     REQUIRES_WORKSPACE_UPDATE,
     AuthContext,
     WorkspaceContext,
+    get_app_settings,
     get_auth_context,
 )
+from app.core.cache import get_cache_registry
+from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, NotFoundError
 from app.core.permissions import Permission, WorkspaceRole, get_permissions_for_role
@@ -108,6 +111,7 @@ def create_workspace(
     )
     db.commit()
     db.refresh(ws)
+    get_cache_registry().invalidate_workspace(ws.id)
     return WorkspaceRead(
         id=ws.id,
         name=ws.name,
@@ -143,6 +147,7 @@ def update_workspace(
     )
     db.commit()
     db.refresh(ws)
+    get_cache_registry().invalidate_workspace(ws.id)
     return WorkspaceRead(
         id=ws.id,
         name=ws.name,
@@ -159,9 +164,16 @@ def update_workspace(
 def get_workspace_dashboard(
     ctx: WorkspaceContext = Depends(REQUIRES_WORKSPACE_READ),
     db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
 ) -> WorkspaceDashboardRead:
     """Lightweight aggregated operational dashboard backed strictly by workspace DB state."""
     ws_id = ctx.workspace_id
+    cache = get_cache_registry()
+    cache_key = f"{cache.dashboard_key(ws_id)}:{ctx.role}"
+    if settings.CACHE_ENABLED:
+        hit, cached = cache.dashboard_summaries.get(cache_key)
+        if hit and isinstance(cached, dict):
+            return WorkspaceDashboardRead(**cached)
     docs = list(db.scalars(select(Document).where(Document.workspace_id == ws_id)).all())
 
     status_dist: dict[str, int] = {}
@@ -258,7 +270,7 @@ def get_workspace_dashboard(
             for e in evts
         ]
 
-    return WorkspaceDashboardRead(
+    result = WorkspaceDashboardRead(
         workspace_id=ws_id,
         workspace_name=ctx.workspace.name,
         workspace_slug=ctx.workspace.slug,
@@ -277,6 +289,9 @@ def get_workspace_dashboard(
         recent_jobs=recent_jobs,
         recent_audit_events=recent_audit_events,
     )
+    if settings.CACHE_ENABLED:
+        cache.dashboard_summaries.set(cache_key, result.model_dump())
+    return result
 
 
 @router.get("/{workspace_id}/members", response_model=list[WorkspaceMemberRead])
@@ -338,6 +353,7 @@ def add_workspace_member(
     )
     db.commit()
     db.refresh(m)
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     return WorkspaceMemberRead(
         membership_id=m.id,
         workspace_id=m.workspace_id,
@@ -382,6 +398,7 @@ def update_workspace_member_role(
     )
     db.commit()
     db.refresh(m)
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     assert target_user is not None
     return WorkspaceMemberRead(
         membership_id=m.id,
@@ -426,6 +443,7 @@ def remove_workspace_member(
         details={"removed_role": removed_role},
     )
     db.commit()
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 

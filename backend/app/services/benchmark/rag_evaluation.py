@@ -158,6 +158,7 @@ class RAGEvaluationService:
             search_res = self.retrieval_service.search(
                 workspace_id=target_ws,
                 query=question,
+                strategy="vector",
                 top_k=top_k,
                 min_similarity=min_similarity,
             )
@@ -222,6 +223,7 @@ class RAGEvaluationService:
                 rag_res = rag_service.answer_question(
                     workspace_id=target_ws,
                     question=question,
+                    strategy="vector",
                     top_k=top_k,
                     min_similarity=self.settings.RAG_MIN_SIMILARITY_DEFAULT if not item.get("target_empty_workspace") else 0.35,
                 )

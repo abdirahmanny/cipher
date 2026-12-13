@@ -21,7 +21,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
+!/frontend/src/lib/
 lib64/
 parts/
 sdist/
@@ -84,6 +85,8 @@ evaluation/reports/*.tmp.*
 evaluation/reports/ocr_benchmark_*
 evaluation/reports/rag_eval_*
 evaluation/reports/phase3_comparative_*
+evaluation/reports/phase5_*.tmp.*
+evaluation/phase5_corpus/
 
 # OS & Editors
 .DS_Store

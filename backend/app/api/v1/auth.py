@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import AuthContext, get_app_settings, get_auth_context
+from app.core.cache import get_cache_registry
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
@@ -198,4 +199,6 @@ def accept_workspace_invitation(
     settings: Settings = Depends(get_app_settings),
 ) -> WorkspaceMembershipSummary:
     service = AuthService(db, settings)
-    return service.accept_invitation(user=auth.user, raw_token=payload.token)
+    summary = service.accept_invitation(user=auth.user, raw_token=payload.token)
+    get_cache_registry().invalidate_workspace(summary.workspace_id)
+    return summary

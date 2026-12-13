@@ -248,3 +248,31 @@ def get_reference_phase3_report(
     data = json.loads(report_path.read_text(encoding="utf-8"))
     data["available"] = True
     return data
+
+
+@router.get("/phase5-report")
+def get_phase5_report(
+    ctx: WorkspaceContext = Depends(REQUIRES_EVALUATION_READ),
+    settings: Settings = Depends(get_app_settings),
+) -> dict[str, Any]:
+    """Return persisted Phase 5 105-doc benchmark, live Gemini subset, and load test reports."""
+    reports_dir = Path(settings.EVALUATION_REPORTS_DIR).resolve()
+    summary_path = reports_dir / "phase5_benchmark_summary.json"
+    live_path = reports_dir / "phase5_live_gemini_eval.json"
+    load_path = reports_dir / "phase5_load_test.json"
+
+    if not summary_path.is_file():
+        return {"available": False}
+
+    payload = json.loads(summary_path.read_text(encoding="utf-8"))
+    payload["available"] = True
+    payload["live_gemini"] = (
+        json.loads(live_path.read_text(encoding="utf-8")) if live_path.is_file() else {"executed": False}
+    )
+    load_data = (
+        {**json.loads(load_path.read_text(encoding="utf-8")), "available": True}
+        if load_path.is_file()
+        else {"available": False}
+    )
+    payload["load_test"] = load_data
+    return payload

@@ -36,6 +36,7 @@ class IngestionService:
             filename=original_filename,
             content_type=content_type,
             max_size_bytes=self.settings.max_upload_size_bytes,
+            max_pages=self.settings.MAX_PDF_PAGES,
         )
         if not validation.valid or not validation.sha256_hash:
             logger.warning(

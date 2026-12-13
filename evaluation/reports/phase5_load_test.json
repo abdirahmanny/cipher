@@ -1,0 +1,257 @@
+{
+  "workspace_slug": "phase5-eval-ws",
+  "workspace_id": "db19c639-8e85-4e4d-9689-e5ad3ac557b8",
+  "results": [
+    {
+      "scenario": "documents_list",
+      "concurrency": 1,
+      "total_requests": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 28.14,
+      "wall_seconds": 0.14,
+      "mean_ms": 34.45,
+      "median_ms": 13.72,
+      "p95_ms": 96.99
+    },
+    {
+      "scenario": "documents_list",
+      "concurrency": 5,
+      "total_requests": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 37.57,
+      "wall_seconds": 0.53,
+      "mean_ms": 127.21,
+      "median_ms": 58.95,
+      "p95_ms": 343.07
+    },
+    {
+      "scenario": "documents_list",
+      "concurrency": 10,
+      "total_requests": 40,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 80.77,
+      "wall_seconds": 0.5,
+      "mean_ms": 114.97,
+      "median_ms": 112.03,
+      "p95_ms": 156.51
+    },
+    {
+      "scenario": "dashboard_summary",
+      "concurrency": 1,
+      "total_requests": 4,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 67.33,
+      "wall_seconds": 0.06,
+      "mean_ms": 13.77,
+      "median_ms": 7.08,
+      "p95_ms": 36.13
+    },
+    {
+      "scenario": "dashboard_summary",
+      "concurrency": 5,
+      "total_requests": 20,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 210.55,
+      "wall_seconds": 0.09,
+      "mean_ms": 21.29,
+      "median_ms": 20.94,
+      "p95_ms": 28.96
+    },
+    {
+      "scenario": "dashboard_summary",
+      "concurrency": 10,
+      "total_requests": 40,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 190.25,
+      "wall_seconds": 0.21,
+      "mean_ms": 48.52,
+      "median_ms": 48.03,
+      "p95_ms": 69.68
+    },
+    {
+      "scenario": "vector_search",
+      "concurrency": 1,
+      "total_requests": 3,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 0.7,
+      "wall_seconds": 4.29,
+      "mean_ms": 1428.98,
+      "median_ms": 19.97,
+      "p95_ms": 4255.41
+    },
+    {
+      "scenario": "vector_search",
+      "concurrency": 5,
+      "total_requests": 15,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 131.91,
+      "wall_seconds": 0.11,
+      "mean_ms": 34.67,
+      "median_ms": 33.73,
+      "p95_ms": 43.03
+    },
+    {
+      "scenario": "vector_search",
+      "concurrency": 10,
+      "total_requests": 30,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 77.93,
+      "wall_seconds": 0.38,
+      "mean_ms": 124.71,
+      "median_ms": 73.34,
+      "p95_ms": 261.7
+    },
+    {
+      "scenario": "hybrid_rrf_search",
+      "concurrency": 1,
+      "total_requests": 3,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 20.47,
+      "wall_seconds": 0.15,
+      "mean_ms": 47.53,
+      "median_ms": 9.74,
+      "p95_ms": 123.49
+    },
+    {
+      "scenario": "hybrid_rrf_search",
+      "concurrency": 5,
+      "total_requests": 15,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 150.98,
+      "wall_seconds": 0.1,
+      "mean_ms": 30.29,
+      "median_ms": 28.73,
+      "p95_ms": 39.94
+    },
+    {
+      "scenario": "hybrid_rrf_search",
+      "concurrency": 10,
+      "total_requests": 30,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 140.66,
+      "wall_seconds": 0.21,
+      "mean_ms": 65.39,
+      "median_ms": 64.62,
+      "p95_ms": 93.37
+    },
+    {
+      "scenario": "hybrid_rerank_search",
+      "concurrency": 1,
+      "total_requests": 2,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 0.28,
+      "wall_seconds": 7.19,
+      "mean_ms": 3592.37,
+      "median_ms": 3592.37,
+      "p95_ms": 7173.81
+    },
+    {
+      "scenario": "hybrid_rerank_search",
+      "concurrency": 5,
+      "total_requests": 10,
+      "errors": 0,
+      "error_rate": 0.0,
+      "throughput_rps": 127.22,
+      "wall_seconds": 0.08,
+      "mean_ms": 34.26,
+      "median_ms": 32.64,
+      "p95_ms": 49.95
+    }
+  ],
+  "observability_after_load": {
+    "uptime_seconds": 232.4,
+    "total_requests": 260,
+    "server_error_count": 0,
+    "error_rate": 0.0,
+    "status_distribution": {
+      "200": 260
+    },
+    "top_routes": {
+      "POST /api/v1/rag/search": 108,
+      "GET /api/v1/documents": 64,
+      "GET /api/v1/workspaces/{id}/dashboard": 64,
+      "GET /health": 23,
+      "POST /api/v1/auth/login": 1
+    },
+    "api_latency_ms": {
+      "samples": 260,
+      "mean_ms": 105.61,
+      "p50_ms": 43.38,
+      "p95_ms": 229.04
+    },
+    "stage_latencies_ms": {
+      "rerank": {
+        "count": 1,
+        "mean_ms": 5208.83,
+        "p50_ms": 5208.83,
+        "p95_ms": 5208.83
+      },
+      "retrieval": {
+        "count": 3,
+        "mean_ms": 3828.92,
+        "p50_ms": 4229.03,
+        "p95_ms": 7147.79
+      },
+      "retrieval_cache_hit": {
+        "count": 105,
+        "mean_ms": 0.0,
+        "p50_ms": 0.0,
+        "p95_ms": 0.01
+      }
+    },
+    "job_outcomes": {},
+    "provider_failures": {},
+    "process_memory": {
+      "rss_mb": 1382.52,
+      "peak_rss_mb": 1461.02
+    },
+    "caches": {
+      "query_embeddings": {
+        "name": "query_embeddings",
+        "size": 3,
+        "max_entries": 512,
+        "ttl_seconds": 1800.0,
+        "hits": 0,
+        "misses": 3,
+        "hit_rate": 0.0,
+        "evictions": 0,
+        "invalidations": 0
+      },
+      "retrieval_results": {
+        "name": "retrieval_results",
+        "size": 3,
+        "max_entries": 256,
+        "ttl_seconds": 120.0,
+        "hits": 105,
+        "misses": 3,
+        "hit_rate": 0.9722,
+        "evictions": 0,
+        "invalidations": 0
+      },
+      "dashboard_summaries": {
+        "name": "dashboard_summaries",
+        "size": 1,
+        "max_entries": 128,
+        "ttl_seconds": 30.0,
+        "hits": 63,
+        "misses": 1,
+        "hit_rate": 0.9844,
+        "evictions": 0,
+        "invalidations": 0
+      }
+    }
+  }
+}

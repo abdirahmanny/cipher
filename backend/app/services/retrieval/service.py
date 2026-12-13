@@ -1,6 +1,6 @@
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any
 
@@ -8,9 +8,11 @@ from llama_index.core.retrievers import BaseRetriever
 from llama_index.core.schema import NodeWithScore, QueryBundle, TextNode
 from sqlalchemy.orm import Session
 
+from app.core.cache import get_cache_registry, stable_cache_key
 from app.core.config import Settings
 from app.core.exceptions import ValidationError
 from app.core.logging import get_logger
+from app.core.metrics import get_telemetry
 from app.models.rag import DocumentChunk
 from app.repositories.rag_repo import ChunkRepository
 from app.schemas.rag import (
@@ -138,6 +140,9 @@ class SemanticRetrievalService:
         expiration_date_from: date | None = None,
         expiration_date_to: date | None = None,
         compliance_status: str | None = None,
+        use_cache: bool = True,
+        use_hnsw: bool | None = None,
+        hnsw_ef_search: int | None = None,
     ) -> SemanticSearchResult:
         cleaned_query = query.strip()
         if not cleaned_query:
@@ -181,6 +186,28 @@ class SemanticRetrievalService:
             apply_inferred=use_inferred,
         )
         eff_filters = analysis.effective_filters
+        cache = get_cache_registry()
+        telemetry = get_telemetry()
+        cache_active = bool(use_cache and self.settings.CACHE_ENABLED)
+        eff_hnsw = self.settings.VECTOR_SEARCH_USE_HNSW if use_hnsw is None else use_hnsw
+        eff_ef = hnsw_ef_search if hnsw_ef_search is not None else self.settings.VECTOR_HNSW_EF_SEARCH
+        filter_dict = eff_filters.model_dump(exclude_none=True, mode="json")
+        res_cache_key = cache.retrieval_key(
+            workspace_id=workspace_id,
+            strategy=active_strategy,
+            query=cleaned_query,
+            top_k=effective_top_k,
+            min_similarity=effective_min_sim,
+            filters=filter_dict,
+            extra={"kw": kw_k, "vec": vec_k, "rrf_k": effective_rrf_k, "rr": rerank_k, "hnsw": eff_hnsw},
+        )
+        if cache_active:
+            t_lookup = time.perf_counter()
+            hit, cached_res = cache.retrieval_results.get(res_cache_key)
+            if hit and isinstance(cached_res, SemanticSearchResult):
+                hit_ms = round((time.perf_counter() - t_lookup) * 1000.0, 2)
+                telemetry.record_stage("retrieval_cache_hit", hit_ms)
+                return replace(cached_res, retrieval_latency_ms=hit_ms)
 
         t_total = time.perf_counter()
         stage_latencies: dict[str, float] = {}
@@ -194,8 +221,20 @@ class SemanticRetrievalService:
         emb_model_name = self.embedding_provider.model_name
         emb_model_version = self.embedding_provider.model_version
 
-        need_vector = active_strategy in ("vector", "metadata_filtered", "hybrid_rrf", "hybrid_rerank")
-        need_keyword = active_strategy in ("keyword", "metadata_filtered", "hybrid_rrf", "hybrid_rerank")
+        need_vector = active_strategy in (
+            "vector",
+            "metadata_filtered",
+            "hybrid_rrf",
+            "hybrid_rerank",
+            "adaptive",
+        )
+        need_keyword = active_strategy in (
+            "keyword",
+            "metadata_filtered",
+            "hybrid_rrf",
+            "hybrid_rerank",
+            "adaptive",
+        )
 
         vec_rows: list[tuple[DocumentChunk, float]] = []
         kw_rows: list[tuple[DocumentChunk, float, list[str]]] = []
@@ -203,18 +242,32 @@ class SemanticRetrievalService:
         if need_vector:
             try:
                 t_emb = time.perf_counter()
-                query_emb = self.embedding_provider.embed_query(cleaned_query)
-                emb_model_name = query_emb.model_name
-                emb_model_version = query_emb.model_version
+                emb_key = stable_cache_key(
+                    emb_model_name, emb_model_version, cleaned_query
+                )
+                emb_hit, cached_vec = (
+                    cache.query_embeddings.get(emb_key) if cache_active else (False, None)
+                )
+                if emb_hit and cached_vec is not None:
+                    q_vec = cached_vec
+                else:
+                    query_emb = self.embedding_provider.embed_query(cleaned_query)
+                    emb_model_name = query_emb.model_name
+                    emb_model_version = query_emb.model_version
+                    q_vec = query_emb.vector
+                    if cache_active:
+                        cache.query_embeddings.set(emb_key, q_vec)
                 stage_latencies["embedding_ms"] = round((time.perf_counter() - t_emb) * 1000.0, 2)
 
                 t_vec = time.perf_counter()
                 vec_limit = effective_top_k if active_strategy == "vector" else max(vec_k, effective_top_k)
                 vec_rows = self.chunk_repo.search_vector(
                     workspace_id,
-                    query_emb.vector,
+                    q_vec,
                     top_k=vec_limit,
                     filters=eff_filters,
+                    use_hnsw=eff_hnsw,
+                    hnsw_ef_search=eff_ef,
                 )
                 stage_latencies["vector_ms"] = round((time.perf_counter() - t_vec) * 1000.0, 2)
             except Exception as exc:
@@ -345,7 +398,27 @@ class SemanticRetrievalService:
             rerank_scores_by_id: dict[str, tuple[float, int]] = {}
             ordered_fused = fused
 
-            if active_strategy == "hybrid_rerank" and fused:
+            should_rerank = False
+            if fused:
+                if active_strategy == "hybrid_rerank":
+                    should_rerank = True
+                elif active_strategy == "adaptive":
+                    q_lower = cleaned_query.lower()
+                    complex_cue = any(
+                        cue in q_lower
+                        for cue in ("compare", "difference", "conflict", "supersede", "versus", "contradict")
+                    )
+                    multi_id = len(analysis.identifiers) >= 2
+                    rrf_margin = (
+                        fused[0].rrf_score - fused[1].rrf_score
+                        if len(fused) >= 2
+                        else 1.0
+                    )
+                    narrow_margin = rrf_margin < self.settings.RERANKER_ADAPTIVE_MARGIN_THRESHOLD
+                    should_rerank = bool(complex_cue or multi_id or narrow_margin)
+                    candidate_counts["adaptive_rerank_triggered"] = 1 if should_rerank else 0
+
+            if should_rerank and fused:
                 rerank_slice = fused[: max(1, rerank_k)]
                 candidate_counts["rerank_candidates"] = len(rerank_slice)
                 passages = [fc.payload[0].chunk_text for fc in rerank_slice]
@@ -355,6 +428,7 @@ class SemanticRetrievalService:
                     reranker_model_used = rr_res.model_name
                     reranker_version_used = rr_res.model_version
                     stage_latencies["rerank_ms"] = rr_res.latency_ms
+                    telemetry.record_stage("rerank", rr_res.latency_ms)
                     scored_pairs = sorted(
                         zip(rerank_slice, rr_res.scores, strict=True),
                         key=lambda pair: (-pair[1], pair[0].rrf_rank, pair[0].chunk_id),
@@ -418,6 +492,7 @@ class SemanticRetrievalService:
         candidate_counts["returned_candidates"] = len(results)
         total_ms = round((time.perf_counter() - t_total) * 1000.0, 2)
         stage_latencies["total_retrieval_ms"] = total_ms
+        telemetry.record_stage("retrieval", total_ms)
 
         trace = RetrievalTraceRead(
             workspace_id=workspace_id,
@@ -439,7 +514,7 @@ class SemanticRetrievalService:
             errors=errors,
         )
 
-        return SemanticSearchResult(
+        search_out = SemanticSearchResult(
             results=results,
             retrieval_latency_ms=total_ms,
             embedding_model=emb_model_name,
@@ -450,6 +525,9 @@ class SemanticRetrievalService:
             trace=trace,
             warnings=warnings,
         )
+        if cache_active:
+            cache.retrieval_results.set(res_cache_key, search_out)
+        return search_out
 
 
 class CipherLlamaIndexRetriever(BaseRetriever):

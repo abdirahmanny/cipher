@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response, status
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -72,6 +72,52 @@ def health_check(
 
     return HealthResponse(
         status=overall,
+        app_name=settings.APP_NAME,
+        environment=settings.APP_ENV,
+        components=components,
+    )
+
+
+@router.get("/health/ready", response_model=HealthResponse)
+def readiness_check(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_app_settings),
+    storage: LocalStorageBackend = Depends(get_storage),
+) -> HealthResponse:
+    """Strict readiness probe verifying database connectivity, writable storage, and job worker."""
+    components: dict[str, HealthComponent] = {}
+    ready = True
+
+    try:
+        db.execute(text("SELECT 1"))
+        components["database"] = HealthComponent(status="ok", detail="ready")
+    except Exception as exc:
+        ready = False
+        components["database"] = HealthComponent(status="error", detail=str(exc))
+
+    if storage.is_writable():
+        components["storage"] = HealthComponent(status="ok", detail="writable")
+    else:
+        ready = False
+        components["storage"] = HealthComponent(status="error", detail="not writable")
+
+    worker = getattr(request.app.state, "worker", None)
+    if worker is not None:
+        components["worker"] = HealthComponent(
+            status="ok",
+            detail=f"active={worker.active_count()}/{settings.WORKER_MAX_CONCURRENCY}",
+        )
+    else:
+        ready = False
+        components["worker"] = HealthComponent(status="unavailable", detail="worker not initialized")
+
+    if not ready:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+
+    return HealthResponse(
+        status="ok" if ready else "not_ready",
         app_name=settings.APP_NAME,
         environment=settings.APP_ENV,
         components=components,

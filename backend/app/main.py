@@ -1,3 +1,4 @@
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -11,6 +12,7 @@ from app.core.config import get_settings
 from app.core.database import get_session_factory
 from app.core.exceptions import CipherError
 from app.core.logging import configure_logging, correlation_id_ctx, get_logger
+from app.core.metrics import get_telemetry
 from app.repositories.workspace_repo import WorkspaceRepository
 from app.services.ingestion.storage import LocalStorageBackend
 from app.workers.job_worker import BoundedJobWorker
@@ -89,11 +91,21 @@ def create_app() -> FastAPI:
     async def attach_correlation_id(request: Request, call_next):
         corr_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
         token = correlation_id_ctx.set(corr_id)
+        t0 = time.perf_counter()
+        status_code = 500
         try:
             response = await call_next(request)
+            status_code = response.status_code
             response.headers["X-Correlation-Id"] = corr_id
             return response
         finally:
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            get_telemetry().record_http_request(
+                request.method,
+                request.url.path,
+                status_code,
+                elapsed_ms,
+            )
             correlation_id_ctx.reset(token)
 
     @app.exception_handler(CipherError)

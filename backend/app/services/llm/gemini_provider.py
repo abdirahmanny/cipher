@@ -1,3 +1,4 @@
+import random
 import time
 from typing import TypeVar
 
@@ -10,13 +11,31 @@ from app.core.exceptions import (
     ProviderUnavailableError,
 )
 from app.core.logging import get_logger
+from app.core.metrics import get_telemetry
 from app.services.llm.base import LLMGenerationResult, LLMProvider
 
 logger = get_logger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 
+def _is_permanent_auth_or_config_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(
+        tok in msg
+        for tok in (
+            "401",
+            "403",
+            "api_key_invalid",
+            "api key not valid",
+            "permission_denied",
+            "unauthenticated",
+        )
+    )
+
+
 def _is_retryable_error(exc: Exception) -> bool:
+    if _is_permanent_auth_or_config_error(exc):
+        return False
     msg = str(exc).lower()
     return any(tok in msg for tok in ("429", "rate limit", "resource_exhausted", "503", "504", "timeout", "temporarily"))
 
@@ -33,6 +52,7 @@ class GeminiProvider(LLMProvider):
         model_name: str = "gemini-3.8-flash",
         timeout_seconds: int = 30,
         max_retries: int = 2,
+        retry_jitter_seconds: float = 0.5,
     ) -> None:
         if not api_key or not api_key.strip():
             raise ProviderConfigurationError(
@@ -42,6 +62,7 @@ class GeminiProvider(LLMProvider):
         self.model_name = model_name.strip()
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
+        self.retry_jitter_seconds = max(0.0, retry_jitter_seconds)
 
     def generate_structured(
         self,
@@ -106,16 +127,24 @@ class GeminiProvider(LLMProvider):
                 raise
             except Exception as exc:
                 last_exc = exc
+                if _is_permanent_auth_or_config_error(exc):
+                    get_telemetry().record_provider_failure(self.provider_name)
+                    raise ProviderConfigurationError(
+                        f"Gemini API authentication or permission error: {exc}"
+                    ) from exc
                 if attempt < self.max_retries and _is_retryable_error(exc):
-                    backoff = 1.0 * (2**attempt)
+                    jitter = random.uniform(0.0, self.retry_jitter_seconds)
+                    backoff = min(30.0, 1.0 * (2**attempt) + jitter)
                     logger.warning(
                         "Retryable Gemini API error; backing off",
-                        extra={"extra_fields": {"attempt": attempt + 1, "backoff_s": backoff, "error": str(exc)}},
+                        extra={"extra_fields": {"attempt": attempt + 1, "backoff_s": round(backoff, 3), "error": str(exc)}},
                     )
                     time.sleep(backoff)
                     continue
+                get_telemetry().record_provider_failure(self.provider_name)
                 raise ProviderUnavailableError(
                     f"Gemini API request failed: {exc}"
                 ) from exc
 
+        get_telemetry().record_provider_failure(self.provider_name)
         raise ProviderUnavailableError(f"Gemini API failed after retries: {last_exc}")

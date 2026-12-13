@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     HF_EMBEDDING_DIM: int = Field(default=384, ge=64, le=4096)
     HF_EMBEDDING_VERSION: str = "bge-small-en-v1.5-norm-v1"
     HF_DEVICE: str = "cpu"
+    CPU_TORCH_THREADS: int = Field(default=4, ge=1, le=32)
     EMBEDDING_BATCH_SIZE: int = Field(default=16, ge=1, le=128)
     CHUNK_SIZE_TOKENS: int = Field(default=480, ge=64, le=512)
     CHUNK_OVERLAP_TOKENS: int = Field(default=64, ge=0, le=256)
@@ -72,22 +73,31 @@ class Settings(BaseSettings):
     RAG_MAX_CONTEXT_TOKENS: int = Field(default=2200, ge=256, le=16000)
     RAG_MAX_QUERY_CHARS: int = Field(default=1500, ge=10, le=10000)
 
-    # Phase 3 Advanced Retrieval, RRF & Reranking
+    # Phase 3 & 5 Advanced Retrieval, RRF, HNSW & Reranking
     RETRIEVAL_DEFAULT_STRATEGY: Literal[
-        "keyword", "vector", "metadata_filtered", "hybrid_rrf", "hybrid_rerank"
+        "keyword", "vector", "metadata_filtered", "hybrid_rrf", "hybrid_rerank", "adaptive"
     ] = "hybrid_rerank"
     RETRIEVAL_KEYWORD_CANDIDATES: int = Field(default=20, ge=1, le=100)
     RETRIEVAL_VECTOR_CANDIDATES: int = Field(default=20, ge=1, le=100)
     RETRIEVAL_RRF_K: int = Field(default=60, ge=1, le=500)
     FTS_TEXT_SEARCH_CONFIG: str = "english"
+    VECTOR_SEARCH_USE_HNSW: bool = False
+    VECTOR_HNSW_EF_SEARCH: int = Field(default=100, ge=10, le=1000)
     RERANKER_ENABLED: bool = True
     HF_RERANKER_MODEL: str = "BAAI/bge-reranker-base"
     RERANKER_VERSION: str = "bge-reranker-base-v1"
     RERANKER_CANDIDATE_COUNT: int = Field(default=15, ge=1, le=50)
     RERANKER_BATCH_SIZE: int = Field(default=4, ge=1, le=32)
     RERANKER_MAX_LENGTH: int = Field(default=512, ge=64, le=1024)
+    RERANKER_ADAPTIVE_MARGIN_THRESHOLD: float = Field(default=0.0025, ge=0.0, le=0.05)
     RAG_DEDUP_SIMILARITY_THRESHOLD: float = Field(default=0.90, ge=0.5, le=1.0)
     RAG_ADJACENT_CHUNK_WINDOW: int = Field(default=1, ge=0, le=2)
+
+    # Phase 5 Caching & Security Guardrails
+    CACHE_ENABLED: bool = True
+    MAX_PDF_PAGES: int = Field(default=200, ge=1, le=2000)
+    JOB_RETRY_BACKOFF_SECONDS: float = Field(default=2.0, ge=0.0, le=120.0)
+    LLM_RETRY_JITTER_SECONDS: float = Field(default=0.5, ge=0.0, le=5.0)
 
     # Phase 3 Semantic Citation Verification & External Budget
     SEMANTIC_VERIFICATION_MODE: Literal["hybrid", "deterministic", "disabled"] = "hybrid"

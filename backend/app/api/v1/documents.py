@@ -14,6 +14,7 @@ from app.api.deps import (
     get_storage,
     get_worker,
 )
+from app.core.cache import get_cache_registry
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
@@ -102,6 +103,7 @@ async def upload_documents(
         results.append(res)
 
     db.commit()
+    get_cache_registry().invalidate_workspace(workspace_id)
     return DocumentUploadResponse(workspace_id=workspace_id, results=results)
 
 
@@ -251,6 +253,7 @@ def delete_document(
     )
     db.commit()
     storage.delete_object(storage_uri)
+    get_cache_registry().invalidate_workspace(ctx.workspace_id)
     response.status_code = status.HTTP_204_NO_CONTENT
     return response
 
@@ -368,6 +371,7 @@ def reprocess_document(
     )
     db.commit()
     db.refresh(new_job)
+    get_cache_registry().invalidate_workspace(workspace_id)
     worker.submit_job(new_job.id)
     return ProcessingJobRead.model_validate(new_job)
 
@@ -419,6 +423,7 @@ def index_document(
     )
     db.commit()
     db.refresh(new_job)
+    get_cache_registry().invalidate_workspace(workspace_id)
     worker.submit_job(new_job.id)
     return ProcessingJobRead.model_validate(new_job)
 

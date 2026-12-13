@@ -8,6 +8,7 @@ from app.api.v1 import (
     evaluations,
     health,
     jobs,
+    observability,
     rag,
     workspaces,
 )
@@ -22,3 +23,4 @@ api_router.include_router(compliance.router)
 api_router.include_router(benchmarks.router)
 api_router.include_router(rag.router)
 api_router.include_router(evaluations.router)
+api_router.include_router(observability.router)

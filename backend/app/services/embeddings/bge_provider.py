@@ -30,12 +30,14 @@ class BGEEmbeddingProvider(EmbeddingProvider):
         dimension: int = 384,
         device: str = "cpu",
         batch_size: int = 16,
+        cpu_threads: int = 4,
     ) -> None:
         self.model_name = model_name
         self.model_version = model_version
         self.dimension = dimension
         self.device = device
         self.batch_size = batch_size
+        self.cpu_threads = max(1, cpu_threads)
         self.max_tokens = 512
         self._model: Any = None
         self._load_lock = Lock()
@@ -44,8 +46,11 @@ class BGEEmbeddingProvider(EmbeddingProvider):
         if self._model is None:
             with self._load_lock:
                 if self._model is None:
+                    import torch
                     from sentence_transformers import SentenceTransformer
 
+                    if self.device == "cpu":
+                        torch.set_num_threads(self.cpu_threads)
                     t0 = time.perf_counter()
                     try:
                         model = SentenceTransformer(

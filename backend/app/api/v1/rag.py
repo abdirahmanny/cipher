@@ -9,6 +9,7 @@ from app.api.deps import (
     WorkspaceContext,
     get_app_settings,
 )
+from app.core.cache import get_cache_registry
 from app.core.config import Settings
 from app.core.database import get_db
 from app.core.exceptions import NotFoundError
@@ -154,6 +155,7 @@ def rag_query(
     if not can_view_trace:
         resp.trace = None
         resp.original_answer = None
+    get_cache_registry().dashboard_summaries.invalidate_prefix(f"ws:{ctx.workspace_id}:")
     return resp
 
 
