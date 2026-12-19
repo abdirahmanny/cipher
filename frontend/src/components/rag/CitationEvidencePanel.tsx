@@ -63,7 +63,7 @@ export function CitationEvidencePanel({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold uppercase tracking-wider text-text-secondary">
+        <span className="font-medium text-text-secondary">
           Evidence &amp; Claim Verification ({citations.length})
         </span>
         {verificationSummary && typeof verificationSummary.overall_status === "string" && (

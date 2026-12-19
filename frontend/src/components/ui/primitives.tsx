@@ -18,7 +18,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-md border border-border bg-surface shadow-sm",
+        "cipher-card-specular rounded-xl border border-violet-300/15 bg-surface/90 transition-colors duration-150",
         className
       )}
     >
@@ -39,11 +39,11 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-accent text-white hover:bg-blue-500 border border-blue-500/40 disabled:opacity-50",
+      "bg-accent text-white hover:bg-accent-vibrant border border-violet-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_28px_rgba(109,40,217,0.45)] disabled:opacity-50",
     secondary:
-      "bg-surface-elevated text-text-primary hover:bg-surface-hover border border-border-strong disabled:opacity-50",
+      "bg-obsidian/90 text-text-primary hover:bg-surface-elevated border border-violet-300/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] disabled:opacity-50",
     ghost:
-      "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-elevated border border-transparent disabled:opacity-50",
+      "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-elevated/80 border border-transparent disabled:opacity-50",
     danger:
       "bg-red-950/70 text-red-200 hover:bg-red-900/80 border border-red-800/70 disabled:opacity-50",
   };
@@ -54,7 +54,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-muted",
         variants[variant],
         sizes[size],
         className
@@ -78,11 +78,11 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<BadgeTone, string> = {
-    neutral: "border-border-strong bg-surface-elevated text-text-secondary",
-    blue: "border-blue-500/30 bg-blue-950/60 text-blue-300",
-    green: "border-emerald-500/30 bg-emerald-950/60 text-emerald-300",
-    amber: "border-amber-500/30 bg-amber-950/60 text-amber-300",
-    red: "border-red-500/30 bg-red-950/60 text-red-300",
+    neutral: "border-violet-300/15 bg-surface-elevated text-text-secondary",
+    blue: "border-violet-300/25 bg-violet-500/15 text-violet-200",
+    green: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
+    amber: "border-amber-500/25 bg-amber-500/10 text-amber-300",
+    red: "border-red-500/25 bg-red-500/10 text-red-300",
   };
   return (
     <span

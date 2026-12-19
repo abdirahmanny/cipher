@@ -4,7 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { ShieldCheck, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import { CipherLogo } from "@/components/brand/CipherLogo";
 import { useAuth } from "@/lib/auth-context";
 import { isPublicLiveMode } from "@/lib/demo-data";
 import { ApiError } from "@/lib/api";
@@ -29,7 +30,7 @@ export default function RegisterPage() {
 
   React.useEffect(() => {
     if (isPublicLiveMode()) {
-      router.replace("/demo");
+      router.replace("/");
       return;
     }
     if (user) {
@@ -62,12 +63,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
+    <div className="cipher-cosmos-bg flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-blue-500/40 bg-accent-soft text-accent-muted">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
+          <CipherLogo size={38} />
           <div>
             <h1 className="text-lg font-semibold tracking-tight text-text-primary">
               Cipher Document Intelligence

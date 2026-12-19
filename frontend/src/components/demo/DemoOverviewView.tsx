@@ -1,13 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -15,173 +14,154 @@ import {
 } from "recharts";
 import {
   ArrowRight,
-  BarChart3,
-  CheckCircle2,
-  Database,
-  ExternalLink,
+  ChevronDown,
+  ChevronRight,
   FileText,
-  GitBranch,
-  Layers,
-  PlaySquare,
+  Info,
   Search,
   ShieldAlert,
 } from "lucide-react";
 import { DemoShell } from "@/components/demo/DemoShell";
-import {
-  Badge,
-  Button,
-  Card,
-  ErrorBanner,
-  Skeleton,
-  statusTone,
-} from "@/components/ui/primitives";
-import { demoData, GITHUB_REPO_URL } from "@/lib/demo-data";
+import { Badge, Button, ErrorBanner, Skeleton, statusTone } from "@/components/ui/primitives";
+import { demoData } from "@/lib/demo-data";
 
-const TOUR_STEPS = [
+const REPRESENTATIVE_FLOWS = [
   {
-    step: "01",
-    title: "Inspect PDF + OCR Provenance",
-    href: "/demo/documents",
-    detail: "Open 9 synthetic PDFs in PDF.js with page-level extraction method, Tesseract OCR telemetry, and metadata provenance.",
+    label: "Conflicting CoA metadata",
+    detail: "COA-CONF-2026-101 · Competing dates & assay values",
+    href: "/demo/intelligence?q=demo_q_conflict",
   },
   {
-    step: "02",
-    title: "Explore Hybrid RAG & Citations",
-    href: "/demo/intelligence",
-    detail: "Switch between Keyword, Vector, Hybrid RRF, BGE Rerank, and Adaptive traces with direct citation jumps to exact PDF pages.",
+    label: "Mixed digital + scanned OCR",
+    detail: "SDS-P5-0055 · Page 2 Tesseract extraction",
+    href: "/demo/intelligence?q=demo_q_semantic",
   },
   {
-    step: "03",
-    title: "Audit Deterministic Compliance",
+    label: "Multi-document comparison",
+    detail: "COA-NVB-2026-014 vs. R2 · Hybrid reranked trace",
+    href: "/demo/intelligence?q=demo_q_multi_doc",
+  },
+  {
+    label: "Expired vendor certificate",
+    detail: "VC-EXP-2020-044 · Deterministic rule triage",
     href: "/demo/compliance",
-    detail: "Filter expired certificates, conflicting CoA metadata, and ambiguous classifications with evidence excerpts and page links.",
-  },
-  {
-    step: "04",
-    title: "Review Phase 5 Benchmarks",
-    href: "/demo/evaluation",
-    detail: "Inspect reproducible 105-doc / 1,553-chunk retrieval curves, CPU threading wins, OCR CER/WER, and honest limitations.",
   },
 ];
 
 export function DemoOverviewView() {
+  const [showDisclosure, setShowDisclosure] = useState(false);
+
   const overviewQuery = useQuery({
     queryKey: ["demo-overview"],
     queryFn: () => demoData.overview(),
+  });
+
+  const evalQuery = useQuery({
+    queryKey: ["demo-evaluation"],
+    queryFn: () => demoData.evaluation(),
   });
 
   const data = overviewQuery.data;
   const sm = data?.showcase_metrics;
   const full = data?.full_benchmark_scope;
 
-  const docTypeChartData = sm
-    ? Object.entries(sm.doc_type_distribution).map(([name, count]) => ({
-        name: name.replace(/_/g, " "),
-        count,
-      }))
-    : [];
+  const evalP5 = evalQuery.data?.phase5 as Record<string, unknown> | undefined;
+  const heldout = evalP5?.heldout_retrieval as Record<string, unknown> | undefined;
+  const strategySummaries = heldout?.strategy_summaries as Record<string, Record<string, unknown>> | undefined;
+  const rerankAdapt = evalP5?.reranker_and_adaptive as Record<string, unknown> | undefined;
+  const heldoutAdaptive = rerankAdapt?.heldout_adaptive as Record<string, unknown> | undefined;
 
-  const severityChartData = sm
-    ? [
-        { name: "High", count: sm.compliance_severity_distribution.high ?? 0, fill: "#ef4444" },
-        { name: "Medium", count: sm.compliance_severity_distribution.medium ?? 0, fill: "#f59e0b" },
-        { name: "Low", count: sm.compliance_severity_distribution.low ?? 0, fill: "#38bdf8" },
-      ]
+  const retrievalChartData = React.useMemo(() => {
+    const out: Array<{ name: string; r5: number; mrr: number }> = [];
+    const order = [
+      ["keyword", "Keyword"],
+      ["vector", "Vector"],
+      ["hybrid_rrf", "Hybrid RRF"],
+      ["hybrid_rerank", "Hybrid Rerank"],
+    ];
+    if (strategySummaries) {
+      for (const [key, label] of order) {
+        const row = strategySummaries[key];
+        if (row) {
+          out.push({
+            name: label,
+            r5: Number(row.recall_at_5 ?? 0),
+            mrr: Number(row.mrr ?? 0),
+          });
+        }
+      }
+    }
+    if (heldoutAdaptive) {
+      out.push({
+        name: "Adaptive",
+        r5: Number(heldoutAdaptive.recall_at_5 ?? 0),
+        mrr: Number(heldoutAdaptive.mrr ?? 0),
+      });
+    }
+    return out;
+  }, [strategySummaries, heldoutAdaptive]);
+
+  const docTypeRows = sm
+    ? Object.entries(sm.doc_type_distribution).sort((a, b) => b[1] - a[1])
     : [];
 
   return (
-    <DemoShell
-      title="Cipher Live"
-      subtitle="Interactive public showcase powered by sanitized Phase 6 exports from Cipher Core."
-      actions={
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/demo/walkthrough">
-            <Button variant="secondary" size="sm">
-              <PlaySquare className="h-3.5 w-3.5" />
-              Watch Walkthrough
-            </Button>
-          </Link>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
-            <Button variant="ghost" size="sm">
-              <ExternalLink className="h-3.5 w-3.5" />
-              GitHub
-            </Button>
-          </a>
-        </div>
-      }
-    >
-      <div className="space-y-5">
-        {/* Hero Entry Card */}
-        <Card className="border-blue-500/30 bg-surface p-5">
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-8">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="blue">Flagship AI Engineering Portfolio</Badge>
-                <Badge tone="green">$0 Local Infrastructure</Badge>
-                <Badge tone="neutral">Synthetic Regulatory Corpus</Badge>
-              </div>
-              <h2 className="text-xl font-semibold tracking-tight text-text-primary">
-                Verifiable Document Intelligence, Deterministic Compliance &amp; Hybrid RAG
-              </h2>
-              <p className="max-w-3xl text-xs leading-relaxed text-text-secondary">
-                Cipher Core runs as a modular FastAPI + Next.js + PostgreSQL 16 (pgvector) monolith combining
-                PyMuPDF/OCR routing, deterministic compliance rule checks, BGE-small local embeddings,
-                weighted GIN full-text search, Reciprocal Rank Fusion, BGE cross-encoder reranking, and
-                claim-level citation verification. This public showcase lets you inspect real exported PDFs,
-                citations, ranking traces, and benchmark artifacts without running Docker.
-              </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <Link href="/demo/intelligence">
-                  <Button variant="primary" size="md">
-                    <Search className="h-4 w-4" />
-                    Launch Intelligence &amp; Traces
-                  </Button>
-                </Link>
-                <Link href="/demo/documents">
-                  <Button variant="secondary" size="md">
-                    <FileText className="h-4 w-4" />
-                    Inspect 9 Curated PDFs
-                  </Button>
-                </Link>
-                <Link href="/demo/architecture">
-                  <Button variant="ghost" size="md">
-                    <GitBranch className="h-4 w-4" />
-                    Architecture &amp; Core vs Live
-                  </Button>
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-2 rounded border border-border bg-canvas p-3.5 text-xs lg:col-span-4">
-              <div className="font-semibold uppercase tracking-wider text-text-secondary">
-                Public Demo Boundary
-              </div>
-              <div className="space-y-1.5 text-[11px] text-text-secondary">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                  <span>
-                    <strong className="text-text-primary">Live UI Exploration:</strong> Real PDF.js rendering,
-                    citation-to-page navigation, filterable compliance findings, and Phase 5 charts.
-                  </span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400" />
-                  <span>
-                    <strong className="text-text-primary">Precomputed Outputs:</strong> RAG answers and 5-strategy
-                    ranking traces are frozen real exports from Cipher Core (zero fabricated responses).
-                  </span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-                  <span>
-                    <strong className="text-text-primary">Core-Only Actions:</strong> PDF uploads, live OCR, auth,
-                    and Postgres mutations run exclusively in the local Docker stack.
-                  </span>
-                </div>
-              </div>
-            </div>
+    <DemoShell title="Overview">
+      <div className="space-y-6">
+        {/* Product Introduction & Primary Actions */}
+        <section className="flex flex-col justify-between gap-4 border-b border-border pb-6 md:flex-row md:items-end">
+          <div className="space-y-1.5">
+            <h2 className="text-2xl font-semibold tracking-tight text-text-primary">Cipher</h2>
+            <p className="text-sm text-text-secondary">
+              Document intelligence, compliance analysis, and hybrid retrieval.
+            </p>
           </div>
-        </Card>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/demo/intelligence">
+              <Button variant="primary" size="md">
+                <Search className="h-4 w-4" />
+                Explore Intelligence
+              </Button>
+            </Link>
+            <Link href="/demo/documents">
+              <Button variant="secondary" size="md">
+                <FileText className="h-4 w-4" />
+                Browse Documents
+              </Button>
+            </Link>
+          </div>
+        </section>
+
+        {/* Compact Showcase Disclosure */}
+        <div className="rounded-lg border border-border bg-surface px-3.5 py-2.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setShowDisclosure((v) => !v)}
+            className="flex w-full items-center justify-between gap-2 text-left text-text-secondary transition-colors hover:text-text-primary"
+          >
+            <span className="flex items-center gap-2">
+              <Info className="h-3.5 w-3.5 shrink-0 text-accent-muted" />
+              <span>
+                Public demo running real exported outputs across 9 synthetic PDFs and precomputed traces.
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-accent-muted">
+              Details
+              {showDisclosure ? (
+                <ChevronDown className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5" />
+              )}
+            </span>
+          </button>
+          {showDisclosure && (
+            <p className="mt-2 border-t border-border pt-2 text-[11px] leading-relaxed text-text-muted">
+              PDF viewing, filtering, citation navigation, and benchmark inspection execute in the browser from
+              sanitized static exports. RAG answers and 5-strategy retrieval traces are precomputed from Cipher Core
+              (zero fabricated responses); live PDF uploads, OCR workers, and auth require the local Docker stack.
+            </p>
+          )}
+        </div>
 
         {overviewQuery.isError && (
           <ErrorBanner
@@ -193,184 +173,176 @@ export function DemoOverviewView() {
           />
         )}
 
-        {/* Phase 5 Verified Benchmark Highlight Strip */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="p-4">
-            <div className="text-[11px] uppercase tracking-wider text-text-muted">
-              Full Benchmark Corpus
+        {/* Clean 4-Metric Row (Showcase vs Full Benchmark Clearly Separated) */}
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="text-xs text-text-muted">Documents</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-semibold tracking-tight text-text-primary">
+                {sm ? `${sm.total_documents}` : "9"}
+              </span>
+              <span className="text-xs text-text-secondary">showcase</span>
             </div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-text-primary">
-              {full ? `${full.phase5_documents} PDFs` : "105 PDFs"}
+            <div className="mt-1 text-[11px] text-text-muted">
+              {full ? `${full.phase5_documents} PDFs` : "105 PDFs"} in full benchmark corpus
             </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              {full
-                ? `${full.phase5_chunks.toLocaleString()} indexed chunks · ${full.phase5_heldout_questions} held-out Qs`
-                : "1,553 chunks · 166 Qs"}
-            </div>
-          </Card>
+          </div>
 
-          <Card className="p-4">
-            <div className="text-[11px] uppercase tracking-wider text-text-muted">
-              Hybrid Rerank Held-Out
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="text-xs text-text-muted">Indexed Chunks</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-semibold tracking-tight text-text-primary">
+                {sm ? `${sm.total_chunks}` : "14"}
+              </span>
+              <span className="text-xs text-text-secondary">showcase</span>
             </div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-emerald-400">
-              1.000 R@5
+            <div className="mt-1 text-[11px] text-text-muted">
+              {full ? `${full.phase5_chunks.toLocaleString()}` : "1,553"} chunks across benchmark corpus
             </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              MRR 0.9964 · nDCG@5 0.9901 (vs Vector 0.575 R@5)
-            </div>
-          </Card>
+          </div>
 
-          <Card className="p-4">
-            <div className="text-[11px] uppercase tracking-wider text-text-muted">
-              Live Gemini Citation Validity
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="text-xs text-text-muted">Retrieval Performance</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-semibold tracking-tight text-accent-muted">
+                1.000
+              </span>
+              <span className="text-xs text-text-secondary">Recall@5</span>
             </div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-blue-300">
-              100%
+            <div className="mt-1 text-[11px] text-text-muted">
+              0.9964 MRR · Hybrid rerank (vs 0.575 vector)
             </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              93.75% fact match across 8 live probes (gemini-3.5-flash-lite)
-            </div>
-          </Card>
+          </div>
 
-          <Card className="p-4">
-            <div className="text-[11px] uppercase tracking-wider text-text-muted">
-              Showcase Subset Live Here
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="text-xs text-text-muted">Compliance Findings</div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="font-mono text-2xl font-semibold tracking-tight text-text-primary">
+                {sm ? `${sm.open_findings}` : "8"}
+              </span>
+              <span className="text-xs text-text-secondary">
+                {sm ? `${sm.high_severity_findings} high` : "3 high"}
+              </span>
             </div>
-            <div className="mt-1 font-mono text-2xl font-semibold text-text-primary">
-              {sm ? `${sm.total_documents} Docs` : "9 Docs"}
+            <div className="mt-1 text-[11px] text-text-muted">
+              {full ? `${full.phase5_compliance_cases}` : "105"} labeled benchmark evaluation cases
             </div>
-            <div className="mt-1 text-[11px] text-text-secondary">
-              {sm
-                ? `${sm.total_chunks} chunks · ${sm.open_findings} findings (${sm.high_severity_findings} high)`
-                : "Curated interactive fixtures"}
-            </div>
-          </Card>
-        </div>
+          </div>
+        </section>
 
-        {/* Showcase KPIs + Charts */}
+        {/* Visual Breakdown + Quick Workflows */}
         {overviewQuery.isLoading || !sm ? (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Skeleton className="h-64 w-full" />
-            <Skeleton className="h-64 w-full" />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <Skeleton className="h-64 w-full lg:col-span-7" />
+            <Skeleton className="h-64 w-full lg:col-span-5" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Card className="p-4">
-              <div className="mb-3 flex items-center justify-between">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Benchmark Retrieval Chart */}
+            <div className="rounded-lg border border-border bg-surface p-4 lg:col-span-7">
+              <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                    Showcase Document Types ({sm.total_documents} Curated PDFs)
+                  <h3 className="text-sm font-medium text-text-primary">
+                    Retrieval Accuracy by Strategy
                   </h3>
-                  <p className="text-[11px] text-text-muted">
-                    Includes digital CoAs, mixed/scanned OCR docs, conflicting metadata &amp; bundled packet.
+                  <p className="text-xs text-text-muted">
+                    Held-out evaluation across 140 answerable queries (1,553 chunks)
                   </p>
                 </div>
-                <FileText className="h-4 w-4 text-text-muted" />
+                <Link
+                  href="/demo/evaluation"
+                  className="text-xs font-medium text-accent-muted hover:underline"
+                >
+                  Full benchmarks →
+                </Link>
               </div>
-              <div className="h-52 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={docTypeChartData} layout="vertical" margin={{ left: 20, right: 16 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={130}
-                      tick={{ fill: "#cbd5e1", fontSize: 10 }}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
-                        fontSize: 12,
-                      }}
-                    />
-                    <Bar dataKey="count" fill="#3b82f6" radius={[0, 4, 4, 0]} isAnimationActive={false} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="h-56 w-full">
+                {retrievalChartData.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={retrievalChartData}>
+                      <CartesianGrid stroke="#262140" strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: "#B8B2D8", fontSize: 11 }} />
+                      <YAxis domain={[0, 1]} tick={{ fill: "#837CAE", fontSize: 11 }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#161428",
+                          borderColor: "#38305E",
+                          borderRadius: 8,
+                          fontSize: 12,
+                          color: "#F5F3FF",
+                        }}
+                      />
+                      <Bar
+                        dataKey="r5"
+                        name="Recall@5"
+                        fill="#7C3AED"
+                        radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
+                      />
+                      <Bar
+                        dataKey="mrr"
+                        name="MRR"
+                        fill="#A78BFA"
+                        radius={[4, 4, 0, 0]}
+                        isAnimationActive={false}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <Skeleton className="h-full w-full" />
+                )}
               </div>
-            </Card>
+            </div>
 
-            <Card className="p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                    Showcase Compliance Severity &amp; Status ({sm.open_findings} Findings)
-                  </h3>
-                  <p className="text-[11px] text-text-muted">
-                    Deterministic policy checks across the 9 curated showcase files.
-                  </p>
+            {/* Corpus Composition & Representative Workflows */}
+            <div className="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-4 lg:col-span-5">
+              <div>
+                <div className="mb-2.5 flex items-center justify-between">
+                  <h3 className="text-sm font-medium text-text-primary">Showcase Corpus</h3>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <Badge tone={statusTone("high")}>
+                      <ShieldAlert className="h-3 w-3" />
+                      {sm.compliance_severity_distribution.high ?? 0} High
+                    </Badge>
+                    <Badge tone={statusTone("medium")}>
+                      {sm.compliance_severity_distribution.medium ?? 0} Med
+                    </Badge>
+                    <Badge tone="neutral">{sm.compliance_severity_distribution.low ?? 0} Low</Badge>
+                  </div>
                 </div>
-                <ShieldAlert className="h-4 w-4 text-text-muted" />
+                <div className="space-y-1.5">
+                  {docTypeRows.slice(0, 5).map(([type, count]) => (
+                    <div key={type} className="flex items-center justify-between text-xs">
+                      <span className="capitalize text-text-secondary">{type.replace(/_/g, " ")}</span>
+                      <span className="font-mono text-text-primary">{count}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="mb-3 flex flex-wrap gap-2 text-xs">
-                {Object.entries(sm.status_distribution).map(([status, count]) => (
-                  <Badge key={status} tone={statusTone(status)}>
-                    {status}: {count}
-                  </Badge>
-                ))}
-                <Badge tone="neutral">Indexed: {sm.indexed_documents}/{sm.total_documents}</Badge>
+
+              <div className="border-t border-border pt-3">
+                <div className="mb-2 text-xs font-medium text-text-muted">Quick Inspect</div>
+                <div className="divide-y divide-border rounded-md border border-border bg-canvas">
+                  {REPRESENTATIVE_FLOWS.map((flow) => (
+                    <Link
+                      key={flow.href}
+                      href={flow.href}
+                      className="group flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors hover:bg-surface-elevated"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-text-primary group-hover:text-accent-muted">
+                          {flow.label}
+                        </div>
+                        <div className="truncate text-[11px] text-text-muted">{flow.detail}</div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent-muted" />
+                    </Link>
+                  ))}
+                </div>
               </div>
-              <div className="h-44 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={severityChartData}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fill: "#cbd5e1", fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#0f172a",
-                        borderColor: "#334155",
-                        fontSize: 12,
-                      }}
-                    />
-                    <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-                      {severityChartData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.fill} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
+            </div>
           </div>
         )}
-
-        {/* Reviewer Guided Tour */}
-        <Card className="p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-              2-Minute Reviewer Tour
-            </h3>
-            <BarChart3 className="h-4 w-4 text-text-muted" />
-          </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {TOUR_STEPS.map((item) => (
-              <Link
-                key={item.step}
-                href={item.href}
-                className="group flex flex-col justify-between rounded border border-border bg-canvas p-3.5 transition-colors hover:border-blue-500/50 hover:bg-surface-elevated"
-              >
-                <div>
-                  <div className="font-mono text-[10px] font-semibold text-accent-muted">
-                    STEP {item.step}
-                  </div>
-                  <div className="mt-1 text-xs font-semibold text-text-primary group-hover:text-blue-300">
-                    {item.title}
-                  </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-text-secondary">
-                    {item.detail}
-                  </p>
-                </div>
-                <div className="mt-3 flex items-center gap-1 text-[11px] font-medium text-accent-muted">
-                  Open section
-                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Card>
       </div>
     </DemoShell>
   );

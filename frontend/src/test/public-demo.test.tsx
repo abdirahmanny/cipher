@@ -33,13 +33,14 @@ describe("Cipher Live public demo modules", () => {
       </DemoShell>
     );
 
+    expect(screen.getByText("Home")).toBeInTheDocument();
     expect(screen.getByText("Overview")).toBeInTheDocument();
     expect(screen.getByText("Documents")).toBeInTheDocument();
     expect(screen.getByText("Intelligence")).toBeInTheDocument();
     expect(screen.getByText("Compliance")).toBeInTheDocument();
     expect(screen.getByText("Evaluation")).toBeInTheDocument();
     expect(screen.getByText("Architecture")).toBeInTheDocument();
-    expect(screen.getByText("Video Walkthrough")).toBeInTheDocument();
+    expect(screen.getByText("Walkthrough")).toBeInTheDocument();
     expect(screen.queryByText(/Switch to Cipher Core Login/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Settings/i)).not.toBeInTheDocument();
   });

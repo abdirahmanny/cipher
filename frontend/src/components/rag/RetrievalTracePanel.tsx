@@ -24,11 +24,11 @@ export function RetrievalTracePanel({ trace }: { trace: RetrievalTraceRead }) {
   ];
 
   return (
-    <Card className="border-border-strong bg-surface/80 text-xs">
+    <Card className="border-border bg-surface text-xs">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-surface-elevated/60"
+        className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-surface-elevated/60"
       >
         <div className="flex flex-wrap items-center gap-2">
           {expanded ? (
@@ -37,7 +37,7 @@ export function RetrievalTracePanel({ trace }: { trace: RetrievalTraceRead }) {
             <ChevronRight className="h-4 w-4 text-text-muted" />
           )}
           <Activity className="h-4 w-4 text-accent-muted" />
-          <span className="font-semibold text-text-primary">Retrieval Pipeline Inspector</span>
+          <span className="font-medium text-text-primary">Retrieval Pipeline Inspector</span>
           <Badge tone="blue">{trace.strategy}</Badge>
           {trace.fallback_used && (
             <Badge tone="amber">

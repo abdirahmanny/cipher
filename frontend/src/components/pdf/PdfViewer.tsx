@@ -152,7 +152,7 @@ export function PdfViewer({
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-[#070a0e] p-4">
+      <div className="flex-1 overflow-auto bg-[#060608] p-4">
         {loading && <Skeleton className="mx-auto h-[520px] w-full max-w-[580px]" />}
         {error && <ErrorBanner message={error} />}
         {!loading && !error && (

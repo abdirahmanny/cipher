@@ -3,7 +3,7 @@
 import React from "react";
 import { DemoShell } from "@/components/demo/DemoShell";
 import { ArchitectureDiagram } from "@/components/demo/ArchitectureDiagram";
-import { Badge, Card } from "@/components/ui/primitives";
+import { Badge } from "@/components/ui/primitives";
 
 const HOSTING_MATRIX = [
   {
@@ -39,39 +39,39 @@ const HOSTING_MATRIX = [
 export default function DemoArchitecturePage() {
   return (
     <DemoShell
-      title="System Architecture & Zero-Cost Design"
-      subtitle="Modular monolith engineering decisions, free-tier hosting evaluation, and sanitized public data pipeline."
+      title="Architecture"
+      subtitle="Modular monolith layout, free-tier hosting evaluation, and sanitization boundary."
     >
       <div className="space-y-4">
         <ArchitectureDiagram />
 
-        <Card className="p-4">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Free Hosting Feasibility Assessment ($0 Constraint)
+              <h2 className="text-xs font-medium text-text-primary">
+                Free Hosting Feasibility Assessment
               </h2>
               <p className="text-[11px] text-text-muted">
-                Why Cipher intentionally separates Cipher Core (full Docker stack) from Cipher Live (Vercel showcase).
+                Hardware memory constraints determining the Core vs. Live split.
               </p>
             </div>
-            <Badge tone="blue">Measured Memory Footprint</Badge>
+            <Badge tone="blue">Measured Docker RSS</Badge>
           </div>
-          <div className="overflow-x-auto rounded border border-border">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-border bg-canvas font-mono text-[11px] text-text-muted">
+              <thead className="border-b border-border font-mono text-[11px] text-text-muted">
                 <tr>
-                  <th className="px-3 py-2">Platform</th>
-                  <th className="px-3 py-2">Cost</th>
-                  <th className="px-3 py-2">Verified Limits</th>
-                  <th className="px-3 py-2">Compatibility with Cipher</th>
-                  <th className="px-3 py-2">Verdict</th>
+                  <th className="px-4 py-2.5">Platform</th>
+                  <th className="px-3 py-2.5">Cost</th>
+                  <th className="px-3 py-2.5">Verified Limits</th>
+                  <th className="px-3 py-2.5">Compatibility</th>
+                  <th className="px-3 py-2.5">Verdict</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border font-sans">
+              <tbody className="divide-y divide-border">
                 {HOSTING_MATRIX.map((row) => (
-                  <tr key={row.platform}>
-                    <td className="px-3 py-2.5 font-medium text-text-primary">{row.platform}</td>
+                  <tr key={row.platform} className="hover:bg-surface-elevated/50">
+                    <td className="px-4 py-2.5 font-medium text-text-primary">{row.platform}</td>
                     <td className="px-3 py-2.5 font-mono text-[11px]">{row.cost}</td>
                     <td className="px-3 py-2.5 text-[11px] text-text-secondary">{row.limits}</td>
                     <td className="px-3 py-2.5 text-[11px] text-text-secondary">{row.fit}</td>
@@ -83,19 +83,19 @@ export default function DemoArchitecturePage() {
               </tbody>
             </table>
           </div>
-        </Card>
+        </div>
 
-        <Card className="p-4 text-xs">
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-            Sanitized Public Fixture Methodology (`scripts/export_public_demo.py`)
+        <div className="rounded-lg border border-border bg-surface p-4 text-xs">
+          <h2 className="mb-1.5 font-medium text-text-primary">
+            Public Export Sanitization (<code className="font-mono text-accent-muted">scripts/export_public_demo.py</code>)
           </h2>
           <p className="leading-relaxed text-text-secondary">
-            Public JSON fixtures in <code className="text-accent-muted">/demo-data/*.json</code> and PDFs in{" "}
-            <code className="text-accent-muted">/demo-pdfs/*.pdf</code> are generated deterministically from synthetic
-            Cipher Core records, scrubbed of internal filesystem paths, workspace secrets, user emails, session
-            hashes, and credential strings, and validated against automated allowlists prior to build.
+            Static fixtures in <code className="font-mono text-accent-muted">/demo-data/*.json</code> and PDFs in{" "}
+            <code className="font-mono text-accent-muted">/demo-pdfs/*.pdf</code> are exported deterministically from
+            Cipher Core, stripped of local filesystem paths, emails, password/token hashes, and credential strings, and
+            verified against allowlists and SHA-256 PDF checksums prior to build.
           </p>
-        </Card>
+        </div>
       </div>
     </DemoShell>
   );

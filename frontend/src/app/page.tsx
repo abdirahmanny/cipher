@@ -26,7 +26,7 @@ import {
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { isPublicLiveMode } from "@/lib/demo-data";
-import { DemoOverviewView } from "@/components/demo/DemoOverviewView";
+import { DemoHomeView } from "@/components/demo/DemoHomeView";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";
 import {
@@ -340,7 +340,7 @@ function DashboardContent() {
 
 export default function HomePage() {
   if (isPublicLiveMode()) {
-    return <DemoOverviewView />;
+    return <DemoHomeView />;
   }
   return (
     <ProtectedRoute>

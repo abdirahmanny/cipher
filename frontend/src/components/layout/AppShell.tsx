@@ -14,9 +14,9 @@ import {
   Search,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   X,
 } from "lucide-react";
+import { CipherLogo } from "@/components/brand/CipherLogo";
 import { useAuth } from "@/lib/auth-context";
 import { Badge, Button, Input, Modal, Select, cn } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
@@ -104,15 +104,13 @@ export function AppShell({
       <div>
         <div className="flex h-14 items-center justify-between border-b border-border px-3">
           <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-blue-500/40 bg-accent-soft text-accent-muted">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
+            <CipherLogo size={30} />
             {!collapsed && (
               <div className="truncate">
                 <div className="text-sm font-semibold tracking-tight text-text-primary">
-                  CIPHER
+                  Cipher
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-text-muted">
+                <div className="text-[10px] text-text-muted">
                   Document Intelligence
                 </div>
               </div>
@@ -147,10 +145,10 @@ export function AppShell({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded px-2.5 py-2 text-xs font-medium transition-colors",
+                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-all duration-150",
                   active
-                    ? "border border-blue-500/30 bg-accent-soft/70 text-text-primary"
-                    : "border border-transparent text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
+                    ? "border border-violet-300/25 bg-gradient-to-r from-violet-600/30 to-sky-500/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                    : "border border-transparent text-text-secondary hover:bg-surface-elevated hover:text-white"
                 )}
               >
                 <Icon className={cn("h-4 w-4 shrink-0", active ? "text-accent-muted" : "text-text-muted")} />
@@ -193,33 +191,35 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas">
-      {/* Desktop Sidebar */}
-      <aside
-        className={cn(
-          "hidden shrink-0 border-r border-border bg-surface transition-all duration-150 lg:block",
-          collapsed ? "w-16" : "w-60"
-        )}
-      >
-        {SidebarContent}
-      </aside>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/60"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-50 w-64 border-r border-border bg-surface">
+    <div className="cipher-cosmos-bg flex min-h-screen lg:p-4">
+      <div className="cipher-obsidian-rim flex min-h-screen w-full flex-1 lg:min-h-[calc(100vh-2rem)] lg:rounded-[18px] lg:p-[1px]">
+        <div className="flex w-full flex-1 overflow-hidden bg-obsidian lg:rounded-[17px]">
+          {/* Desktop Sidebar */}
+          <aside
+            className={cn(
+              "hidden shrink-0 border-r border-violet-300/15 bg-gradient-to-b from-[#0D0B18] to-[#080710] transition-all duration-150 lg:block",
+              collapsed ? "w-16" : "w-60"
+            )}
+          >
             {SidebarContent}
           </aside>
-        </div>
-      )}
 
-      {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 backdrop-blur-sm">
+          {/* Mobile Drawer */}
+          {mobileOpen && (
+            <div className="fixed inset-0 z-40 flex lg:hidden">
+              <div
+                className="fixed inset-0 bg-black/70"
+                onClick={() => setMobileOpen(false)}
+              />
+              <aside className="relative z-50 w-64 border-r border-violet-300/15 bg-obsidian">
+                {SidebarContent}
+              </aside>
+            </div>
+          )}
+
+          {/* Main Column */}
+          <div className="cipher-workspace-glow flex min-w-0 flex-1 flex-col">
+            <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-violet-300/12 bg-obsidian/85 px-4 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -278,6 +278,8 @@ export function AppShell({
         </header>
 
         <main className="flex-1 p-4 md:p-6">{children}</main>
+          </div>
+        </div>
       </div>
 
       <Modal

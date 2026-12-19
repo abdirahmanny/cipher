@@ -3,27 +3,43 @@ import { expect, test } from "@playwright/test";
 
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
 const SCREENSHOTS_DIR = path.join(REPO_ROOT, "docs", "screenshots");
+const ARTIFACT_DIR =
+  "C:/Users/abdir/.gemini/antigravity/brain/4df69d3a-cfd3-4a2b-947b-03cafb26743c";
 const LIVE_BASE = process.env.CIPHER_LIVE_URL || "http://localhost:3000";
 
 test.use({ baseURL: LIVE_BASE });
 
 test.describe("Cipher Live Public Demonstration", () => {
-  test("Visitor navigates all 7 demo sections, jumps from citation to PDF page, and inspects ranking traces", async ({
+  test("Visitor explores dedicated minimal homepage, Overview dashboard, and all showcase sections", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // 1. Overview hero & benchmark highlights (no login required)
-    await page.goto("/demo");
+    // 0. Dedicated Minimal Homepage (/ in Live mode, /demo/home in Core mode)
+    const homeUrl = process.env.CIPHER_LIVE_URL ? "/" : "/demo/home";
+    await page.goto(homeUrl);
     await expect(
-      page.getByRole("heading", { name: /Verifiable Document Intelligence/i })
+      page.getByRole("heading", { name: "Intelligence beyond the document." })
     ).toBeVisible();
-    await expect(page.getByText("105 PDFs", { exact: true })).toBeVisible();
-    await expect(page.getByText("9 Docs", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Workspace Settings/i })).toHaveCount(0);
+    await expect(
+      page.getByText("Extract, retrieve, and uncover insights from complex documents.")
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Explore Cipher/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Watch Walkthrough/i })).toBeVisible();
+    // Ensure no benchmark tables or metric panels pollute the minimal homepage
+    await expect(page.getByText("Retrieval Accuracy by Strategy")).toHaveCount(0);
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, "homepage-desktop.png"), fullPage: false });
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "demo-home.png"), fullPage: false });
 
-    // 2. Documents explorer & real PDF.js canvas rendering
+    // 1. Overview Dashboard (/demo)
+    await page.goto("/demo");
+    await expect(page.getByRole("heading", { name: "Cipher", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Explore Intelligence/i })).toBeVisible();
+    await expect(page.getByText("1.000")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Workspace Settings/i })).toHaveCount(0);
+    await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "demo-overview.png"), fullPage: false });
+
+    // 2. Documents split workspace + real PDF.js rendering
     await page.getByRole("link", { name: "Documents", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/documents/);
     await expect(page.getByText("01_digital_coa_novabiologics.pdf").first()).toBeVisible();
@@ -33,7 +49,7 @@ test.describe("Cipher Live Public Demonstration", () => {
       fullPage: false,
     });
 
-    // 3. Intelligence explorer, answer, citations & cross-strategy trace
+    // 3. Intelligence AI workspace -> citations -> expandable retrieval trace
     await page.getByRole("link", { name: "Intelligence", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/intelligence/);
     await expect(page.getByText("Exact Identifier Lookup").first()).toBeVisible();
@@ -43,10 +59,11 @@ test.describe("Cipher Live Public Demonstration", () => {
       fullPage: false,
     });
 
-    // Expand Retrieval Trace panel & capture trace screenshot
-    await page.getByText("Retrieval Pipeline Inspector").click();
-    await expect(page.getByText(/Ranking & Score Comparison/i)).toBeVisible();
+    // Expand Retrieval Strategy & Pipeline Trace + switch strategy
+    await page.getByRole("button", { name: /Retrieval Strategy & Pipeline Trace/i }).click();
+    await expect(page.getByText(/Top Ranked Candidates/i)).toBeVisible();
     await page.getByRole("button", { name: /Hybrid RRF/i }).click();
+    await page.getByText(/Top Ranked Candidates/i).scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(SCREENSHOTS_DIR, "demo-trace.png"), fullPage: false });
 
     // Verify citation click navigates straight to /demo/documents?doc=...&page=...
@@ -54,11 +71,11 @@ test.describe("Cipher Live Public Demonstration", () => {
     await expect(page).toHaveURL(/\/demo\/documents\?doc=.*page=/);
     await page.locator("canvas").first().waitFor({ state: "visible", timeout: 20_000 });
 
-    // 4. Compliance filtering & disclaimer
+    // 4. Compliance table & filtering
     await page.getByRole("link", { name: "Compliance", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/compliance/);
     await expect(page.getByText(/Demonstration Policy Disclaimer/i)).toBeVisible();
-    await page.locator("select").first().selectOption("high");
+    await page.getByLabel("Filter by severity").selectOption("high");
     await expect(page.getByRole("button", { name: /EXPIRED_DOCUMENT/i })).toBeVisible();
     await page.screenshot({
       path: path.join(SCREENSHOTS_DIR, "demo-compliance.png"),
@@ -78,7 +95,7 @@ test.describe("Cipher Live Public Demonstration", () => {
     await page.getByRole("button", { name: /5\. System Performance/i }).click();
     await expect(page.getByText(/Bounded Retrieval Cache Benchmark/i)).toBeVisible();
 
-    // 6. Architecture & Walkthrough
+    // 6. Architecture & Walkthrough (bottom utility link)
     await page.getByRole("link", { name: "Architecture", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/architecture/);
     await expect(page.getByText(/Free Hosting Feasibility Assessment/i)).toBeVisible();
@@ -87,14 +104,50 @@ test.describe("Cipher Live Public Demonstration", () => {
       fullPage: false,
     });
 
-    await page.getByRole("link", { name: "Video Walkthrough", exact: true }).click();
+    await page.getByRole("link", { name: "Walkthrough", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/walkthrough/);
     await expect(page.getByText(/Timed Walkthrough Chapter Sequence/i)).toBeVisible();
   });
 
-  test("Handles missing demo fixture gracefully and remains responsive on mobile", async ({
+  test("Validates typography, responsive homepage mobile capture, and zero horizontal overflow across viewports", async ({
     page,
   }) => {
+    const viewports = [
+      { width: 1440, height: 900 },
+      { width: 1280, height: 800 },
+      { width: 768, height: 1024 },
+      { width: 390, height: 844 },
+    ];
+
+    const homeUrl = process.env.CIPHER_LIVE_URL ? "/" : "/demo/home";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(homeUrl);
+    await expect(
+      page.getByRole("heading", { name: "Intelligence beyond the document." })
+    ).toBeVisible();
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, "homepage-mobile.png"), fullPage: false });
+
+    for (const route of [homeUrl, "/demo", "/demo/intelligence", "/demo/documents", "/demo/compliance", "/demo/evaluation"]) {
+      for (const vp of viewports) {
+        await page.setViewportSize(vp);
+        await page.goto(route);
+        await page.waitForLoadState("networkidle");
+
+        const metrics = await page.evaluate(() => {
+          const bodyFont = window.getComputedStyle(document.body).fontFamily;
+          return {
+            bodyFont,
+            scrollWidth: document.documentElement.scrollWidth,
+            innerWidth: window.innerWidth,
+          };
+        });
+        expect(metrics.bodyFont.toLowerCase()).toContain("inter");
+        expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 2);
+      }
+    }
+  });
+
+  test("Handles missing demo fixture gracefully on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/demo-data/overview.json", (route) =>
       route.fulfill({ status: 404, body: "Not found" })
@@ -104,7 +157,7 @@ test.describe("Cipher Live Public Demonstration", () => {
     await expect(page.getByLabel("Open navigation")).toBeVisible();
   });
 
-  test("In standalone NEXT_PUBLIC_APP_MODE=live, private Core routes redirect to /demo", async ({
+  test("In standalone NEXT_PUBLIC_APP_MODE=live, Homepage CTA opens Intelligence and private routes redirect home", async ({
     page,
   }) => {
     test.skip(
@@ -112,13 +165,13 @@ test.describe("Cipher Live Public Demonstration", () => {
       "Set CIPHER_LIVE_URL when running standalone live Next.js server"
     );
     await page.goto("/");
-    await expect(page.getByText("CIPHER").first()).toBeVisible();
-    await expect(page.getByText("LIVE").first()).toBeVisible();
+    await page.getByRole("button", { name: /Explore Cipher/i }).click();
+    await expect(page).toHaveURL(/\/demo\/intelligence/);
 
     await page.goto("/settings");
-    await expect(page).toHaveURL(/\/demo/);
+    await expect(page).toHaveURL("/");
 
     await page.goto("/login");
-    await expect(page).toHaveURL(/\/demo/);
+    await expect(page).toHaveURL("/");
   });
 });

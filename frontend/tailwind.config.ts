@@ -10,30 +10,33 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#0B0F14",
+        canvas: "#0E0A22",
+        obsidian: "#0A0913",
         surface: {
-          DEFAULT: "#11161D",
-          elevated: "#171E28",
-          hover: "#1D2633",
+          DEFAULT: "#100F1E",
+          elevated: "#17152B",
+          hover: "#1F1C38",
         },
         border: {
-          DEFAULT: "#222B3A",
-          strong: "#2E3A4E",
+          DEFAULT: "#262140",
+          strong: "#38305E",
         },
         accent: {
-          DEFAULT: "#3B82F6",
-          soft: "#1E3A5F",
-          muted: "#60A5FA",
+          DEFAULT: "#6D28D9",
+          vibrant: "#7C3AED",
+          soft: "#2E1065",
+          muted: "#C4B5FD",
+          sky: "#60A5FA",
         },
         text: {
-          primary: "#E6EDF7",
-          secondary: "#94A3B8",
-          muted: "#64748B",
+          primary: "#F5F3FF",
+          secondary: "#B8B2D8",
+          muted: "#837CAE",
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Inter", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "monospace"],
+        sans: ["var(--font-sans)", "Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },
   },

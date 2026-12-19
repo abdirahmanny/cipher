@@ -1,24 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" fill="none">
-  <rect width="1280" height="720" fill="#090D16" />
-  <rect x="48" y="48" width="1184" height="624" rx="16" fill="#0F172A" stroke="#1E293B" stroke-width="2" />
-  <rect x="48" y="48" width="240" height="624" rx="16" fill="#111827" stroke="#1E293B" stroke-width="1.5" />
-  <circle cx="90" cy="96" r="14" fill="#2563EB" fill-opacity="0.25" stroke="#60A5FA" stroke-width="2" />
-  <text x="116" y="101" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="18" font-weight="700">CIPHER CORE</text>
-  <rect x="74" y="140" width="188" height="32" rx="6" fill="#1D4ED8" fill-opacity="0.22" stroke="#3B82F6" stroke-opacity="0.45" />
-  <text x="92" y="161" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="13" font-weight="600">Document Pipeline</text>
-  <rect x="74" y="184" width="188" height="32" rx="6" fill="#1E293B" fill-opacity="0.6" />
-  <text x="92" y="205" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">PDF + OCR Extraction</text>
-  <rect x="74" y="228" width="188" height="32" rx="6" fill="#1E293B" fill-opacity="0.6" />
-  <text x="92" y="249" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">Hybrid RRF + Rerank</text>
-  <rect x="74" y="272" width="188" height="32" rx="6" fill="#1E293B" fill-opacity="0.6" />
-  <text x="92" y="293" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">Claim Verification</text>
-  <rect x="74" y="316" width="188" height="32" rx="6" fill="#1E293B" fill-opacity="0.6" />
-  <text x="92" y="337" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="13">Evaluation Lab</text>
-  <rect x="330" y="96" width="854" height="528" rx="12" fill="#0B1120" stroke="#1E293B" />
-  <circle cx="757" cy="312" r="46" fill="#2563EB" fill-opacity="0.2" stroke="#60A5FA" stroke-width="2.5" />
-  <polygon points="743,290 743,334 781,312" fill="#E2E8F0" />
-  <text x="757" y="400" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="26" font-weight="700">Cipher Core · Full-Stack Walkthrough</text>
-  <text x="757" y="434" text-anchor="middle" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="15">End-to-End PDF Upload → Tesseract OCR → Compliance Rules → Hybrid Reranked RAG → Evaluation Lab</text>
-  <rect x="527" y="466" width="460" height="34" rx="6" fill="#1E293B" />
-  <text x="757" y="488" text-anchor="middle" fill="#34D399" font-family="ui-monospace, monospace" font-size="13">100% Local Docker · PostgreSQL + pgvector · BGE Cross-Encoder</text>
+  <rect width="1280" height="720" fill="#09090B" />
+  <rect x="48" y="48" width="1184" height="624" rx="14" fill="#101014" stroke="#25252E" stroke-width="1.5" />
+  <rect x="48" y="48" width="236" height="624" rx="14" fill="#101014" stroke="#25252E" stroke-width="1.5" />
+  <g transform="translate(72, 74) scale(0.14)">
+    <rect x="28" y="28" width="200" height="200" rx="44" fill="#101014" stroke="#25252E" stroke-width="4"/>
+    <rect x="78" y="76" width="100" height="22" rx="11" fill="#F4F4F5"/>
+    <rect x="78" y="117" width="66" height="22" rx="11" fill="#8B5CF6"/>
+    <rect x="78" y="158" width="100" height="22" rx="11" fill="#F4F4F5"/>
+  </g>
+  <text x="116" y="96" fill="#F4F4F5" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600">Cipher</text>
+  <rect x="74" y="136" width="184" height="32" rx="6" fill="#7C3AED" fill-opacity="0.16" stroke="#8B5CF6" stroke-opacity="0.4" />
+  <text x="92" y="157" fill="#F4F4F5" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="500">Intelligence</text>
+  <rect x="74" y="178" width="184" height="32" rx="6" fill="#17171D" />
+  <text x="92" y="199" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="13">Documents</text>
+  <rect x="74" y="220" width="184" height="32" rx="6" fill="#17171D" />
+  <text x="92" y="241" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="13">Compliance</text>
+  <rect x="74" y="262" width="184" height="32" rx="6" fill="#17171D" />
+  <text x="92" y="283" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="13">Evaluation</text>
+  <rect x="328" y="96" width="858" height="528" rx="12" fill="#09090B" stroke="#25252E" />
+  <circle cx="757" cy="312" r="44" fill="#7C3AED" fill-opacity="0.18" stroke="#8B5CF6" stroke-width="2" />
+  <polygon points="743,291 743,333 779,312" fill="#F4F4F5" />
+  <text x="757" y="400" text-anchor="middle" fill="#F4F4F5" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600">Cipher Core Walkthrough</text>
+  <text x="757" y="434" text-anchor="middle" fill="#A1A1AA" font-family="Inter, system-ui, sans-serif" font-size="14">PDF Upload · Tesseract OCR · Compliance Rules · Hybrid Retrieval &amp; Claim Citations</text>
+  <rect x="547" y="468" width="420" height="32" rx="6" fill="#17171D" stroke="#25252E" />
+  <text x="757" y="489" text-anchor="middle" fill="#A78BFA" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">Docker Compose · PostgreSQL + pgvector · BGE Rerank</text>
 </svg>

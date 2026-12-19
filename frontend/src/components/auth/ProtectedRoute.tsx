@@ -13,7 +13,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (liveMode) {
-      router.replace("/demo");
+      router.replace("/");
       return;
     }
     if (!loading && !user) {
