@@ -26,6 +26,10 @@
 |---|---|
 | ![Compliance Findings](./docs/screenshots/demo-compliance.png) | ![Evaluation Lab](./docs/screenshots/demo-evaluation.png) |
 
+| System Architecture & Hosting Feasibility | |
+|---|---|
+| ![System Architecture](./docs/screenshots/demo-architecture.png) | **Zero-Cost Dual Boundary**: Local Docker Compose (`Cipher Core`) vs. sanitized Vercel CDN showcase (`Cipher Live`). See [docs/architecture.md](./docs/architecture.md). |
+
 ---
 
 ## System Architecture: Cipher Core vs. Cipher Live
@@ -84,7 +88,7 @@ Measured on `phase5-heldout-v1` (**105 synthetic documents**, **1,553 chunks**, 
 | Strategy | Recall@1 | Recall@5 | MRR | nDCG@5 | Mean Latency | Isolation |
 |---|---|---|---|---|---|---|
 | **`hybrid_rerank`** *(BGE `10→5`)* | `0.9357` | **`1.0000`** | **`0.9964`** | **`0.9901`** | `4032.6 ms` | `100%` |
-| **`adaptive`** *(experimental)* | `0.9071` | **`1.0000`** | `0.9774` | `0.9742` | `2922.9 ms` | `100%` |
+| **`adaptive`** *(experimental)* | `0.9071` | **`1.0000`** | `0.9774` | `0.9758` | `2922.9 ms` | `100%` |
 | **`hybrid_rrf`** *(k=60)* | `0.5786` | `0.9929` | `0.7921` | `0.8416` | `216.8 ms` | `100%` |
 | **`keyword`** *(weighted GIN)* | `0.8286` | `0.9893` | `0.9273` | `0.9388` | `184.5 ms` | `100%` |
 | **`vector`** *(exact cosine)* | `0.2714` | `0.5750` | `0.4366` | `0.4484` | **`25.4 ms`** | `100%` |
@@ -99,16 +103,24 @@ Measured on `phase5-heldout-v1` (**105 synthetic documents**, **1,553 chunks**, 
 
 ### Option A — Cipher Core (Full Local Docker Stack)
 
+**Prerequisites & Host Sizing**:
+- Docker Desktop / Docker Engine with Compose v2 *(tested with 7.56 GiB Docker RAM allocation, 8 logical CPUs, ~7 GB disk for container images + cached Hugging Face weights)*. Optional host Node 22 for local frontend/E2E runs.
+- Cold image build takes several minutes; first embedding/reranker inference downloads `BAAI/bge-small-en-v1.5` and `BAAI/bge-reranker-base` into the persistent `huggingface_cache` Docker volume (`CPU`-only execution).
+
 **First-time setup** *(never overwrite an existing `.env` containing your API keys)*:
 
 ```bash
-# 1. Create local env file only if it does not already exist
+# 1. Clone and enter repository
+git clone https://github.com/abdirahmanny/cipher.git
+cd cipher
+
+# 2. Create local env file only if it does not already exist (set LLM_PROVIDER=gemini + GEMINI_API_KEY, or leave default/ollama)
 test -f .env || cp .env.example .env
 
-# 2. Build and start PostgreSQL 16 (pgvector), FastAPI backend, and Next.js frontend
+# 3. Build and start PostgreSQL 16 (pgvector), FastAPI backend, and Next.js frontend
 docker compose up -d --build postgres backend frontend
 
-# 3. Apply database migrations and seed demo workspace (cipher-demo)
+# 4. Apply database migrations and seed synthetic demo workspace (cipher-demo)
 docker compose exec backend alembic upgrade head
 docker compose exec backend python /app/scripts/seed_phase4_demo.py
 ```
@@ -119,10 +131,11 @@ docker compose exec backend python /app/scripts/seed_phase4_demo.py
 docker compose up -d
 ```
 
-Open **`http://localhost:3000`** and sign in with local development accounts (never expose publicly):
-- **Owner (`Minato`)**: `owner@cipher.local` / `CipherDevDemo!2026`
-- **Analyst (`Light Yagami`)**: `analyst@cipher.local` / `CipherDevDemo!2026`
-- **Viewer (`Thorfinn`)**: `viewer@cipher.local` / `CipherDevDemo!2026`
+**Endpoints & Minimal Smoke Test**:
+- **Frontend UI**: `http://localhost:3000`
+- **API Readiness & OpenAPI Docs**: `http://localhost:8000/health/ready` · `http://localhost:8000/docs`
+- Development accounts (`cipher-demo`, never expose publicly): **Owner (`Minato`)** `owner@cipher.local`, **Analyst (`Light Yagami`)** `analyst@cipher.local`, **Viewer (`Thorfinn`)** `viewer@cipher.local` (default password: `CipherDevDemo!2026`).
+- **Quick Smoke Check**: Run `curl http://localhost:8000/health/ready` (returns `status: ready` + Postgres/worker OK), sign in at `http://localhost:3000`, and upload `sample_documents/01_digital_coa_novabiologics.pdf` to verify extraction, indexing, compliance, and search. *(Note: Clean from-scratch OS reinstall was not re-tested after seeding persistent volumes; verification ran against the live Docker Compose stack.)*
 
 ### Option B — Cipher Live (Standalone Zero-Backend Frontend / Vercel Deploy)
 

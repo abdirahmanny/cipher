@@ -31,10 +31,10 @@ Evaluated against 16 synthetic adversarial document/query test cases (`evaluatio
 ## 3. Dependency Audit Findings (`npm audit` & Python Environment)
 
 ### Frontend Production Dependency Audit (`npm --prefix frontend audit --omit=dev`)
-Audited during Phase 5 pre-implementation review: **3 reported advisories** in transitive/direct production dependencies:
-1. **`postcss` (`<=8.5.22`) / `next` (`^15.2.4`)**: `npm audit fix --force` proposes a breaking major upgrade to `next@16.5.1`.
-2. **`zod` (`^3.24.2`, `<4.6.6`)**: `npm audit fix --force` proposes a breaking major upgrade to `zod@4.6.7`.
-- **Decision & Mitigation**: Preserved pinned `next@^15.2.4` and `zod@^3.24.2` cleanly without applying breaking major upgrades; `zod` is used solely for non-authoritative client UI validation while every backend contract validates strictly via Pydantic v2 in FastAPI (`AUTH` cookies proxy same-origin via `BACKEND_INTERNAL_URL`).
+Audited against the current pinned lockfile (`2026-12-19`, **66 production dependencies**): **3 reported advisories** (`2 high`, `1 moderate`, `0 critical`):
+1. **`postcss` (`<=8.5.22`, `high` via `CWE-22` / `CWE-200`) / `next` (`^15.2.4`, `moderate`)**: `npm audit fix --force` proposes a breaking major upgrade to `next@16.5.3`. PostCSS runs only as a CSS build-time compiler over Cipher's own styles; Cipher Live and Cipher Core never accept untrusted CSS payloads.
+2. **`zod` (`^3.24.2`, `<4.6.6`, `high` via `CWE-770`)**: `npm audit fix --force` proposes a breaking major upgrade to `zod@4.6.7`.
+- **Decision & Mitigation**: Preserved pinned `next@^15.2.4` and `zod@^3.24.2` cleanly without applying breaking major upgrades; `zod` is used solely for non-authoritative client login/register forms (excluded from Cipher Live), while every backend contract validates strictly via Pydantic v2 in FastAPI (`AUTH` cookies proxy same-origin via `BACKEND_INTERNAL_URL`).
 
 ### Backend Python Environment
 - All Python dependencies remain strictly pinned in `backend/requirements.txt` (`fastapi==0.115.6`, `sqlalchemy==2.0.36`, `numpy==1.26.4`, `torch==2.5.1+cpu`, `paddlepaddle==2.6.2`, `google-genai==1.75.0`).

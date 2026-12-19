@@ -82,6 +82,10 @@ test.describe("Cipher Live Public Demonstration", () => {
     await page.getByRole("link", { name: "Architecture", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/architecture/);
     await expect(page.getByText(/Free Hosting Feasibility Assessment/i)).toBeVisible();
+    await page.screenshot({
+      path: path.join(SCREENSHOTS_DIR, "demo-architecture.png"),
+      fullPage: false,
+    });
 
     await page.getByRole("link", { name: "Video Walkthrough", exact: true }).click();
     await expect(page).toHaveURL(/\/demo\/walkthrough/);
