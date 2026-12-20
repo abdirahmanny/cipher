@@ -10,28 +10,28 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#0E0A22",
-        obsidian: "#0A0913",
+        canvas: "#07070A",
+        obsidian: "#0A0A0F",
         surface: {
-          DEFAULT: "#100F1E",
-          elevated: "#17152B",
-          hover: "#1F1C38",
+          DEFAULT: "#101016",
+          elevated: "#16161F",
+          hover: "#1D1D29",
         },
         border: {
-          DEFAULT: "#262140",
-          strong: "#38305E",
+          DEFAULT: "#22222E",
+          strong: "#323244",
         },
         accent: {
-          DEFAULT: "#6D28D9",
-          vibrant: "#7C3AED",
-          soft: "#2E1065",
-          muted: "#C4B5FD",
-          sky: "#60A5FA",
+          DEFAULT: "#7C3AED",
+          vibrant: "#8B5CF6",
+          soft: "#241447",
+          muted: "#A78BFA",
+          sky: "#94A3B8",
         },
         text: {
-          primary: "#F5F3FF",
-          secondary: "#B8B2D8",
-          muted: "#837CAE",
+          primary: "#F4F4F8",
+          secondary: "#A1A1AA",
+          muted: "#71717A",
         },
       },
       fontFamily: {

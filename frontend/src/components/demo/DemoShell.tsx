@@ -55,11 +55,11 @@ export function DemoShell({
 
   return (
     <div className="cipher-cosmos-bg relative flex min-h-screen overflow-x-hidden text-text-primary lg:p-4">
-      <AmbientMesh className="pointer-events-none fixed inset-0 hidden h-full w-full opacity-55 lg:block" />
+      <AmbientMesh className="pointer-events-none fixed inset-0 hidden h-full w-full opacity-35 lg:block" />
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/80 backdrop-blur-xs lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -69,13 +69,13 @@ export function DemoShell({
         <div className="flex w-full flex-1 overflow-hidden bg-obsidian lg:rounded-[17px]">
           <aside
             className={cn(
-              "fixed inset-y-0 left-0 z-50 flex flex-col justify-between border-r border-violet-300/15 bg-gradient-to-b from-[#0D0B18] to-[#080710] transition-all duration-200 lg:static",
+              "fixed inset-y-0 left-0 z-50 flex flex-col justify-between border-r border-border bg-[#08080D] transition-all duration-200 lg:static",
               collapsed ? "w-16" : "w-60",
               mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
             )}
           >
             <div>
-              <div className="flex h-14 items-center justify-between border-b border-violet-300/12 px-3.5">
+              <div className="flex h-14 items-center justify-between border-b border-border px-3.5">
                 <Link
                   href={liveMode ? "/" : "/demo/home"}
                   className="flex items-center gap-2.5 overflow-hidden"
@@ -123,8 +123,8 @@ export function DemoShell({
                       className={cn(
                         "group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-150",
                         active
-                          ? "border border-violet-300/25 bg-gradient-to-r from-violet-600/30 to-sky-500/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
-                          : "border border-transparent text-text-secondary hover:bg-surface-elevated/70 hover:text-white"
+                          ? "border border-violet-400/25 bg-accent-soft/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                          : "border border-transparent text-text-secondary hover:bg-surface-elevated/80 hover:text-white"
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
@@ -139,7 +139,7 @@ export function DemoShell({
                         {!collapsed && <span className="truncate">{item.label}</span>}
                       </span>
                       {!collapsed && active && (
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-muted shadow-[0_0_8px_#C4B5FD]" />
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-muted shadow-[0_0_8px_#A78BFA]" />
                       )}
                     </Link>
                   );
@@ -147,15 +147,15 @@ export function DemoShell({
               </nav>
             </div>
 
-            <div className="space-y-1 border-t border-violet-300/12 p-2.5">
+            <div className="space-y-1 border-t border-border p-2.5">
               <Link
                 href="/demo/walkthrough"
                 onClick={() => setMobileOpen(false)}
                 className={cn(
                   "group relative flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-150",
                   walkthroughActive
-                    ? "border border-violet-300/25 bg-gradient-to-r from-violet-600/30 to-sky-500/15 text-white"
-                    : "border border-transparent text-text-secondary hover:bg-surface-elevated/70 hover:text-white"
+                    ? "border border-violet-400/25 bg-accent-soft/65 text-white"
+                    : "border border-transparent text-text-secondary hover:bg-surface-elevated/80 hover:text-white"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
@@ -190,13 +190,13 @@ export function DemoShell({
           </aside>
 
           <div className="cipher-workspace-glow flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-violet-300/12 bg-obsidian/80 px-4 backdrop-blur-md sm:px-6">
+            <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-obsidian/85 px-4 backdrop-blur-md sm:px-6">
               <div className="flex min-w-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Open navigation"
-                  className="rounded-lg border border-violet-300/20 p-1.5 text-text-secondary hover:bg-surface-elevated lg:hidden"
+                  className="rounded-lg border border-border p-1.5 text-text-secondary hover:bg-surface-elevated lg:hidden"
                 >
                   <Menu className="h-4 w-4" />
                 </button>
@@ -212,9 +212,9 @@ export function DemoShell({
 
               <div className="flex shrink-0 items-center gap-2.5">
                 {actions}
-                <span className="hidden items-center gap-1.5 rounded-full border border-violet-300/20 bg-surface/90 px-2.5 py-1 text-[11px] text-text-secondary sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent-muted shadow-[0_0_6px_#C4B5FD]" />
-                  Public Showcase · Precomputed Outputs
+                <span className="hidden items-center gap-1.5 rounded-full border border-border bg-surface/90 px-2.5 py-1 text-[11px] text-text-secondary sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent-muted shadow-[0_0_6px_#A78BFA]" />
+                  Public Showcase
                 </span>
               </div>
             </header>

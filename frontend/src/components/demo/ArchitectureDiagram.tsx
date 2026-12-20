@@ -96,7 +96,7 @@ export function ArchitectureDiagram() {
         </div>
 
         {/* Export Pipeline -> Cipher Live */}
-        <div className="flex flex-col justify-between space-y-3 rounded-lg border border-violet-500/30 bg-canvas p-4 xl:col-span-4">
+        <div className="flex flex-col justify-between space-y-3 rounded-lg border border-violet-400/25 bg-canvas p-4 xl:col-span-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-medium text-accent-muted">
               <Globe className="h-4 w-4" />

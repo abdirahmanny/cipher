@@ -201,16 +201,16 @@ export default function DemoEvaluationPage() {
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={retrievalRows}>
-                        <CartesianGrid stroke="#262140" strokeDasharray="3 3" vertical={false} />
-                        <XAxis dataKey="strategy" tick={{ fill: "#B8B2D8", fontSize: 11 }} />
-                        <YAxis domain={[0, 1]} tick={{ fill: "#837CAE", fontSize: 11 }} />
+                        <CartesianGrid stroke="#22222E" strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="strategy" tick={{ fill: "#A1A1AA", fontSize: 11 }} />
+                        <YAxis domain={[0, 1]} tick={{ fill: "#71717A", fontSize: 11 }} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#161428",
-                            borderColor: "#38305E",
+                            backgroundColor: "#101016",
+                            borderColor: "#323244",
                             borderRadius: 8,
                             fontSize: 12,
-                            color: "#F5F3FF",
+                            color: "#F4F4F8",
                           }}
                         />
                         <Legend wrapperStyle={{ fontSize: 11 }} />

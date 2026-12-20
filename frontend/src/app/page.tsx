@@ -43,7 +43,7 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: "#ef4444",
   high: "#f97316",
   medium: "#eab308",
-  low: "#3b82f6",
+  low: "#a78bfa",
 };
 
 function DashboardContent() {
@@ -109,16 +109,16 @@ function DashboardContent() {
       ) : (
         <div className="space-y-6">
           {/* Operational Summary Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface/60 px-4 py-2.5 text-xs text-text-secondary">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface/70 px-4 py-2 text-xs text-text-secondary">
             <div className="flex items-center gap-2">
               <Badge tone="blue">{data.role.toUpperCase()}</Badge>
               <span>
-                Active Workspace: <strong className="text-text-primary">{data.workspace_name}</strong>{" "}
+                <strong className="text-text-primary">{data.workspace_name}</strong>{" "}
                 <span className="font-mono text-text-muted">({data.workspace_slug})</span>
               </span>
             </div>
             <span className="text-[11px] text-text-muted">
-              Real-time PostgreSQL workspace aggregates · Non-authoritative review tool
+              Live workspace index · Non-authoritative review
             </span>
           </div>
 
@@ -209,19 +209,19 @@ function DashboardContent() {
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={docStatusData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#222b3a" />
-                      <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} />
-                      <YAxis stroke="#94a3b8" fontSize={11} allowDecimals={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#22222E" />
+                      <XAxis dataKey="name" stroke="#A1A1AA" fontSize={11} />
+                      <YAxis stroke="#A1A1AA" fontSize={11} allowDecimals={false} />
                       <Tooltip
-                        cursor={{ fill: "rgba(59, 130, 246, 0.08)" }}
+                        cursor={{ fill: "rgba(124, 58, 237, 0.1)" }}
                         contentStyle={{
-                          backgroundColor: "#11161d",
-                          borderColor: "#2e3a4e",
+                          backgroundColor: "#101016",
+                          borderColor: "#323244",
                           fontSize: "12px",
-                          color: "#e6edf7",
+                          color: "#F4F4F8",
                         }}
                       />
-                      <Bar dataKey="value" fill="#3b82f6" radius={[3, 3, 0, 0]} isAnimationActive={false} />
+                      <Bar dataKey="value" fill="#7C3AED" radius={[3, 3, 0, 0]} isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -242,23 +242,23 @@ function DashboardContent() {
                   <div className="h-56">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={severityData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#222b3a" />
-                        <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} />
-                        <YAxis stroke="#94a3b8" fontSize={11} allowDecimals={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#22222E" />
+                        <XAxis dataKey="name" stroke="#A1A1AA" fontSize={11} />
+                        <YAxis stroke="#A1A1AA" fontSize={11} allowDecimals={false} />
                         <Tooltip
-                          cursor={{ fill: "rgba(59, 130, 246, 0.08)" }}
+                          cursor={{ fill: "rgba(124, 58, 237, 0.1)" }}
                           contentStyle={{
-                            backgroundColor: "#11161d",
-                            borderColor: "#2e3a4e",
+                            backgroundColor: "#101016",
+                            borderColor: "#323244",
                             fontSize: "12px",
-                            color: "#e6edf7",
+                            color: "#F4F4F8",
                           }}
                         />
                         <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={false}>
                           {severityData.map((entry) => (
                             <Cell
                               key={entry.name}
-                              fill={SEVERITY_COLORS[entry.name.toLowerCase()] || "#60a5fa"}
+                              fill={SEVERITY_COLORS[entry.name.toLowerCase()] || "#A78BFA"}
                             />
                           ))}
                         </Bar>

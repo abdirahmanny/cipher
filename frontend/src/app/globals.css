@@ -7,55 +7,52 @@
 }
 
 body {
-  background-color: #0E0A22;
-  color: #F5F3FF;
+  background-color: #07070A;
+  color: #F4F4F8;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .cipher-cosmos-bg {
-  background-color: #0E0A22;
+  background-color: #07070A;
   background-image:
-    radial-gradient(ellipse 68% 42% at 22% 96%, rgba(139, 92, 246, 0.42), transparent 68%),
-    radial-gradient(ellipse 56% 40% at 74% 94%, rgba(56, 189, 248, 0.22), transparent 65%),
-    radial-gradient(ellipse 52% 46% at 50% 42%, rgba(109, 40, 217, 0.28), transparent 70%),
-    radial-gradient(ellipse 40% 35% at 15% 25%, rgba(79, 70, 229, 0.24), transparent 70%);
+    radial-gradient(ellipse 48% 44% at 72% 48%, rgba(124, 58, 237, 0.11), transparent 70%),
+    radial-gradient(ellipse 56% 52% at 68% 46%, rgba(30, 32, 46, 0.36), transparent 74%),
+    radial-gradient(ellipse 45% 38% at 18% 82%, rgba(24, 24, 34, 0.42), transparent 72%);
 }
 
 .cipher-obsidian-rim {
   background: linear-gradient(
     135deg,
-    rgba(233, 213, 254, 0.36) 0%,
-    rgba(96, 165, 250, 0.18) 32%,
-    rgba(124, 58, 237, 0.14) 70%,
-    rgba(255, 255, 255, 0.06) 100%
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(167, 139, 250, 0.22) 34%,
+    rgba(124, 58, 237, 0.1) 68%,
+    rgba(255, 255, 255, 0.05) 100%
   );
   box-shadow:
-    0 32px 84px rgba(0, 0, 0, 0.65),
-    0 0 60px -15px rgba(124, 58, 237, 0.34);
+    0 28px 72px rgba(0, 0, 0, 0.72),
+    0 0 42px -18px rgba(124, 58, 237, 0.22);
 }
 
 .cipher-workspace-glow {
-  background-color: #0A0913;
+  background-color: #0A0A0F;
   background-image:
-    radial-gradient(ellipse 65% 45% at 72% 0%, rgba(124, 58, 237, 0.16), transparent 68%),
-    radial-gradient(ellipse 45% 35% at 95% 95%, rgba(56, 189, 248, 0.09), transparent 65%);
+    radial-gradient(ellipse 58% 42% at 78% 0%, rgba(124, 58, 237, 0.08), transparent 68%),
+    radial-gradient(ellipse 42% 32% at 96% 96%, rgba(39, 39, 54, 0.28), transparent 65%);
 }
 
 .cipher-card-specular {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 @keyframes cipher-breathe {
   0%,
   100% {
-    opacity: 0.72;
-    transform: scale(1);
+    opacity: 0.78;
   }
   50% {
-    opacity: 0.98;
-    transform: scale(1.03);
+    opacity: 1;
   }
 }
 
@@ -80,14 +77,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0A0913;
+  background: #07070A;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #262140;
+  background: #22222E;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #38305E;
+  background: #323244;
 }

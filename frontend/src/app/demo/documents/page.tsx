@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   FileText,
-  Info,
   Layers,
   ScanText,
   Search,
@@ -105,7 +104,7 @@ function DemoDocumentsInner() {
   return (
     <DemoShell
       title="Documents"
-      subtitle="Synthetic document library, OCR telemetry, metadata provenance, and PDF preview."
+      subtitle="Synthetic PDF library and extracted provenance."
     >
       <div className="space-y-4">
         {/* Compact Search & Filter Bar */}
@@ -143,10 +142,6 @@ function DemoDocumentsInner() {
               <option value="PROCESSED">PROCESSED</option>
               <option value="NEEDS_REVIEW">NEEDS_REVIEW</option>
             </Select>
-            <span className="hidden items-center gap-1.5 text-[11px] text-text-muted md:inline-flex">
-              <Info className="h-3.5 w-3.5 text-accent-muted" />
-              Uploads &amp; OCR run in local Cipher Core
-            </span>
           </div>
         </div>
 

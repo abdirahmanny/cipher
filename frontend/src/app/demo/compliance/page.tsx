@@ -83,7 +83,7 @@ export default function DemoCompliancePage() {
   return (
     <DemoShell
       title="Compliance"
-      subtitle="Deterministic policy findings separated cleanly from generative analysis."
+      subtitle="Deterministic rule findings on synthetic documents."
     >
       <div className="space-y-4">
         {/* Filter Strip + Expandable Policy Scope */}

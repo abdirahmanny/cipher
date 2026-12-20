@@ -18,7 +18,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "cipher-card-specular rounded-xl border border-violet-300/15 bg-surface/90 transition-colors duration-150",
+        "cipher-card-specular rounded-xl border border-border bg-surface/90 transition-colors duration-150",
         className
       )}
     >
@@ -39,11 +39,11 @@ export function Button({
 }) {
   const variants = {
     primary:
-      "bg-accent text-white hover:bg-accent-vibrant border border-violet-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_10px_28px_rgba(109,40,217,0.45)] disabled:opacity-50",
+      "bg-accent text-white hover:bg-accent-vibrant border border-violet-400/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_8px_24px_rgba(124,58,237,0.34)] disabled:opacity-50",
     secondary:
-      "bg-obsidian/90 text-text-primary hover:bg-surface-elevated border border-violet-300/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] disabled:opacity-50",
+      "bg-surface-elevated text-text-primary hover:bg-surface-hover border border-border-strong shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] disabled:opacity-50",
     ghost:
-      "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-elevated/80 border border-transparent disabled:opacity-50",
+      "bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-elevated border border-transparent disabled:opacity-50",
     danger:
       "bg-red-950/70 text-red-200 hover:bg-red-900/80 border border-red-800/70 disabled:opacity-50",
   };
@@ -78,8 +78,8 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<BadgeTone, string> = {
-    neutral: "border-violet-300/15 bg-surface-elevated text-text-secondary",
-    blue: "border-violet-300/25 bg-violet-500/15 text-violet-200",
+    neutral: "border-border bg-surface-elevated text-text-secondary",
+    blue: "border-violet-400/25 bg-violet-500/12 text-violet-200",
     green: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
     amber: "border-amber-500/25 bg-amber-500/10 text-amber-300",
     red: "border-red-500/25 bg-red-500/10 text-red-300",

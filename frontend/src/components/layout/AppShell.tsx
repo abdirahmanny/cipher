@@ -147,7 +147,7 @@ export function AppShell({
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-all duration-150",
                   active
-                    ? "border border-violet-300/25 bg-gradient-to-r from-violet-600/30 to-sky-500/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                    ? "border border-violet-400/25 bg-accent-soft/65 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     : "border border-transparent text-text-secondary hover:bg-surface-elevated hover:text-white"
                 )}
               >
@@ -197,7 +197,7 @@ export function AppShell({
           {/* Desktop Sidebar */}
           <aside
             className={cn(
-              "hidden shrink-0 border-r border-violet-300/15 bg-gradient-to-b from-[#0D0B18] to-[#080710] transition-all duration-150 lg:block",
+              "hidden shrink-0 border-r border-border bg-[#08080D] transition-all duration-150 lg:block",
               collapsed ? "w-16" : "w-60"
             )}
           >
@@ -208,10 +208,10 @@ export function AppShell({
           {mobileOpen && (
             <div className="fixed inset-0 z-40 flex lg:hidden">
               <div
-                className="fixed inset-0 bg-black/70"
+                className="fixed inset-0 bg-black/75"
                 onClick={() => setMobileOpen(false)}
               />
-              <aside className="relative z-50 w-64 border-r border-violet-300/15 bg-obsidian">
+              <aside className="relative z-50 w-64 border-r border-border bg-obsidian">
                 {SidebarContent}
               </aside>
             </div>
@@ -219,7 +219,7 @@ export function AppShell({
 
           {/* Main Column */}
           <div className="cipher-workspace-glow flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-violet-300/12 bg-obsidian/85 px-4 backdrop-blur-md">
+            <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-3 border-b border-border bg-obsidian/85 px-4 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

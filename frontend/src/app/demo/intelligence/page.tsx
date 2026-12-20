@@ -134,7 +134,7 @@ function DemoIntelligenceInner() {
   return (
     <DemoShell
       title="Intelligence"
-      subtitle="Verified RAG answers, page-level citations, and retrieval traces."
+      subtitle="Grounded answers, citations, and retrieval traces."
     >
       <div className="space-y-4">
         {intelQuery.isError && (
@@ -150,7 +150,7 @@ function DemoIntelligenceInner() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
           {/* Left Prompt Rail */}
           <aside className="min-w-0 space-y-3 xl:col-span-4">
-            <div className="cipher-card-specular rounded-xl border border-violet-300/15 bg-surface/85 p-3.5">
+            <div className="cipher-card-specular rounded-xl border border-border bg-surface/90 p-3.5">
               <div className="mb-2.5 flex items-center justify-between text-xs">
                 <span className="font-medium text-text-primary">Curated Prompts</span>
                 <span className="font-mono text-[11px] text-text-muted">{items.length} presets</span>
@@ -226,7 +226,7 @@ function DemoIntelligenceInner() {
               )}
 
               <p className="mt-2.5 text-[11px] leading-snug text-text-muted">
-                Precomputed real inference from Cipher Core. Arbitrary free-text prompts require a local Gemini or Ollama key.
+                Precomputed showcase outputs. Free-text prompts require local Cipher Core.
               </p>
             </div>
           </aside>
@@ -236,7 +236,7 @@ function DemoIntelligenceInner() {
             {qa && activeItem ? (
               <>
                 {/* Question & Spacious Grounded Answer */}
-                <section className="cipher-card-specular rounded-xl border border-violet-300/20 bg-surface/90 p-5">
+                <section className="cipher-card-specular rounded-xl border border-border-strong bg-surface/90 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="blue">{activeItem.category}</Badge>
@@ -300,7 +300,7 @@ function DemoIntelligenceInner() {
                 />
 
                 {/* Strategy Controls + Expandable Retrieval Pipeline Trace */}
-                <section className="cipher-card-specular rounded-xl border border-violet-300/15 bg-surface/90">
+                <section className="cipher-card-specular rounded-xl border border-border bg-surface/90">
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                     <button
                       type="button"
@@ -377,7 +377,7 @@ function DemoIntelligenceInner() {
                                       className={cn(
                                         "h-px flex-1 transition-colors duration-200",
                                         reached
-                                          ? "bg-gradient-to-r from-[#8B5CF6] to-[#60A5FA]"
+                                          ? "bg-gradient-to-r from-[#7C3AED] to-[#A78BFA]"
                                           : "bg-border"
                                       )}
                                     />

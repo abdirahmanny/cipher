@@ -321,8 +321,8 @@ function IntelligenceInner() {
 
           {!selectedQuery && !submitting && (
             <EmptyState
-              title="Evidence-Grounded Regulatory Intelligence"
-              description="Submit a natural-language question or select a previous query on the left. Retrieved excerpts are sandboxed in untrusted delimiters and verified against workspace chunk IDs."
+              title="Ask Workspace Documents"
+              description="Submit a question or pick a previous query from the history panel."
             />
           )}
 
@@ -375,7 +375,7 @@ function IntelligenceInner() {
                 )}
 
                 <p className="mt-3 border-t border-border pt-2.5 text-[11px] text-text-muted">
-                  {selectedQuery.disclaimer} Valid citations confirm source chunk provenance and bounded checks—never treat AI output as legally authoritative.
+                  {selectedQuery.disclaimer}
                 </p>
               </Card>
 

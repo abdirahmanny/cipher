@@ -40,7 +40,7 @@ export default function DemoArchitecturePage() {
   return (
     <DemoShell
       title="Architecture"
-      subtitle="Modular monolith layout, free-tier hosting evaluation, and sanitization boundary."
+      subtitle="System layout, hosting feasibility, and export scrubbing."
     >
       <div className="space-y-4">
         <ArchitectureDiagram />

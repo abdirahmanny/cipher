@@ -307,15 +307,14 @@ function EvaluationContent() {
       }
     >
       <div className="space-y-4">
-        <Card className="border-blue-500/30 bg-accent-soft/20 px-4 py-3 text-xs text-text-secondary">
+        <Card className="border-border-strong bg-surface/90 px-4 py-2.5 text-xs text-text-secondary">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <strong className="text-text-primary">Synthetic Evaluation Scope:</strong>{" "}
+              <strong className="text-text-primary">Evaluation Scope:</strong>{" "}
               {p5Ready
-                ? `Phase 5 suite (${p5?.framework_version || "cipher-eval-5.0"}, ${p5?.generated_at ? new Date(p5.generated_at).toLocaleString() : "latest"})`
-                : `Phase 3 reference suite (${refData?.generated_at ? new Date(refData.generated_at).toLocaleString() : "phase3_rag_eval.json"})`}
-              . Evaluations run on fictional synthetic regulatory documents on local CPU infrastructure and do{" "}
-              <strong className="text-text-primary">not</strong> imply external regulatory certification or cloud-scale SLA.
+                ? `${p5?.framework_version || "cipher-eval-5.0"}`
+                : `${refData?.generated_at ? new Date(refData.generated_at).toLocaleDateString() : "phase3_rag_eval.json"}`}
+              {" · "}Synthetic benchmark runs executed offline; live Gemini calls never run automatically.
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {corpusSnap && (
@@ -327,9 +326,6 @@ function EvaluationContent() {
               {p5?.git_commit && <Badge tone="neutral">commit {p5.git_commit}</Badge>}
             </div>
           </div>
-          <p className="mt-1 text-[11px] text-text-muted">
-            Offline suites use deterministic MockLLM / BGE / PostgreSQL execution; live Gemini evaluations never execute on page loads.
-          </p>
         </Card>
 
         <div className="flex flex-wrap gap-1.5 border-b border-border pb-2">
@@ -371,22 +367,22 @@ function EvaluationContent() {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={retrievalChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#222b3a" />
-                        <XAxis dataKey="strategy" stroke="#94a3b8" fontSize={11} />
-                        <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#22222E" />
+                        <XAxis dataKey="strategy" stroke="#A1A1AA" fontSize={11} />
+                        <YAxis domain={[0, 100]} stroke="#A1A1AA" fontSize={11} />
                         <Tooltip
-                          cursor={{ fill: "rgba(59, 130, 246, 0.08)" }}
+                          cursor={{ fill: "rgba(124, 58, 237, 0.1)" }}
                           contentStyle={{
-                            backgroundColor: "#11161d",
-                            borderColor: "#2e3a4e",
+                            backgroundColor: "#101016",
+                            borderColor: "#323244",
                             fontSize: "12px",
-                            color: "#e6edf7",
+                            color: "#F4F4F8",
                           }}
                         />
                         <Legend wrapperStyle={{ fontSize: "11px" }} />
-                        <Bar dataKey="Recall1" name="Recall@1 %" fill="#60a5fa" isAnimationActive={false} />
-                        <Bar dataKey="MRR" name="MRR %" fill="#3b82f6" isAnimationActive={false} />
-                        <Bar dataKey="nDCG5" name="nDCG@5 %" fill="#10b981" isAnimationActive={false} />
+                        <Bar dataKey="Recall1" name="Recall@1 %" fill="#A78BFA" isAnimationActive={false} />
+                        <Bar dataKey="MRR" name="MRR %" fill="#7C3AED" isAnimationActive={false} />
+                        <Bar dataKey="nDCG5" name="nDCG@5 %" fill="#10B981" isAnimationActive={false} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -402,13 +398,13 @@ function EvaluationContent() {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <ScatterChart>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#222b3a" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#22222E" />
                         <XAxis
                           type="number"
                           dataKey="meanLatencyMs"
                           name="Mean Latency"
                           unit=" ms"
-                          stroke="#94a3b8"
+                          stroke="#A1A1AA"
                           fontSize={11}
                         />
                         <YAxis
@@ -417,20 +413,20 @@ function EvaluationContent() {
                           name="MRR"
                           unit="%"
                           domain={[0, 100]}
-                          stroke="#94a3b8"
+                          stroke="#A1A1AA"
                           fontSize={11}
                         />
                         <ZAxis dataKey="strategy" name="Strategy" />
                         <Tooltip
                           cursor={{ strokeDasharray: "3 3" }}
                           contentStyle={{
-                            backgroundColor: "#11161d",
-                            borderColor: "#2e3a4e",
+                            backgroundColor: "#101016",
+                            borderColor: "#323244",
                             fontSize: "12px",
-                            color: "#e6edf7",
+                            color: "#F4F4F8",
                           }}
                         />
-                        <Scatter name="Strategies" data={retrievalChartData} fill="#3b82f6" />
+                        <Scatter name="Strategies" data={retrievalChartData} fill="#7C3AED" />
                       </ScatterChart>
                     </ResponsiveContainer>
                   </div>
