@@ -34,7 +34,7 @@ jobs:
           cache: "pip"
           cache-dependency-path: backend/requirements.txt
 
-      - name: Install system OCR baseline & lightweight CI dependencies
+      - name: Install system OCR baseline & Python dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng libgl1 libglib2.0-0
@@ -43,7 +43,7 @@ jobs:
 
       - name: Run Ruff lint checks
         working-directory: backend
-        run: ruff check app tests
+        run: ruff check app tests ../scripts
 
       - name: Verify Alembic migrations against PostgreSQL 16 + pgvector
         working-directory: backend
@@ -51,27 +51,33 @@ jobs:
           DATABASE_URL: postgresql+psycopg://cipher_user:cipher_ci_password@localhost:5432/cipher_test
         run: alembic upgrade head
 
-      - name: Run offline unit, compliance, provider, worker & RBAC security pytest suite
+      - name: Run offline unit, extraction, compliance, retrieval & RBAC pytest suite
         working-directory: backend
         env:
           TEST_DATABASE_URL: postgresql+psycopg://cipher_user:cipher_ci_password@localhost:5432/cipher_test
+          HF_HUB_OFFLINE: "1"
           LLM_PROVIDER: mock
           RERANKER_ENABLED: "false"
         run: |
           pytest -v \
             tests/test_ingestion.py \
+            tests/test_extraction_and_ocr.py \
             tests/test_metadata_and_compliance.py \
             tests/test_segmentation_and_classification.py \
             tests/test_llm_providers.py \
             tests/test_hybrid_rrf_and_reranker.py \
+            tests/test_keyword_and_metadata_retrieval.py \
+            tests/test_context_and_citation_verification.py \
+            tests/test_comparative_eval_metrics.py \
             tests/test_auth_rbac_and_security.py \
             tests/test_phase5_reliability_and_security.py \
             tests/test_phase6_public_export.py \
+            tests/test_audit_regressions.py \
             -k "not real_bge_reranker"
 
-      - name: Verify synced Cipher Live public demo fixtures
+      - name: Verify synced Cipher Live public fixtures and PDF checksums
         run: |
-          python -c "import hashlib, pathlib; a = pathlib.Path('evaluation/public_demo/demo-data'); b = pathlib.Path('frontend/public/demo-data'); assert sorted(p.name for p in a.glob('*.json')) == sorted(p.name for p in b.glob('*.json')); assert all(hashlib.sha256((a/p.name).read_bytes()).hexdigest() == hashlib.sha256(p.read_bytes()).hexdigest() for p in b.glob('*.json'))"
+          python -c "import hashlib, pathlib; ea, fa = pathlib.Path('evaluation/public_demo/demo-data'), pathlib.Path('frontend/public/demo-data'); assert sorted(p.name for p in ea.glob('*.json')) == sorted(p.name for p in fa.glob('*.json')); assert all(hashlib.sha256((ea/p.name).read_bytes()).hexdigest() == hashlib.sha256(p.read_bytes()).hexdigest() for p in fa.glob('*.json')); ep, fp = pathlib.Path('evaluation/public_demo/demo-pdfs'), pathlib.Path('frontend/public/demo-pdfs'); assert sorted(p.name for p in ep.glob('*.pdf')) == sorted(p.name for p in fp.glob('*.pdf')); assert all(hashlib.sha256((ep/p.name).read_bytes()).hexdigest() == hashlib.sha256(p.read_bytes()).hexdigest() for p in fp.glob('*.pdf'))"
 
   frontend-checks:
     name: Frontend Typecheck, ESLint, Vitest & Production Build

@@ -347,9 +347,9 @@ def _build_body_pages(spec: DocSpec, total_pages: int = 4) -> list[list[str]]:
             f"confirming suitability for routine lot release of {spec.lot_number}."
         ),
         (
-            f"Forced degradation stress profiling evaluated acid hydrolysis (0.1 N HCl), base hydrolysis (0.1 N NaOH), "
-            f"oxidative stress (3% H2O2), and ICH Q1B photostability exposure. Peak purity photodiode-array spectral "
-            f"matching confirmed resolution Rs >= 2.3 between primary analyte and nearest known degradant without interference."
+            "Forced degradation stress profiling evaluated acid hydrolysis (0.1 N HCl), base hydrolysis (0.1 N NaOH), "
+            "oxidative stress (3% H2O2), and ICH Q1B photostability exposure. Peak purity photodiode-array spectral "
+            "matching confirmed resolution Rs >= 2.3 between primary analyte and nearest known degradant without interference."
         ),
         (
             f"Long-term and accelerated stability pull checkpoints at 0, 3, 6, 9, 12, and 24 months demonstrated "
@@ -518,43 +518,43 @@ def _build_body_pages(spec: DocSpec, total_pages: int = 4) -> list[list[str]]:
             f"Raw Material Vendor Contingency: Dual-sourced key starting intermediates ensure uninterrupted supply "
             f"with minimum {spec.lead_time_days}-day advance written notice before synthesis route modification, "
             f"preserving validated impurity profiles and closure of {spec.capa_count} corrective records.",
-            f"Customs & Cold-Chain Broker SLAs: GDP-certified freight forwarders enforce lane qualification telemetry "
-            f"sampling at 5-minute intervals and quarantine escalation protocols within two hours of alarm trigger.",
-            f"Conflict Minerals & REACH Attestation: Supply-chain declarations confirm compliance with EU REACH "
-            f"SVHC thresholds (< 0.1% w/w) and complete documentation trace back to synthesis origin."
+            "Customs & Cold-Chain Broker SLAs: GDP-certified freight forwarders enforce lane qualification telemetry "
+            "sampling at 5-minute intervals and quarantine escalation protocols within two hours of alarm trigger.",
+            "Conflict Minerals & REACH Attestation: Supply-chain declarations confirm compliance with EU REACH "
+            "SVHC thresholds (< 0.1% w/w) and complete documentation trace back to synthesis origin."
         ),
         8: (
             f"21 CFR Part 11 Validation Summary: Periodic audit-trail review verifies unique user credentials, "
             f"automated 15-minute idle lockouts, immutable electronic signatures by approved staff, and synchronized "
             f"NTP timestamps across {spec.manufacturer} analytical acquisition servers.",
-            f"Database Disaster Recovery Drill: Encrypted daily snapshots undergo quarterly bare-metal restore verification "
-            f"confirming RPO <= 15 minutes and zero SHA-256 checksum drift on exported chromatographic PDFs.",
-            f"Electronic Signature Verification: Dual-factor sign-off attaches immutable meaning-of-signature codes "
-            f"(Authorship, Technical Review, QA Approval) aligned with EU GMP Annex 11 expectations."
+            "Database Disaster Recovery Drill: Encrypted daily snapshots undergo quarterly bare-metal restore verification "
+            "confirming RPO <= 15 minutes and zero SHA-256 checksum drift on exported chromatographic PDFs.",
+            "Electronic Signature Verification: Dual-factor sign-off attaches immutable meaning-of-signature codes "
+            "(Authorship, Technical Review, QA Approval) aligned with EU GMP Annex 11 expectations."
         ),
         9: (
             f"Aseptic Sampling & Growth Promotion: Soybean-casein digest and fluid thioglycollate media batches pass "
             f"14-day growth promotion with USP indicator organisms (< 100 CFU inoculation challenge) before release "
             f"testing for {spec.lot_number} (endotoxin specification {spec.endotoxin}).",
-            f"Cleanroom Sanitizing Rotation: Sporicidal peracetic acid and sterile 70% IPA rotation schedules maintain "
-            f"Grade B/C surface contact plate recovery well below alert limits across fill-finish corridors.",
+            "Cleanroom Sanitizing Rotation: Sporicidal peracetic acid and sterile 70% IPA rotation schedules maintain "
+            "Grade B/C surface contact plate recovery well below alert limits across fill-finish corridors.",
             f"Gowning Qualification Audit: Personnel monitoring plates (finger dabs and chest swabs) maintained "
             f"100 percent zero-growth compliance across all operators assigned to {spec.doc_id} campaign lots."
         ),
         10: (
             f"Seal Strength & Peel Force Mechanics: Tensile testing per ASTM F88 across heat-sealed barrier pouches "
             f"recorded mean seal strength 4.8 N/15mm (minimum >= 2.5 N/15mm), preserving low permeation for {spec.material}.",
-            f"Drop & Vibration Distribution Simulation: ASTM D4169 Assurance Level II testing over 180-minute random "
-            f"vibration profiles induced zero micro-cracks, crazing, or stopper displacement on primary vials.",
-            f"Photoprotection & UV Blocking: Amber glass / multi-layer laminate spectral absorbance exceeds 99.2% "
-            f"attenuation across 290 to 450 nm validating ICH Q1B light protection during warehouse staging."
+            "Drop & Vibration Distribution Simulation: ASTM D4169 Assurance Level II testing over 180-minute random "
+            "vibration profiles induced zero micro-cracks, crazing, or stopper displacement on primary vials.",
+            "Photoprotection & UV Blocking: Amber glass / multi-layer laminate spectral absorbance exceeds 99.2% "
+            "attenuation across 290 to 450 nm validating ICH Q1B light protection during warehouse staging."
         ),
         11: (
             f"Calibration Drift Investigation Rule: Any instrument failing as-found tolerance by > 1.5x instrument "
             f"spec automatically opens an Out-of-Calibration CAPA linked to batches produced since last pass check "
             f"(affecting reconciliation threshold around {spec.yield_pct}).",
-            f"Preventative Maintenance Compliance: 100 percent of critical PLC control loops, HEPA DOP integrity "
-            f"tests, and weigh-cell linearity checks completed within scheduled +/- 7-day compliance windows.",
+            "Preventative Maintenance Compliance: 100 percent of critical PLC control loops, HEPA DOP integrity "
+            "tests, and weigh-cell linearity checks completed within scheduled +/- 7-day compliance windows.",
             f"Spare Parts Criticality Inventory: On-site critical sensor and seal gasket stock at {spec.manufacturer} "
             f"guarantees <= 4-hour mean time to repair for validated packaging and blending lines."
         ),
@@ -562,8 +562,8 @@ def _build_body_pages(spec: DocSpec, total_pages: int = 4) -> list[list[str]]:
             f"Annual Product Quality Review (APQR) Alignment: Aggregated batch trends for {spec.doc_id} feed annual "
             f"management review across yield ({spec.yield_pct}), CAPA closure velocity ({spec.capa_count} items), "
             f"and change-control SLA conformance ({spec.lead_time_days} days) at {spec.org}.",
-            f"Document Retention & Obsolescence Policy: Upon issuance of subsequent approved revisions, superseded "
-            f"electronic copies watermark automatically as HISTORICAL ARCHIVE ONLY in enterprise EDMS repositories.",
+            "Document Retention & Obsolescence Policy: Upon issuance of subsequent approved revisions, superseded "
+            "electronic copies watermark automatically as HISTORICAL ARCHIVE ONLY in enterprise EDMS repositories.",
             f"Synthetic Baseline Checksum Note: Document structure, analytical tables, and metadata headers in "
             f"{spec.doc_id} remain deterministically generated for Cipher Phase 5 benchmarking."
         ),
@@ -579,7 +579,6 @@ def _build_body_pages(spec: DocSpec, total_pages: int = 4) -> list[list[str]]:
 
 
 def generate_corpus_and_datasets(base_dir: Path) -> dict[str, Any]:
-    rng = random.Random(SEED)
     corpus_dir = base_dir / "evaluation" / "phase5_corpus"
     datasets_dir = base_dir / "evaluation" / "datasets"
     corpus_dir.mkdir(parents=True, exist_ok=True)

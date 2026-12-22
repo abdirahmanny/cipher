@@ -1,5 +1,6 @@
 import io
 import os
+import sys
 import uuid
 from collections.abc import Generator
 from pathlib import Path
@@ -19,6 +20,13 @@ from app.main import create_app
 from app.repositories.workspace_repo import WorkspaceRepository
 from app.services.ingestion.storage import LocalStorageBackend
 from app.workers.job_worker import BoundedJobWorker
+
+
+def pytest_configure() -> None:
+    """Make top-level scripts/ importable when running pytest from backend/."""
+    repo_root = Path(__file__).resolve().parents[2]
+    if (repo_root / "scripts").is_dir() and str(repo_root) not in sys.path:
+        sys.path.append(str(repo_root))
 
 
 def make_digital_pdf_bytes(pages: list[list[str]]) -> bytes:
