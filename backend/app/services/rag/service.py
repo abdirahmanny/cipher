@@ -1,3 +1,4 @@
+import re
 import time
 import uuid
 from datetime import UTC, date, datetime
@@ -26,6 +27,7 @@ from app.services.llm.base import LLMProvider
 from app.services.llm.factory import get_llm_provider
 from app.services.rag.citation_verifier import CitationVerifier
 from app.services.rag.context_selector import ContextSelectionResult, ContextSelector
+from app.services.retrieval.query_analyzer import analyze_query
 from app.services.retrieval.reranker import RerankerProvider
 from app.services.retrieval.service import (
     CipherLlamaIndexRetriever,
@@ -274,89 +276,28 @@ class RAGService:
             "Claim-level semantic verification and deterministic fact checks remain bounded aids and are NOT legally authoritative compliance determinations."
         ]
 
-        # Short-circuit cleanly when no chunks exceed similarity/retrieval thresholds
-        if not search_res.results:
-            answer_text = (
-                "Insufficient evidence in the indexed workspace documents to answer this question "
-                f"(strategy={search_res.strategy}, min_similarity={effective_min_sim})."
-            )
-            ver_summary = {
-                "mode": semantic_verification_mode or self.settings.SEMANTIC_VERIFICATION_MODE,
-                "overall_status": "insufficient_evidence",
-                "total_citations": 0,
-            }
-            if not persist:
-                return RAGQueryResponse(
-                    query_id=uuid.uuid4(),
-                    conversation_id=uuid.uuid4(),
-                    workspace_id=workspace_id,
-                    question=cleaned_q,
-                    strategy=search_res.strategy,
-                    answer=answer_text,
-                    original_answer=None,
-                    answer_status="insufficient_evidence",
-                    citations=[],
-                    retrieved_sources=[],
-                    retrieval_latency_ms=search_res.retrieval_latency_ms,
-                    generation_latency_ms=0.0,
-                    verification_latency_ms=0.0,
-                    embedding_model=search_res.embedding_model,
-                    embedding_version=search_res.embedding_version,
-                    reranker_model=search_res.reranker_model,
-                    llm_provider=llm.provider_name,
-                    llm_model=llm.model_name,
-                    token_usage={},
-                    verification_summary=ver_summary,
-                    trace=trace,
-                    warnings=warnings,
-                    limitations=limitations,
-                    created_at=datetime.now(UTC),
-                )
-
-            trace_payload = trace.model_dump(mode="json") if trace else None
-            conv, msg, _, db_trace = self.rag_repo.create_single_turn_interaction(
+        # Short-circuit cleanly or promote missing exact-ID hits before generation
+        insufficient_reason = self._check_and_prepare_evidence(
+            workspace_id=workspace_id,
+            question=cleaned_q,
+            filters=effective_filters,
+            search_res=search_res,
+            min_sim=effective_min_sim,
+            warnings=warnings,
+        )
+        if insufficient_reason is not None:
+            return self._build_insufficient_response(
                 workspace_id=workspace_id,
                 question=cleaned_q,
-                metadata_filters=trace.applied_filters if trace else {},
-                answer=answer_text,
-                answer_status="insufficient_evidence",
-                structured_response={
-                    "strategy": search_res.strategy,
-                    "reranker_model": search_res.reranker_model,
-                    "limitations": limitations,
-                    "warnings": warnings,
-                },
-                retrieved_chunk_ids=[],
+                reason=insufficient_reason,
+                search_res=search_res,
                 retrieval_config=retrieval_config,
-                embedding_model=search_res.embedding_model,
-                embedding_version=search_res.embedding_version,
-                llm_provider=llm.provider_name,
-                llm_model=llm.model_name,
-                retrieval_latency_ms=search_res.retrieval_latency_ms,
-                generation_latency_ms=0.0,
-                token_usage={},
-                verification_summary=ver_summary,
-                original_answer=None,
-                error_message=None,
-                citations_data=[],
-                trace_payload=trace_payload,
-            )
-            self.db.commit()
-            if trace is not None and db_trace is not None:
-                trace.trace_id = db_trace.id
-                trace.message_id = msg.id
-                trace.created_at = db_trace.created_at
-            return self._build_response(
-                conv_id=conv.id,
-                msg=msg,
-                question=cleaned_q,
-                strategy=search_res.strategy,
-                reranker_model=search_res.reranker_model,
-                citations=[],
-                retrieved_sources=[],
+                llm=llm,
                 trace=trace,
                 warnings=warnings,
                 limitations=limitations,
+                semantic_verification_mode=semantic_verification_mode,
+                persist=persist,
             )
 
         t_ctx = time.perf_counter()
@@ -607,6 +548,176 @@ class RAGService:
             trace=trace,
             warnings=list(dict.fromkeys(warnings)),
             limitations=list(dict.fromkeys(limitations)),
+        )
+
+    def _check_and_prepare_evidence(
+        self,
+        *,
+        workspace_id: uuid.UUID,
+        question: str,
+        filters: MetadataFiltersInput,
+        search_res: Any,
+        min_sim: float,
+        warnings: list[str],
+    ) -> str | None:
+        results: list[RetrievedChunkRead] = search_res.results
+        if not results:
+            return (
+                "Insufficient evidence in the indexed workspace documents to answer this question "
+                f"(strategy={search_res.strategy}, min_similarity={min_sim})."
+            )
+
+        q_analysis = analyze_query(question, filters, apply_inferred=False)
+        if q_analysis.identifiers:
+            norm_targets = [
+                re.sub(r"[\s\-]+", "", ident.upper()) for ident in q_analysis.identifiers
+            ]
+            haystack = " ".join(f"{r.doc_identifier or ''} {r.text}" for r in results)
+            hay_norm = re.sub(r"[\s\-]+", "", haystack.upper())
+            if any(t in hay_norm for t in norm_targets):
+                return None
+
+            # Verify exact identifier presence across workspace via keyword lookup before abstaining
+            kw_hits = self.retrieval_service.chunk_repo.search_keyword(
+                workspace_id,
+                question,
+                top_k=5,
+                ts_config=self.settings.FTS_TEXT_SEARCH_CONFIG,
+                identifiers=q_analysis.identifiers,
+                filters=filters,
+            )
+            promoted: list[RetrievedChunkRead] = []
+            existing_ids = {r.chunk_id for r in results}
+            for chunk, kw_score, ev in kw_hits:
+                snap_id = str((chunk.metadata_snapshot or {}).get("doc_identifier") or "")
+                ch_norm = re.sub(
+                    r"[\s\-]+", "", f"{snap_id} {chunk.chunk_text}".upper()
+                )
+                if any(t in ch_norm for t in norm_targets) and chunk.id not in existing_ids:
+                    promoted.append(
+                        self.retrieval_service._chunk_to_read(
+                            chunk,
+                            similarity_score=0.0,
+                            keyword_score=kw_score,
+                            keyword_rank=len(promoted) + 1,
+                            retrieval_sources=["keyword"],
+                            matching_evidence=ev,
+                        )
+                    )
+                    existing_ids.add(chunk.id)
+            if promoted:
+                cap = max(len(results), 1)
+                search_res.results = (promoted + results)[:cap]
+                warnings.append("Promoted exact identifier match into answer context.")
+                return None
+
+            missing_ids = ", ".join(q_analysis.identifiers)
+            return (
+                f"Insufficient evidence: retrieved workspace documents do not reference "
+                f"the queried identifier(s) ({missing_ids})."
+            )
+
+        any_kw = any((r.keyword_score or 0.0) > 0 for r in results)
+        max_sim = max((r.similarity_score for r in results), default=0.0)
+        if not any_kw and max_sim < 0.55:
+            return (
+                "Insufficient evidence: retrieved excerpts lack keyword matches and fall below "
+                f"minimum relevance floor (max_similarity={max_sim:.2f})."
+            )
+        return None
+
+    def _build_insufficient_response(
+        self,
+        *,
+        workspace_id: uuid.UUID,
+        question: str,
+        reason: str,
+        search_res: Any,
+        retrieval_config: dict[str, Any],
+        llm: LLMProvider,
+        trace: RetrievalTraceRead | None,
+        warnings: list[str],
+        limitations: list[str],
+        semantic_verification_mode: str | None,
+        persist: bool,
+    ) -> RAGQueryResponse:
+        ver_summary = {
+            "mode": semantic_verification_mode or self.settings.SEMANTIC_VERIFICATION_MODE,
+            "overall_status": "insufficient_evidence",
+            "total_citations": 0,
+        }
+        if not persist:
+            return RAGQueryResponse(
+                query_id=uuid.uuid4(),
+                conversation_id=uuid.uuid4(),
+                workspace_id=workspace_id,
+                question=question,
+                strategy=search_res.strategy,
+                answer=reason,
+                original_answer=None,
+                answer_status="insufficient_evidence",
+                citations=[],
+                retrieved_sources=search_res.results,
+                retrieval_latency_ms=search_res.retrieval_latency_ms,
+                generation_latency_ms=0.0,
+                verification_latency_ms=0.0,
+                embedding_model=search_res.embedding_model,
+                embedding_version=search_res.embedding_version,
+                reranker_model=search_res.reranker_model,
+                llm_provider=llm.provider_name,
+                llm_model=llm.model_name,
+                token_usage={},
+                verification_summary=ver_summary,
+                trace=trace,
+                warnings=warnings,
+                limitations=limitations,
+                created_at=datetime.now(UTC),
+            )
+
+        trace_payload = trace.model_dump(mode="json") if trace else None
+        conv, msg, _, db_trace = self.rag_repo.create_single_turn_interaction(
+            workspace_id=workspace_id,
+            question=question,
+            metadata_filters=trace.applied_filters if trace else {},
+            answer=reason,
+            answer_status="insufficient_evidence",
+            structured_response={
+                "strategy": search_res.strategy,
+                "reranker_model": search_res.reranker_model,
+                "limitations": limitations,
+                "warnings": warnings,
+            },
+            retrieved_chunk_ids=[str(s.chunk_id) for s in search_res.results],
+            retrieval_config=retrieval_config,
+            embedding_model=search_res.embedding_model,
+            embedding_version=search_res.embedding_version,
+            llm_provider=llm.provider_name,
+            llm_model=llm.model_name,
+            retrieval_latency_ms=search_res.retrieval_latency_ms,
+            generation_latency_ms=0.0,
+            token_usage={},
+            verification_summary=ver_summary,
+            original_answer=None,
+            error_message=None,
+            citations_data=[],
+            trace_payload=trace_payload,
+        )
+        self.db.commit()
+        if trace is not None and db_trace is not None:
+            trace.trace_id = db_trace.id
+            trace.message_id = msg.id
+            trace.created_at = db_trace.created_at
+        return self._build_response(
+            conv_id=conv.id,
+            msg=msg,
+            question=question,
+            strategy=search_res.strategy,
+            reranker_model=search_res.reranker_model,
+            citations=[],
+            retrieved_sources=search_res.results,
+            trace=trace,
+            warnings=warnings,
+            limitations=limitations,
         )
 
     def _build_response(

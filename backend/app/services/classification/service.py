@@ -123,6 +123,7 @@ CATEGORY_RULES: tuple[CategoryRuleSet, ...] = (
             re.compile(r"\b(?:first[\s\-]aid\s+measures|fire[\s\-]fighting|exposure\s+control)\b", re.IGNORECASE),
             re.compile(r"\b(?:flash\s+point|personal\s+protective\s+equipment|ppe)\b", re.IGNORECASE),
             re.compile(r"\b(?:handling\s+and\s+storage|toxicological)\b", re.IGNORECASE),
+            re.compile(r"\b(?:section\s+1\b|sds-[a-z0-9-]+|composition|emergency)\b", re.IGNORECASE),
         ),
     ),
     CategoryRuleSet(
@@ -172,6 +173,7 @@ CATEGORY_RULES: tuple[CategoryRuleSet, ...] = (
             re.compile(r"\b(?:impact\s+assessment|effective\s+transition)\b", re.IGNORECASE),
             re.compile(r"\b(?:change\s+rationale|obsolete\s+version)\b", re.IGNORECASE),
             re.compile(r"\b(?:controlled\s+distribution|training\s+impact)\b", re.IGNORECASE),
+            re.compile(r"\b(?:rev-[a-z0-9-]+|revision\s*[:.]?\s*\d+)\b", re.IGNORECASE),
         ),
     ),
 )
@@ -208,17 +210,19 @@ class ClassificationService:
         for ruleset in CATEGORY_RULES:
             cat_score = 0.0
             cat_evidence: list[dict[str, Any]] = []
+            has_header_match = False
 
             for pat in ruleset.header_patterns:
                 m = pat.search(header_zone)
                 if m:
-                    cat_score += 0.50
+                    cat_score += 0.55
+                    has_header_match = True
                     cat_evidence.append(
                         {
                             "zone": "header",
                             "page": first_page_num,
                             "phrase": m.group(0),
-                            "weight": 0.50,
+                            "weight": 0.55,
                         }
                     )
                     break
@@ -239,11 +243,17 @@ class ClassificationService:
                         )
                         break
 
-            cat_score += min(0.50, body_hits * 0.15)
+            cat_score += min(0.45, body_hits * 0.15)
             scores[ruleset.doc_type] = min(1.0, round(cat_score, 4))
             evidences[ruleset.doc_type] = cat_evidence
+            if has_header_match:
+                cat_evidence[0]["header_matched"] = True
 
-        ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+        ranked = sorted(
+            scores.items(),
+            key=lambda kv: (kv[1], any(ev.get("header_matched") for ev in evidences[kv[0]])),
+            reverse=True,
+        )
         top_type, top_score = ranked[0]
         second_type, second_score = ranked[1] if len(ranked) > 1 else ("unknown", 0.0)
 
@@ -260,9 +270,13 @@ class ClassificationService:
             )
 
         margin = round(top_score - second_score, 4)
-        needs_review = (top_score < self.min_confidence) or (
-            second_score > 0.0 and margin < self.min_margin
+        top_has_header = any(ev.get("header_matched") for ev in evidences[top_type])
+        second_has_header = any(ev.get("header_matched") for ev in evidences.get(second_type, []))
+        # Explicit formal category header wins cleanly unless runner-up also asserts a distinct header
+        ambiguous_margin = (second_score > 0.0 and margin < self.min_margin) and not (
+            top_has_header and not second_has_header
         )
+        needs_review = (top_score < self.min_confidence) or ambiguous_margin
 
         matched_phrases = ", ".join(ev["phrase"] for ev in evidences[top_type][:5])
         rationale = (

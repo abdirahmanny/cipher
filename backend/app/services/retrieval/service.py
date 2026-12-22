@@ -409,13 +409,21 @@ class SemanticRetrievalService:
                         for cue in ("compare", "difference", "conflict", "supersede", "versus", "contradict")
                     )
                     multi_id = len(analysis.identifiers) >= 2
+                    exact_id_top1 = False
+                    if not complex_cue and len(analysis.identifiers) == 1 and fused[0].keyword_rank == 1:
+                        target_norm = analysis.identifiers[0].replace("-", "").replace(" ", "").upper()
+                        top_chunk = fused[0].payload[0]
+                        top_id = str((top_chunk.metadata_snapshot or {}).get("doc_identifier") or "")
+                        top_id_norm = top_id.replace("-", "").replace(" ", "").upper()
+                        top_txt_norm = top_chunk.chunk_text.replace("-", "").replace(" ", "").upper()
+                        exact_id_top1 = target_norm == top_id_norm or target_norm in top_txt_norm
                     rrf_margin = (
                         fused[0].rrf_score - fused[1].rrf_score
                         if len(fused) >= 2
                         else 1.0
                     )
                     narrow_margin = rrf_margin < self.settings.RERANKER_ADAPTIVE_MARGIN_THRESHOLD
-                    should_rerank = bool(complex_cue or multi_id or narrow_margin)
+                    should_rerank = bool(complex_cue or multi_id or (narrow_margin and not exact_id_top1))
                     candidate_counts["adaptive_rerank_triggered"] = 1 if should_rerank else 0
 
             if should_rerank and fused:

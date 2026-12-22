@@ -79,7 +79,13 @@ class BGEEmbeddingProvider(EmbeddingProvider):
         if tokenizer is None:
             return warnings
         for idx, text in enumerate(texts):
-            tok_len = len(tokenizer.encode(text, add_special_tokens=True))
+            # Inspect token length cleanly without triggering HF max_length warning
+            orig_max = getattr(tokenizer, "model_max_length", 512)
+            try:
+                tokenizer.model_max_length = 100000
+                tok_len = len(tokenizer.encode(text, add_special_tokens=True))
+            finally:
+                tokenizer.model_max_length = orig_max
             if tok_len > self.max_tokens:
                 warnings.append(
                     f"Input index {idx} has {tok_len} tokens (> {self.max_tokens}); truncated by model."

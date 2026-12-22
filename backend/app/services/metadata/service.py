@@ -15,7 +15,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "doc_identifier": (
         (
             re.compile(
-                r"^\s*(?:document\s*(?:id|identifier|no\.?|number)|doc\.?\s*(?:id|no\.?)|certificate\s*(?:id|no\.?|number)|form\s*(?:id|no\.?)|record\s*(?:id|no\.?)|coa\s*(?:no\.?|id)|reference\s*no\.?)\s*[:#\-]\s*([A-Z0-9][A-Z0-9._/-]{1,60})",
+                r"^\s*(?:document\s*(?:id|identifier|no\.?|number)|doc\.?\s*(?:id|no\.?)|certificate\s*(?:id|no\.?|number)|form\s*(?:id|no\.?)|record\s*(?:id|no\.?)|coa\s*(?:no\.?|id)|reference\s*no\.?)(?:\s*[:#.\-]\s*|\s+)([A-Z0-9][A-Z0-9._/-]{1,60})",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -24,7 +24,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "organization": (
         (
             re.compile(
-                r"^\s*(?:organization|company|issuing\s*organization|issued\s*by|entity)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:organization|company|issuing\s*organization|issued\s*by|entity)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -33,7 +33,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "vendor_name": (
         (
             re.compile(
-                r"^\s*(?:vendor\s*name|vendor|supplier\s*name|supplier)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:vendor\s*name|vendor|supplier\s*name|supplier)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -42,7 +42,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "manufacturer": (
         (
             re.compile(
-                r"^\s*(?:manufacturer|manufacturing\s*site|mfg\.?\s*site)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:manufacturer|manufacturing\s*site|mfg\.?\s*site)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -50,14 +50,14 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     ),
     "doc_type": (
         (
-            re.compile(r"^\s*(?:document\s*type|doc\.?\s*type)\s*[:\-]\s*(.+)$", re.IGNORECASE),
+            re.compile(r"^\s*(?:document\s*type|doc\.?\s*type)\s*[:.\-]\s*(.+)$", re.IGNORECASE),
             "regex_key_value",
         ),
     ),
     "revision_number": (
         (
             re.compile(
-                r"^\s*(?:revision(?:\s*(?:no\.?|number))?|rev\.?|version)\s*[:#\-]\s*([A-Za-z0-9._-]{1,24})",
+                r"^\s*(?:revision(?:\s*(?:no\.?|number))?|rev\.?|version)\s*[:#.\-]\s*([A-Za-z0-9._-]{1,24})",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -66,7 +66,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "effective_date": (
         (
             re.compile(
-                r"^\s*(?:effective\s*date|date\s*effective|issue\s*date|date\s*issued|valid\s*from)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:effective\s*date|date\s*effective|issue\s*date|date\s*issued|valid\s*from)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -75,7 +75,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "expiration_date": (
         (
             re.compile(
-                r"^\s*(?:expiration\s*date|expiry\s*date|expires\s*on|valid\s*until|valid\s*through)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:expiration\s*date|expiry\s*date|expires\s*on|valid\s*until|valid\s*through)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -84,7 +84,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "review_date": (
         (
             re.compile(
-                r"^\s*(?:next\s*review\s*date|review\s*date|due\s*for\s*review)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:next\s*review\s*date|review\s*date|due\s*for\s*review)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",
@@ -93,7 +93,7 @@ _FIELD_PATTERNS: dict[str, tuple[tuple[re.Pattern[str], str], ...]] = {
     "approval_info": (
         (
             re.compile(
-                r"^\s*(?:approved\s*by|qa\s*approval|authorized\s*by|approval|signed\s*by)\s*[:\-]\s*(.+)$",
+                r"^\s*(?:approved\s*by|qa\s*approval|authorized\s*by|approval|signed\s*by)\s*[:.\-]\s*(.+)$",
                 re.IGNORECASE,
             ),
             "regex_key_value",

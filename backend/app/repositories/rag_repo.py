@@ -528,8 +528,8 @@ class ChunkRepository:
                 if or_simple_q is not None
                 else 0.0
             )
-            exact_meta_bonus = case((exact_meta_cond, 2.5), else_=0.0)
-            exact_text_bonus = case((exact_text_cond, 1.5), else_=0.0)
+            exact_meta_bonus = case((exact_meta_cond, 20.0), else_=0.0)
+            exact_text_bonus = case((exact_text_cond, 15.0), else_=0.0)
 
             kw_score = (
                 strict_score + or_en_score + or_simple_score + exact_meta_bonus + exact_text_bonus
@@ -570,9 +570,9 @@ class ChunkRepository:
             for ident in ident_list:
                 norm_ident = _normalize_id(ident)
                 if norm_ident and norm_snap_id == norm_ident:
-                    score += 2.5
+                    score += 20.0
                 elif ident.lower() in (ch.chunk_text or "").lower():
-                    score += 1.5
+                    score += 15.0
             if score > 0.0:
                 ev = _extract_matching_evidence(ch, query, ident_list)
                 scored.append((ch, round(score, 6), ev))

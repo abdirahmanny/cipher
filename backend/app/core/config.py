@@ -70,7 +70,7 @@ class Settings(BaseSettings):
     # Retrieval & RAG Generation (Phase 2 & Phase 3)
     RAG_TOP_K_DEFAULT: int = Field(default=5, ge=1, le=50)
     RAG_MIN_SIMILARITY_DEFAULT: float = Field(default=0.35, ge=0.0, le=1.0)
-    RAG_MAX_CONTEXT_TOKENS: int = Field(default=2200, ge=256, le=16000)
+    RAG_MAX_CONTEXT_TOKENS: int = Field(default=2800, ge=256, le=16000)
     RAG_MAX_QUERY_CHARS: int = Field(default=1500, ge=10, le=10000)
 
     # Phase 3 & 5 Advanced Retrieval, RRF, HNSW & Reranking
@@ -87,8 +87,8 @@ class Settings(BaseSettings):
     HF_RERANKER_MODEL: str = "BAAI/bge-reranker-base"
     RERANKER_VERSION: str = "bge-reranker-base-v1"
     RERANKER_CANDIDATE_COUNT: int = Field(default=15, ge=1, le=50)
-    RERANKER_BATCH_SIZE: int = Field(default=4, ge=1, le=32)
-    RERANKER_MAX_LENGTH: int = Field(default=512, ge=64, le=1024)
+    RERANKER_BATCH_SIZE: int = Field(default=8, ge=1, le=32)
+    RERANKER_MAX_LENGTH: int = Field(default=384, ge=64, le=1024)
     RERANKER_ADAPTIVE_MARGIN_THRESHOLD: float = Field(default=0.0025, ge=0.0, le=0.05)
     RAG_DEDUP_SIMILARITY_THRESHOLD: float = Field(default=0.90, ge=0.5, le=1.0)
     RAG_ADJACENT_CHUNK_WINDOW: int = Field(default=1, ge=0, le=2)

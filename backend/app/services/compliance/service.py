@@ -1,3 +1,4 @@
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -9,6 +10,23 @@ from app.core.config import Settings
 from app.models.compliance import ComplianceRule
 from app.models.document import DocumentMetadata, DocumentSegment
 from app.repositories.compliance_repo import ComplianceRepository
+
+_STREET_ADDRESS_RE = re.compile(
+    r"^\s*(?:\d+|suite\s+\d+)\b.*\b(?:st|street|ave|avenue|dr|drive|rd|road|way|blvd|park|lane|ln)\b",
+    re.IGNORECASE,
+)
+_ENTITY_SUFFIX_RE = re.compile(
+    r"\b(?:inc|corp|llc|ltd|gmbh|labs|biologics|pharma|solutions|partners|works|plant|site|group|co\.?)\b",
+    re.IGNORECASE,
+)
+
+
+def _has_entity_name(value: str | None) -> bool:
+    if not value or not value.strip():
+        return False
+    if _STREET_ADDRESS_RE.search(value) and not _ENTITY_SUFFIX_RE.search(value):
+        return False
+    return True
 
 
 @dataclass
@@ -37,7 +55,7 @@ DEFAULT_RULES_SPEC: list[dict[str, Any]] = [
                 "vendor_certificate": ["doc_identifier", "organization_or_vendor", "effective_date", "expiration_date"],
                 "supplier_data_form": ["doc_identifier", "organization_or_vendor", "effective_date"],
                 "compliance_form": ["doc_identifier", "organization_or_vendor", "effective_date"],
-                "manufacturing_record": ["doc_identifier", "manufacturer_or_org", "effective_date"],
+                "manufacturing_record": ["doc_identifier", "organization_or_vendor", "effective_date"],
             }
         },
     },
@@ -138,6 +156,21 @@ class ComplianceService:
                 )
                 self.db.add(rule)
                 created_any = True
+            elif spec["rule_key"] == "MISSING_REQUIRED_METADATA":
+                rule_obj = existing[spec["rule_key"]]
+                req_map = dict((rule_obj.parameters or {}).get("required_fields_by_type") or {})
+                if req_map.get("manufacturing_record") == [
+                    "doc_identifier",
+                    "manufacturer_or_org",
+                    "effective_date",
+                ]:
+                    req_map["manufacturing_record"] = [
+                        "doc_identifier",
+                        "organization_or_vendor",
+                        "effective_date",
+                    ]
+                    rule_obj.parameters = {**(rule_obj.parameters or {}), "required_fields_by_type": req_map}
+                    created_any = True
         if created_any:
             self.db.flush()
         return self.repo.list_rules(workspace_id)
@@ -195,7 +228,7 @@ class ComplianceService:
                     if not (meta.organization or meta.vendor_name):
                         missing.append("organization/vendor_name")
                 elif req == "manufacturer_or_org":
-                    if not (meta.manufacturer or meta.organization):
+                    if not (_has_entity_name(meta.manufacturer) or _has_entity_name(meta.organization)):
                         missing.append("manufacturer/organization")
                 elif not getattr(meta, req, None):
                     # Also check raw detail value in case a date string failed parsing (handled by INVALID_DATE_FORMAT)
@@ -289,7 +322,7 @@ class ComplianceService:
                         source_page=rev_info.get("source_page") or segment.start_page,
                     )
                 )
-            elif meta.effective_date is not None:
+            elif meta.effective_date is not None and meta.expiration_date is None:
                 age_days = (ref_date - meta.effective_date).days
                 if age_days > max_age_years * 365:
                     eff_info = details.get("effective_date") or {}
