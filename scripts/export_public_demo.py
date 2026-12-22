@@ -160,7 +160,7 @@ def validate_public_bundle(
             raise ValueError(f"Checksum mismatch for public PDF {fname}")
 
 
-def export_demo_bundle(*, run_live_rag: bool = True) -> dict[str, Any]:
+def export_demo_bundle(*, run_live_rag: bool = True, reuse_existing_qa: bool = False) -> dict[str, Any]:
     settings = get_settings()
     storage = LocalStorageBackend(settings.storage_path)
     out_manifest_dir = Path("/app/evaluation/public_demo") if Path("/app/evaluation").is_dir() else (Path(__file__).resolve().parents[1] / "evaluation" / "public_demo")
@@ -169,6 +169,13 @@ def export_demo_bundle(*, run_live_rag: bool = True) -> dict[str, Any]:
     out_data_dir.mkdir(parents=True, exist_ok=True)
     out_pdf_dir.mkdir(parents=True, exist_ok=True)
     out_manifest_dir.mkdir(parents=True, exist_ok=True)
+
+    existing_qa_by_id: dict[str, Any] = {}
+    existing_intel_path = out_data_dir / "intelligence.json"
+    if reuse_existing_qa and existing_intel_path.is_file():
+        for prev in json.loads(existing_intel_path.read_text(encoding="utf-8")).get("items", []):
+            if prev.get("question_id") and prev.get("qa_response"):
+                existing_qa_by_id[str(prev["question_id"])] = prev["qa_response"]
 
     emb_provider = get_embedding_provider(settings)
     llm_provider = None
@@ -479,6 +486,8 @@ def export_demo_bundle(*, run_live_rag: bool = True) -> dict[str, Any]:
                 for cit in qa_payload.get("citations", []):
                     did = cit.get("document_id")
                     cit["in_public_library"] = bool(did and uuid.UUID(did) in curated_id_set)
+            elif reuse_existing_qa:
+                qa_payload = existing_qa_by_id.get(qspec["question_id"])
 
             intelligence_examples.append(
                 {
@@ -587,8 +596,9 @@ def export_demo_bundle(*, run_live_rag: bool = True) -> dict[str, Any]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export sanitized Cipher Live public demonstration fixtures.")
     parser.add_argument("--no-live-rag", action="store_true", help="Export retrieval traces without calling live Gemini.")
+    parser.add_argument("--reuse-existing-qa", action="store_true", help="Reuse verified qa_response entries from existing intelligence.json when --no-live-rag is set.")
     args = parser.parse_args()
-    export_demo_bundle(run_live_rag=not args.no_live_rag)
+    export_demo_bundle(run_live_rag=not args.no_live_rag, reuse_existing_qa=args.reuse_existing_qa)
 
 
 if __name__ == "__main__":

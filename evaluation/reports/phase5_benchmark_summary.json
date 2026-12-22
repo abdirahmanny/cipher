@@ -1,6 +1,6 @@
 {
   "framework_version": "cipher-eval-5.0",
-  "generated_at": "2026-12-13T00:18:58.970102+00:00",
+  "generated_at": "2026-12-22T03:35:54.574661+00:00",
   "git_commit": "unknown",
   "random_seed": 202605,
   "hardware": {
@@ -8,19 +8,19 @@
     "machine": "x86_64",
     "cpu_count": 8,
     "process_memory": {
-      "rss_mb": 167.42,
-      "peak_rss_mb": 167.42
+      "rss_mb": 169.13,
+      "peak_rss_mb": 169.13
     },
     "after_memory": {
-      "rss_mb": 618.62,
-      "peak_rss_mb": 618.62
+      "rss_mb": 1643.78,
+      "peak_rss_mb": 2645.12
     }
   },
-  "total_elapsed_seconds": 8.89,
+  "total_elapsed_seconds": 2077.81,
   "heldout_retrieval": {
     "dataset_version": "phase5-heldout-v1",
     "dataset_filename": "phase5_heldout_eval.json",
-    "evaluated_at": "2026-12-11T01:57:16.382273+00:00",
+    "evaluated_at": "2026-12-22T03:12:25.018372+00:00",
     "corpus_snapshot": {
       "workspace_id": "db19c639-8e85-4e4d-9689-e5ad3ac557b8",
       "document_count": 105,
@@ -40,34 +40,34 @@
         "strategy": "keyword",
         "answerable_questions": 140,
         "unanswerable_questions": 20,
-        "recall_at_1": 0.8286,
-        "recall_at_3": 0.9536,
+        "recall_at_1": 0.85,
+        "recall_at_3": 0.9607,
         "recall_at_5": 0.9893,
         "recall_at_10": 1.0,
-        "precision_at_1": 0.8857,
-        "precision_at_3": 0.831,
-        "precision_at_5": 0.8029,
-        "precision_at_10": 0.7321,
-        "mrr": 0.9273,
-        "ndcg_at_5": 0.9388,
-        "ndcg_at_10": 0.9428,
-        "hit_rate_at_1": 0.8857,
+        "precision_at_1": 0.9071,
+        "precision_at_3": 0.8833,
+        "precision_at_5": 0.88,
+        "precision_at_10": 0.87,
+        "mrr": 0.9386,
+        "ndcg_at_5": 0.9472,
+        "ndcg_at_10": 0.9512,
+        "hit_rate_at_1": 0.9071,
         "hit_rate_at_5": 0.9929,
         "hit_rate_at_10": 1.0,
-        "cold_latency_ms": 263.99,
-        "mean_latency_ms": 184.45,
-        "median_latency_ms": 182.79,
-        "p95_latency_ms": 299.09,
-        "p99_latency_ms": 322.3,
+        "cold_latency_ms": 432.82,
+        "mean_latency_ms": 217.93,
+        "median_latency_ms": 201.67,
+        "p95_latency_ms": 372.85,
+        "p99_latency_ms": 393.76,
         "workspace_isolation_pass_rate": 1.0,
         "unanswerable_mean_top_similarity": 0.0,
         "by_category": {
           "ambiguous": {
             "count": 8,
-            "recall_at_1": 0.625,
+            "recall_at_1": 1.0,
             "recall_at_5": 1.0,
-            "mrr": 0.8125,
-            "ndcg_at_5": 0.8616
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
           },
           "conflicting_evidence": {
             "count": 8,
@@ -122,8 +122,8 @@
             "count": 30,
             "recall_at_1": 0.5667,
             "recall_at_5": 0.9667,
-            "mrr": 0.7106,
-            "ndcg_at_5": 0.7697
+            "mrr": 0.7133,
+            "ndcg_at_5": 0.772
           }
         },
         "by_difficulty": {
@@ -135,9 +135,9 @@
           },
           "hard": {
             "count": 57,
-            "recall_at_1": 0.6842,
+            "recall_at_1": 0.7368,
             "recall_at_5": 0.9737,
-            "mrr": 0.8939
+            "mrr": 0.9216
           },
           "medium": {
             "count": 67,
@@ -170,7 +170,7 @@
           "quality_agreement": {
             "count": 9,
             "recall_at_5": 1.0,
-            "mrr": 0.8889
+            "mrr": 0.9444
           },
           "revision_notice": {
             "count": 11,
@@ -180,7 +180,7 @@
           "safety_data_sheet": {
             "count": 11,
             "recall_at_5": 1.0,
-            "mrr": 0.8212
+            "mrr": 0.8667
           },
           "stability_report": {
             "count": 4,
@@ -190,12 +190,12 @@
           "supplier_data_form": {
             "count": 16,
             "recall_at_5": 1.0,
-            "mrr": 0.9375
+            "mrr": 0.9688
           },
           "technical_specification": {
             "count": 15,
             "recall_at_5": 0.9333,
-            "mrr": 0.8611
+            "mrr": 0.8667
           }
         }
       },
@@ -217,11 +217,11 @@
         "hit_rate_at_1": 0.3,
         "hit_rate_at_5": 0.6071,
         "hit_rate_at_10": 0.7143,
-        "cold_latency_ms": 3246.03,
-        "mean_latency_ms": 25.42,
-        "median_latency_ms": 24.53,
-        "p95_latency_ms": 35.35,
-        "p99_latency_ms": 45.69,
+        "cold_latency_ms": 17451.37,
+        "mean_latency_ms": 52.58,
+        "median_latency_ms": 42.59,
+        "p95_latency_ms": 118.02,
+        "p99_latency_ms": 159.66,
         "workspace_isolation_pass_rate": 1.0,
         "unanswerable_mean_top_similarity": 0.6946,
         "by_category": {
@@ -371,20 +371,20 @@
         "recall_at_5": 0.7429,
         "recall_at_10": 0.7429,
         "precision_at_1": 0.6857,
-        "precision_at_3": 0.6024,
-        "precision_at_5": 0.5729,
-        "precision_at_10": 0.5479,
+        "precision_at_3": 0.6071,
+        "precision_at_5": 0.5771,
+        "precision_at_10": 0.56,
         "mrr": 0.7131,
         "ndcg_at_5": 0.72,
         "ndcg_at_10": 0.72,
         "hit_rate_at_1": 0.6857,
         "hit_rate_at_5": 0.7429,
         "hit_rate_at_10": 0.7429,
-        "cold_latency_ms": 42.67,
-        "mean_latency_ms": 62.13,
-        "median_latency_ms": 32.96,
-        "p95_latency_ms": 199.77,
-        "p99_latency_ms": 215.59,
+        "cold_latency_ms": 65.57,
+        "mean_latency_ms": 87.6,
+        "median_latency_ms": 52.33,
+        "p95_latency_ms": 292.14,
+        "p99_latency_ms": 308.07,
         "workspace_isolation_pass_rate": 1.0,
         "unanswerable_mean_top_similarity": 0.3993,
         "by_category": {
@@ -529,34 +529,34 @@
         "strategy": "hybrid_rrf",
         "answerable_questions": 140,
         "unanswerable_questions": 20,
-        "recall_at_1": 0.5786,
-        "recall_at_3": 0.9464,
-        "recall_at_5": 0.9929,
+        "recall_at_1": 0.6714,
+        "recall_at_3": 0.9821,
+        "recall_at_5": 1.0,
         "recall_at_10": 1.0,
-        "precision_at_1": 0.6357,
-        "precision_at_3": 0.4762,
-        "precision_at_5": 0.4214,
-        "precision_at_10": 0.3879,
-        "mrr": 0.7921,
-        "ndcg_at_5": 0.8416,
-        "ndcg_at_10": 0.8441,
-        "hit_rate_at_1": 0.6357,
-        "hit_rate_at_5": 0.9929,
+        "precision_at_1": 0.7286,
+        "precision_at_3": 0.5286,
+        "precision_at_5": 0.4571,
+        "precision_at_10": 0.4429,
+        "mrr": 0.8476,
+        "ndcg_at_5": 0.8858,
+        "ndcg_at_10": 0.8858,
+        "hit_rate_at_1": 0.7286,
+        "hit_rate_at_5": 1.0,
         "hit_rate_at_10": 1.0,
-        "cold_latency_ms": 233.28,
-        "mean_latency_ms": 216.8,
-        "median_latency_ms": 205.66,
-        "p95_latency_ms": 345.48,
-        "p99_latency_ms": 370.58,
+        "cold_latency_ms": 247.17,
+        "mean_latency_ms": 206.06,
+        "median_latency_ms": 202.94,
+        "p95_latency_ms": 298.15,
+        "p99_latency_ms": 340.03,
         "workspace_isolation_pass_rate": 1.0,
-        "unanswerable_mean_top_similarity": 0.687,
+        "unanswerable_mean_top_similarity": 0.6878,
         "by_category": {
           "ambiguous": {
             "count": 8,
-            "recall_at_1": 0.25,
+            "recall_at_1": 0.875,
             "recall_at_5": 1.0,
-            "mrr": 0.5458,
-            "ndcg_at_5": 0.66
+            "mrr": 0.9375,
+            "ndcg_at_5": 0.9539
           },
           "conflicting_evidence": {
             "count": 8,
@@ -567,17 +567,17 @@
           },
           "exact_identifier": {
             "count": 32,
-            "recall_at_1": 0.4375,
+            "recall_at_1": 0.5312,
             "recall_at_5": 1.0,
-            "mrr": 0.6651,
-            "ndcg_at_5": 0.7496
+            "mrr": 0.724,
+            "ndcg_at_5": 0.794
           },
           "metadata_filtering": {
             "count": 16,
-            "recall_at_1": 0.25,
+            "recall_at_1": 0.5,
             "recall_at_5": 1.0,
-            "mrr": 0.6042,
-            "ndcg_at_5": 0.7068
+            "mrr": 0.7292,
+            "ndcg_at_5": 0.7991
           },
           "multi_document_synthesis": {
             "count": 12,
@@ -588,10 +588,10 @@
           },
           "numeric_and_date": {
             "count": 25,
-            "recall_at_1": 0.92,
+            "recall_at_1": 0.96,
             "recall_at_5": 1.0,
-            "mrr": 0.96,
-            "ndcg_at_5": 0.9705
+            "mrr": 0.98,
+            "ndcg_at_5": 0.9852
           },
           "prompt_injection": {
             "count": 5,
@@ -610,46 +610,46 @@
           "semantic_paraphrase": {
             "count": 30,
             "recall_at_1": 0.5667,
-            "recall_at_5": 0.9667,
-            "mrr": 0.7528,
-            "ndcg_at_5": 0.8036
+            "recall_at_5": 1.0,
+            "mrr": 0.7611,
+            "ndcg_at_5": 0.8226
           }
         },
         "by_difficulty": {
           "easy": {
             "count": 16,
-            "recall_at_1": 0.5625,
+            "recall_at_1": 0.75,
             "recall_at_5": 1.0,
-            "mrr": 0.726
+            "mrr": 0.8437
           },
           "hard": {
             "count": 57,
-            "recall_at_1": 0.6667,
-            "recall_at_5": 0.9825,
-            "mrr": 0.8822
+            "recall_at_1": 0.7544,
+            "recall_at_5": 1.0,
+            "mrr": 0.9415
           },
           "medium": {
             "count": 67,
-            "recall_at_1": 0.5075,
+            "recall_at_1": 0.5821,
             "recall_at_5": 1.0,
-            "mrr": 0.7313
+            "mrr": 0.7687
           }
         },
         "by_doc_type": {
           "audit_summary": {
             "count": 4,
             "recall_at_5": 1.0,
-            "mrr": 0.6875
+            "mrr": 0.8125
           },
           "certificate_of_analysis": {
             "count": 41,
             "recall_at_5": 1.0,
-            "mrr": 0.8313
+            "mrr": 0.8679
           },
           "certificate_of_compliance": {
             "count": 28,
             "recall_at_5": 1.0,
-            "mrr": 0.7946
+            "mrr": 0.8214
           },
           "manufacturing_record": {
             "count": 1,
@@ -659,7 +659,7 @@
           "quality_agreement": {
             "count": 9,
             "recall_at_5": 1.0,
-            "mrr": 0.7222
+            "mrr": 0.7963
           },
           "revision_notice": {
             "count": 11,
@@ -669,7 +669,7 @@
           "safety_data_sheet": {
             "count": 11,
             "recall_at_5": 1.0,
-            "mrr": 0.7
+            "mrr": 0.7727
           },
           "stability_report": {
             "count": 4,
@@ -679,12 +679,12 @@
           "supplier_data_form": {
             "count": 16,
             "recall_at_5": 1.0,
-            "mrr": 0.8146
+            "mrr": 0.9583
           },
           "technical_specification": {
             "count": 15,
-            "recall_at_5": 0.9333,
-            "mrr": 0.6389
+            "recall_at_5": 1.0,
+            "mrr": 0.7222
           }
         }
       },
@@ -693,26 +693,26 @@
         "answerable_questions": 140,
         "unanswerable_questions": 20,
         "recall_at_1": 0.9357,
-        "recall_at_3": 0.975,
+        "recall_at_3": 0.9929,
         "recall_at_5": 1.0,
         "recall_at_10": 1.0,
         "precision_at_1": 0.9929,
-        "precision_at_3": 0.8548,
-        "precision_at_5": 0.6929,
-        "precision_at_10": 0.3879,
+        "precision_at_3": 0.8476,
+        "precision_at_5": 0.7229,
+        "precision_at_10": 0.4429,
         "mrr": 0.9964,
-        "ndcg_at_5": 0.9901,
-        "ndcg_at_10": 0.9901,
+        "ndcg_at_5": 0.9916,
+        "ndcg_at_10": 0.9916,
         "hit_rate_at_1": 0.9929,
         "hit_rate_at_5": 1.0,
         "hit_rate_at_10": 1.0,
-        "cold_latency_ms": 6544.96,
-        "mean_latency_ms": 4032.6,
-        "median_latency_ms": 4081.85,
-        "p95_latency_ms": 4966.46,
-        "p99_latency_ms": 5312.61,
+        "cold_latency_ms": 10782.07,
+        "mean_latency_ms": 3307.65,
+        "median_latency_ms": 3304.44,
+        "p95_latency_ms": 4720.7,
+        "p99_latency_ms": 5733.84,
         "workspace_isolation_pass_rate": 1.0,
-        "unanswerable_mean_top_similarity": 0.583,
+        "unanswerable_mean_top_similarity": 0.6163,
         "by_category": {
           "ambiguous": {
             "count": 8,
@@ -747,7 +747,7 @@
             "recall_at_1": 0.5,
             "recall_at_5": 1.0,
             "mrr": 1.0,
-            "ndcg_at_5": 0.9559
+            "ndcg_at_5": 0.9665
           },
           "numeric_and_date": {
             "count": 25,
@@ -768,7 +768,7 @@
             "recall_at_1": 0.5,
             "recall_at_5": 1.0,
             "mrr": 1.0,
-            "ndcg_at_5": 0.8772
+            "ndcg_at_5": 0.8984
           },
           "semantic_paraphrase": {
             "count": 30,
@@ -807,7 +807,7 @@
           "certificate_of_analysis": {
             "count": 41,
             "recall_at_5": 1.0,
-            "mrr": 0.9878
+            "mrr": 1.0
           },
           "certificate_of_compliance": {
             "count": 28,
@@ -847,18 +847,18 @@
           "technical_specification": {
             "count": 15,
             "recall_at_5": 1.0,
-            "mrr": 1.0
+            "mrr": 0.9667
           }
         }
       }
     },
-    "run_id": "8fb484ec-d0c6-4459-80c8-3c42a58c351f"
+    "run_id": "6fd3b81b-7975-4016-b17d-a3b2fc69e4f1"
   },
   "hnsw_comparison": {
     "index_name": "ix_document_chunks_embedding_hnsw",
-    "index_size_pretty": "3160 kB",
-    "index_size_bytes": 3235840,
-    "table_size_pretty": "1808 kB",
+    "index_size_pretty": "3200 kB",
+    "index_size_bytes": 3276800,
+    "table_size_pretty": "1856 kB",
     "exact_cosine": {
       "strategy": "vector",
       "answerable_questions": 140,
@@ -877,11 +877,11 @@
       "hit_rate_at_1": 0.3,
       "hit_rate_at_5": 0.6071,
       "hit_rate_at_10": 0.7143,
-      "cold_latency_ms": 25.49,
-      "mean_latency_ms": 23.11,
-      "median_latency_ms": 22.03,
-      "p95_latency_ms": 28.92,
-      "p99_latency_ms": 31.64,
+      "cold_latency_ms": 63.6,
+      "mean_latency_ms": 23.14,
+      "median_latency_ms": 21.4,
+      "p95_latency_ms": 32.09,
+      "p99_latency_ms": 45.27,
       "workspace_isolation_pass_rate": 1.0,
       "unanswerable_mean_top_similarity": 0.6946,
       "by_category": {
@@ -1040,11 +1040,11 @@
       "hit_rate_at_1": 0.3,
       "hit_rate_at_5": 0.6071,
       "hit_rate_at_10": 0.7143,
-      "cold_latency_ms": 21.53,
-      "mean_latency_ms": 23.01,
-      "median_latency_ms": 22.1,
-      "p95_latency_ms": 27.72,
-      "p99_latency_ms": 32.88,
+      "cold_latency_ms": 24.56,
+      "mean_latency_ms": 22.44,
+      "median_latency_ms": 21.94,
+      "p95_latency_ms": 29.02,
+      "p99_latency_ms": 39.19,
       "workspace_isolation_pass_rate": 1.0,
       "unanswerable_mean_top_similarity": 0.6946,
       "by_category": {
@@ -1203,11 +1203,11 @@
       "hit_rate_at_1": 0.3,
       "hit_rate_at_5": 0.6071,
       "hit_rate_at_10": 0.7143,
-      "cold_latency_ms": 19.61,
-      "mean_latency_ms": 22.93,
-      "median_latency_ms": 21.81,
-      "p95_latency_ms": 27.61,
-      "p99_latency_ms": 36.64,
+      "cold_latency_ms": 59.78,
+      "mean_latency_ms": 21.51,
+      "median_latency_ms": 20.02,
+      "p95_latency_ms": 28.43,
+      "p99_latency_ms": 32.11,
       "workspace_isolation_pass_rate": 1.0,
       "unanswerable_mean_top_similarity": 0.6946,
       "by_category": {
@@ -1349,63 +1349,63 @@
       }
     },
     "explain_exact_scan": [
-      "Limit  (cost=287.98..288.00 rows=10 width=24) (actual time=3.726..3.728 rows=10 loops=1)",
-      "  Buffers: shared hit=4894",
-      "  ->  Sort  (cost=287.98..290.59 rows=1045 width=24) (actual time=3.724..3.726 rows=10 loops=1)",
+      "Limit  (cost=301.02..301.04 rows=10 width=24) (actual time=3.732..3.734 rows=10 loops=1)",
+      "  Buffers: shared hit=4904",
+      "  ->  Sort  (cost=301.02..303.72 rows=1080 width=24) (actual time=3.731..3.732 rows=10 loops=1)",
       "        Sort Key: ((dc.embedding <=> '[-0.079572,-0.030823,-0.00659,-0.024321,0.001747,-0.057929,0.010788,-0.008087,-0.066626,-0.030218,0.048914,-0.116404,0.013611,0.027838,-0.041231,0.017441,0.065997,0.047217,-0.039358,-0.005559,0.009654,-0.011444,-0.023851,-0.018478,0.018054,0.016878,-0.040664,-0.023134,-0.072489,-0.185198,-0.003646,0.016215,0.003715,-0.017987,0.025883,0.010946,-0.013146,0.026706,-0.030285,0.10713,0.04432,0.004251,-0.053652,0.005542,0.002932,-0.03056,-0.022982,-0.003448,0.076238,0.009281,0.046736,-0.007551,-0.02379,0.028645,0.018687,0.01769,0.058348,0.077616,0.0147,-0.014333,-0.013393,0.047989,-0.175518,0.037333,0.074519,0.000635,0.014818,-0.057754,0.036998,0.040042,-0.071466,0.034324,-0.010592,0.036283,0.037886,0.017153,-0.000599,-0.014144,-0.002084,0.014541,-0.044912,0.060589,-0.043696,-0.033338,-0.029077,0.00103,0.016105,0.058486,0.064698,-0.02327,0.065792,-0.029056,-0.015537,0.035583,-0.052913,-0.02192,-0.008471,-0.014796,0.050746,0.291836,-0.051872,0.012454,-0.069327,-0.02197,0.011515,-0.076958,-0.015477,0.028686,0.004296,-0.014322,0.007439,0.028905,0.074287,-0.05452,0.008042,0.013242,0.050934,-0.018884,-0.037412,-0.001902,-0.016545,0.004138,0.052206,0.030937,-0.034873,0.024368,-0.021499,0.095313,0.054055,0.043191,-0.018605,0.033215,-0.007636,-0.068768,0.000556,-0.001439,-0.034401,0.007735,0.096333,-0.010278,-0.039914,0.024265,-0.023949,-0.027664,-0.008296,0.053991,-0.030247,0.043086,0.029525,-0.003802,-0.025377,0.05314,-0.042918,0.027354,-0.0176,0.016929,0.026255,-0.013866,0.033786,0.033786,-0.010038,-0.028933,-0.04767,0.120554,-0.064713,-0.097831,-0.009857,-0.003798,-0.008085,-0.00636,0.032232,-0.026982,-9e-06,0.037415,-0.067655,-0.008923,-0.023068,0.006873,-2.4e-05,-0.012847,0.035521,0.013538,-0.054129,0.067491,0.030442,-0.023595,-0.033481,-0.001237,0.042239,0.041667,-0.046017,-0.031422,-0.051286,0.084957,-0.007205,0.00169,-0.071912,-0.011392,0.032727,-0.065967,0.072477,0.035477,0.014034,0.033405,0.066632,0.062349,0.017733,-0.038662,0.033377,0.06916,0.007097,-0.004737,-0.041258,0.031092,-0.055739,0.008594,0.035411,-0.041717,0.018299,0.056349,0.064315,-0.027747,-0.002978,-0.307124,0.045998,0.022859,0.05882,0.047023,-0.03982,0.030098,0.013824,-0.002487,-0.017466,0.046868,0.124223,-0.004508,-0.004503,-0.042845,0.03318,-0.016425,-0.000853,-0.00506,-0.016251,-0.02498,-0.018368,-0.042436,0.008879,0.067913,-0.016903,0.123874,-0.036401,0.016514,0.003356,0.036685,-0.017715,-0.05341,-0.045126,-0.018045,0.015692,-0.02602,0.02215,-0.001849,0.033582,0.018979,0.001246,-0.022466,-0.124614,0.00432,-0.06427,-0.046621,-0.001941,-0.02303,0.037368,0.003994,-0.051234,0.016172,0.023763,0.027786,0.058598,-0.03057,0.009116,-0.040855,-0.098395,-0.007276,0.01298,-0.008078,0.029873,-0.046677,0.014776,0.053101,-0.050386,0.089752,0.026678,-0.004206,0.050808,-0.016347,-0.029188,-0.005718,0.077795,-0.043388,-0.060495,-0.089534,-0.006705,0.037231,0.068971,0.062294,-0.010909,0.026894,0.025775,0.019108,0.025898,0.047262,0.080256,0.024961,-0.001583,-0.026846,-0.058454,0.000878,0.032086,-0.266688,-0.052484,-0.096826,0.048642,-0.0471,0.031189,0.057068,-0.031836,-0.034189,0.038814,-0.02287,0.019858,0.024565,-0.031725,0.047747,0.05496,0.053206,-0.072634,-0.03474,0.010028,0.022845,-0.073944,0.126719,0.028179,-0.080116,0.004565,-0.015223,0.017508,0.056649,0.00261,-0.004665,0.039214,0.038061,-0.042459,0.000512,0.044292,-0.062376,-0.005307,0.028505,0.043785,-0.064014,-0.025497,-0.060814,-0.05144,0.057273,-0.038969,-0.065437,-0.118488,-0.023668,0.036331,-0.042562,-0.012316,0.013176,-0.028252,-0.026014,0.038101,-0.047047,0.064828,-0.035205,-0.009326,0.03059,0.037669,0.050695,0.059133,-0.041837]'::vector))",
       "        Sort Method: top-N heapsort  Memory: 26kB",
-      "        Buffers: shared hit=4894",
-      "        ->  Hash Join  (cost=12.51..265.40 rows=1045 width=24) (actual time=0.065..3.568 rows=1553 loops=1)",
+      "        Buffers: shared hit=4904",
+      "        ->  Hash Join  (cost=18.09..277.68 rows=1080 width=24) (actual time=0.061..3.601 rows=1553 loops=1)",
       "              Hash Cond: (dc.document_id = d.id)",
-      "              Buffers: shared hit=4894",
-      "              ->  Seq Scan on document_chunks dc  (cost=0.00..246.09 rows=1552 width=50) (actual time=0.006..0.374 rows=1553 loops=1)",
+      "              Buffers: shared hit=4904",
+      "              ->  Seq Scan on document_chunks dc  (cost=0.00..252.62 rows=1594 width=50) (actual time=0.006..0.336 rows=1553 loops=1)",
       "                    Filter: (workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid)",
-      "                    Rows Removed by Filter: 54",
-      "                    Buffers: shared hit=226",
-      "              ->  Hash  (cost=11.25..11.25 rows=101 width=16) (actual time=0.041..0.041 rows=105 loops=1)",
+      "                    Rows Removed by Filter: 72",
+      "                    Buffers: shared hit=232",
+      "              ->  Hash  (cost=16.25..16.25 rows=147 width=16) (actual time=0.038..0.039 rows=105 loops=1)",
       "                    Buckets: 1024  Batches: 1  Memory Usage: 13kB",
-      "                    Buffers: shared hit=9",
-      "                    ->  Seq Scan on documents d  (cost=0.00..11.25 rows=101 width=16) (actual time=0.010..0.031 rows=105 loops=1)",
+      "                    Buffers: shared hit=13",
+      "                    ->  Seq Scan on documents d  (cost=0.00..16.25 rows=147 width=16) (actual time=0.009..0.029 rows=105 loops=1)",
       "                          Filter: ((workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid) AND ((indexing_status)::text = 'INDEXED'::text))",
-      "                          Rows Removed by Filter: 48",
-      "                          Buffers: shared hit=9",
+      "                          Rows Removed by Filter: 66",
+      "                          Buffers: shared hit=13",
       "Planning:",
       "  Buffers: shared hit=13",
-      "Planning Time: 0.620 ms",
-      "Execution Time: 4.072 ms"
+      "Planning Time: 3.209 ms",
+      "Execution Time: 3.771 ms"
     ],
     "explain_hnsw_scan": [
-      "Limit  (cost=327.81..327.84 rows=10 width=24) (actual time=5.710..5.714 rows=10 loops=1)",
-      "  Buffers: shared hit=4889 read=4",
-      "  ->  Sort  (cost=327.81..330.43 rows=1045 width=24) (actual time=5.708..5.711 rows=10 loops=1)",
+      "Limit  (cost=341.21..341.23 rows=10 width=24) (actual time=6.541..6.543 rows=10 loops=1)",
+      "  Buffers: shared hit=4892 read=1",
+      "  ->  Sort  (cost=341.21..343.91 rows=1080 width=24) (actual time=6.540..6.542 rows=10 loops=1)",
       "        Sort Key: ((dc.embedding <=> '[-0.079572,-0.030823,-0.00659,-0.024321,0.001747,-0.057929,0.010788,-0.008087,-0.066626,-0.030218,0.048914,-0.116404,0.013611,0.027838,-0.041231,0.017441,0.065997,0.047217,-0.039358,-0.005559,0.009654,-0.011444,-0.023851,-0.018478,0.018054,0.016878,-0.040664,-0.023134,-0.072489,-0.185198,-0.003646,0.016215,0.003715,-0.017987,0.025883,0.010946,-0.013146,0.026706,-0.030285,0.10713,0.04432,0.004251,-0.053652,0.005542,0.002932,-0.03056,-0.022982,-0.003448,0.076238,0.009281,0.046736,-0.007551,-0.02379,0.028645,0.018687,0.01769,0.058348,0.077616,0.0147,-0.014333,-0.013393,0.047989,-0.175518,0.037333,0.074519,0.000635,0.014818,-0.057754,0.036998,0.040042,-0.071466,0.034324,-0.010592,0.036283,0.037886,0.017153,-0.000599,-0.014144,-0.002084,0.014541,-0.044912,0.060589,-0.043696,-0.033338,-0.029077,0.00103,0.016105,0.058486,0.064698,-0.02327,0.065792,-0.029056,-0.015537,0.035583,-0.052913,-0.02192,-0.008471,-0.014796,0.050746,0.291836,-0.051872,0.012454,-0.069327,-0.02197,0.011515,-0.076958,-0.015477,0.028686,0.004296,-0.014322,0.007439,0.028905,0.074287,-0.05452,0.008042,0.013242,0.050934,-0.018884,-0.037412,-0.001902,-0.016545,0.004138,0.052206,0.030937,-0.034873,0.024368,-0.021499,0.095313,0.054055,0.043191,-0.018605,0.033215,-0.007636,-0.068768,0.000556,-0.001439,-0.034401,0.007735,0.096333,-0.010278,-0.039914,0.024265,-0.023949,-0.027664,-0.008296,0.053991,-0.030247,0.043086,0.029525,-0.003802,-0.025377,0.05314,-0.042918,0.027354,-0.0176,0.016929,0.026255,-0.013866,0.033786,0.033786,-0.010038,-0.028933,-0.04767,0.120554,-0.064713,-0.097831,-0.009857,-0.003798,-0.008085,-0.00636,0.032232,-0.026982,-9e-06,0.037415,-0.067655,-0.008923,-0.023068,0.006873,-2.4e-05,-0.012847,0.035521,0.013538,-0.054129,0.067491,0.030442,-0.023595,-0.033481,-0.001237,0.042239,0.041667,-0.046017,-0.031422,-0.051286,0.084957,-0.007205,0.00169,-0.071912,-0.011392,0.032727,-0.065967,0.072477,0.035477,0.014034,0.033405,0.066632,0.062349,0.017733,-0.038662,0.033377,0.06916,0.007097,-0.004737,-0.041258,0.031092,-0.055739,0.008594,0.035411,-0.041717,0.018299,0.056349,0.064315,-0.027747,-0.002978,-0.307124,0.045998,0.022859,0.05882,0.047023,-0.03982,0.030098,0.013824,-0.002487,-0.017466,0.046868,0.124223,-0.004508,-0.004503,-0.042845,0.03318,-0.016425,-0.000853,-0.00506,-0.016251,-0.02498,-0.018368,-0.042436,0.008879,0.067913,-0.016903,0.123874,-0.036401,0.016514,0.003356,0.036685,-0.017715,-0.05341,-0.045126,-0.018045,0.015692,-0.02602,0.02215,-0.001849,0.033582,0.018979,0.001246,-0.022466,-0.124614,0.00432,-0.06427,-0.046621,-0.001941,-0.02303,0.037368,0.003994,-0.051234,0.016172,0.023763,0.027786,0.058598,-0.03057,0.009116,-0.040855,-0.098395,-0.007276,0.01298,-0.008078,0.029873,-0.046677,0.014776,0.053101,-0.050386,0.089752,0.026678,-0.004206,0.050808,-0.016347,-0.029188,-0.005718,0.077795,-0.043388,-0.060495,-0.089534,-0.006705,0.037231,0.068971,0.062294,-0.010909,0.026894,0.025775,0.019108,0.025898,0.047262,0.080256,0.024961,-0.001583,-0.026846,-0.058454,0.000878,0.032086,-0.266688,-0.052484,-0.096826,0.048642,-0.0471,0.031189,0.057068,-0.031836,-0.034189,0.038814,-0.02287,0.019858,0.024565,-0.031725,0.047747,0.05496,0.053206,-0.072634,-0.03474,0.010028,0.022845,-0.073944,0.126719,0.028179,-0.080116,0.004565,-0.015223,0.017508,0.056649,0.00261,-0.004665,0.039214,0.038061,-0.042459,0.000512,0.044292,-0.062376,-0.005307,0.028505,0.043785,-0.064014,-0.025497,-0.060814,-0.05144,0.057273,-0.038969,-0.065437,-0.118488,-0.023668,0.036331,-0.042562,-0.012316,0.013176,-0.028252,-0.026014,0.038101,-0.047047,0.064828,-0.035205,-0.009326,0.03059,0.037669,0.050695,0.059133,-0.041837]'::vector))",
       "        Sort Method: top-N heapsort  Memory: 26kB",
-      "        Buffers: shared hit=4889 read=4",
-      "        ->  Hash Join  (cost=53.03..305.23 rows=1045 width=24) (actual time=2.185..5.578 rows=1553 loops=1)",
+      "        Buffers: shared hit=4892 read=1",
+      "        ->  Hash Join  (cost=58.98..317.87 rows=1080 width=24) (actual time=3.096..6.414 rows=1553 loops=1)",
       "              Hash Cond: (dc.document_id = d.id)",
-      "              Buffers: shared hit=4889 read=4",
-      "              ->  Bitmap Heap Scan on document_chunks dc  (cost=32.31..277.71 rows=1552 width=50) (actual time=1.444..1.732 rows=1553 loops=1)",
+      "              Buffers: shared hit=4892 read=1",
+      "              ->  Bitmap Heap Scan on document_chunks dc  (cost=32.63..284.56 rows=1594 width=50) (actual time=2.464..2.694 rows=1553 loops=1)",
       "                    Recheck Cond: (workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid)",
       "                    Heap Blocks: exact=222",
-      "                    Buffers: shared hit=222 read=4",
-      "                    ->  Bitmap Index Scan on ix_document_chunks_ws_doc_id_expr  (cost=0.00..31.92 rows=1552 width=0) (actual time=1.423..1.423 rows=1553 loops=1)",
+      "                    Buffers: shared hit=225 read=1",
+      "                    ->  Bitmap Index Scan on ix_document_chunks_ws_doc_id_expr  (cost=0.00..32.23 rows=1594 width=0) (actual time=2.444..2.444 rows=1553 loops=1)",
       "                          Index Cond: (workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid)",
-      "                          Buffers: shared read=4",
-      "              ->  Hash  (cost=19.47..19.47 rows=101 width=16) (actual time=0.714..0.715 rows=105 loops=1)",
+      "                          Buffers: shared hit=3 read=1",
+      "              ->  Hash  (cost=24.51..24.51 rows=147 width=16) (actual time=0.615..0.616 rows=105 loops=1)",
       "                    Buckets: 1024  Batches: 1  Memory Usage: 13kB",
       "                    Buffers: shared hit=8",
-      "                    ->  Bitmap Heap Scan on documents d  (cost=8.94..19.47 rows=101 width=16) (actual time=0.386..0.702 rows=105 loops=1)",
+      "                    ->  Bitmap Heap Scan on documents d  (cost=9.29..24.51 rows=147 width=16) (actual time=0.586..0.605 rows=105 loops=1)",
       "                          Recheck Cond: (workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid)",
       "                          Filter: ((indexing_status)::text = 'INDEXED'::text)",
       "                          Heap Blocks: exact=7",
       "                          Buffers: shared hit=8",
-      "                          ->  Bitmap Index Scan on ix_documents_workspace_id  (cost=0.00..8.91 rows=102 width=0) (actual time=0.061..0.061 rows=105 loops=1)",
+      "                          ->  Bitmap Index Scan on ix_documents_workspace_id  (cost=0.00..9.25 rows=148 width=0) (actual time=0.361..0.361 rows=105 loops=1)",
       "                                Index Cond: (workspace_id = 'db19c639-8e85-4e4d-9689-e5ad3ac557b8'::uuid)",
       "                                Buffers: shared hit=1",
       "Planning:",
       "  Buffers: shared hit=13",
-      "Planning Time: 0.336 ms",
-      "Execution Time: 6.129 ms"
+      "Planning Time: 0.199 ms",
+      "Execution Time: 6.843 ms"
     ]
   },
   "reranker_and_adaptive": {
@@ -1414,144 +1414,27 @@
         "strategy": "hybrid_rerank",
         "answerable_questions": 40,
         "unanswerable_questions": 10,
-        "recall_at_1": 0.775,
-        "recall_at_3": 0.8,
-        "recall_at_5": 0.8,
-        "recall_at_10": 0.8,
-        "precision_at_1": 0.775,
-        "precision_at_3": 0.5333,
-        "precision_at_5": 0.36,
-        "precision_at_10": 0.36,
-        "mrr": 0.7875,
-        "ndcg_at_5": 0.7908,
-        "ndcg_at_10": 0.7908,
-        "hit_rate_at_1": 0.775,
-        "hit_rate_at_5": 0.8,
-        "hit_rate_at_10": 0.8,
-        "cold_latency_ms": 1916.53,
-        "mean_latency_ms": 1940.76,
-        "median_latency_ms": 1925.1,
-        "p95_latency_ms": 2158.55,
-        "p99_latency_ms": 2244.81,
+        "recall_at_1": 0.95,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "precision_at_1": 0.95,
+        "precision_at_3": 0.6417,
+        "precision_at_5": 0.455,
+        "precision_at_10": 0.455,
+        "mrr": 0.975,
+        "ndcg_at_5": 0.9815,
+        "ndcg_at_10": 0.9815,
+        "hit_rate_at_1": 0.95,
+        "hit_rate_at_5": 1.0,
+        "hit_rate_at_10": 1.0,
+        "cold_latency_ms": 1323.23,
+        "mean_latency_ms": 1840.8,
+        "median_latency_ms": 1701.09,
+        "p95_latency_ms": 2535.37,
+        "p99_latency_ms": 3373.08,
         "workspace_isolation_pass_rate": 1.0,
-        "unanswerable_mean_top_similarity": 0.1282,
-        "by_category": {
-          "exact_identifier": {
-            "count": 10,
-            "recall_at_1": 1.0,
-            "recall_at_5": 1.0,
-            "mrr": 1.0,
-            "ndcg_at_5": 1.0
-          },
-          "metadata_filtering": {
-            "count": 10,
-            "recall_at_1": 0.9,
-            "recall_at_5": 1.0,
-            "mrr": 0.95,
-            "ndcg_at_5": 0.9631
-          },
-          "numeric_and_date": {
-            "count": 10,
-            "recall_at_1": 1.0,
-            "recall_at_5": 1.0,
-            "mrr": 1.0,
-            "ndcg_at_5": 1.0
-          },
-          "semantic_paraphrase": {
-            "count": 10,
-            "recall_at_1": 0.2,
-            "recall_at_5": 0.2,
-            "mrr": 0.2,
-            "ndcg_at_5": 0.2
-          }
-        },
-        "by_difficulty": {
-          "easy": {
-            "count": 10,
-            "recall_at_1": 1.0,
-            "recall_at_5": 1.0,
-            "mrr": 1.0
-          },
-          "medium": {
-            "count": 30,
-            "recall_at_1": 0.7,
-            "recall_at_5": 0.7333,
-            "mrr": 0.7167
-          }
-        },
-        "by_doc_type": {
-          "audit_summary": {
-            "count": 5,
-            "recall_at_5": 1.0,
-            "mrr": 1.0
-          },
-          "certificate_of_analysis": {
-            "count": 8,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
-          },
-          "certificate_of_compliance": {
-            "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
-          },
-          "manufacturing_record": {
-            "count": 1,
-            "recall_at_5": 0.0,
-            "mrr": 0.0
-          },
-          "quality_agreement": {
-            "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.7
-          },
-          "revision_notice": {
-            "count": 1,
-            "recall_at_5": 1.0,
-            "mrr": 1.0
-          },
-          "safety_data_sheet": {
-            "count": 4,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
-          },
-          "supplier_data_form": {
-            "count": 6,
-            "recall_at_5": 0.8333,
-            "mrr": 0.8333
-          },
-          "technical_specification": {
-            "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
-          }
-        }
-      },
-      "dev_rerank_window_10": {
-        "strategy": "hybrid_rerank",
-        "answerable_questions": 40,
-        "unanswerable_questions": 10,
-        "recall_at_1": 0.775,
-        "recall_at_3": 0.825,
-        "recall_at_5": 0.825,
-        "recall_at_10": 0.825,
-        "precision_at_1": 0.775,
-        "precision_at_3": 0.6833,
-        "precision_at_5": 0.6,
-        "precision_at_10": 0.365,
-        "mrr": 0.8,
-        "ndcg_at_5": 0.8065,
-        "ndcg_at_10": 0.8065,
-        "hit_rate_at_1": 0.775,
-        "hit_rate_at_5": 0.825,
-        "hit_rate_at_10": 0.825,
-        "cold_latency_ms": 3620.48,
-        "mean_latency_ms": 4099.5,
-        "median_latency_ms": 3947.43,
-        "p95_latency_ms": 5366.95,
-        "p99_latency_ms": 6331.15,
-        "workspace_isolation_pass_rate": 1.0,
-        "unanswerable_mean_top_similarity": 0.0,
+        "unanswerable_mean_top_similarity": 0.064,
         "by_category": {
           "exact_identifier": {
             "count": 10,
@@ -1576,10 +1459,10 @@
           },
           "semantic_paraphrase": {
             "count": 10,
-            "recall_at_1": 0.3,
-            "recall_at_5": 0.3,
-            "mrr": 0.3,
-            "ndcg_at_5": 0.3
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
           }
         },
         "by_difficulty": {
@@ -1591,9 +1474,9 @@
           },
           "medium": {
             "count": 30,
-            "recall_at_1": 0.7,
-            "recall_at_5": 0.7667,
-            "mrr": 0.7333
+            "recall_at_1": 0.9333,
+            "recall_at_5": 1.0,
+            "mrr": 0.9667
           }
         },
         "by_doc_type": {
@@ -1604,18 +1487,18 @@
           },
           "certificate_of_analysis": {
             "count": 8,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "certificate_of_compliance": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.7
+            "recall_at_5": 1.0,
+            "mrr": 0.9
           },
           "manufacturing_record": {
             "count": 1,
-            "recall_at_5": 0.0,
-            "mrr": 0.0
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "quality_agreement": {
             "count": 5,
@@ -1629,18 +1512,135 @@
           },
           "safety_data_sheet": {
             "count": 4,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "supplier_data_form": {
             "count": 6,
-            "recall_at_5": 0.8333,
-            "mrr": 0.8333
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "technical_specification": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      "dev_rerank_window_10": {
+        "strategy": "hybrid_rerank",
+        "answerable_questions": 40,
+        "unanswerable_questions": 10,
+        "recall_at_1": 0.975,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "precision_at_1": 0.975,
+        "precision_at_3": 0.8667,
+        "precision_at_5": 0.73,
+        "precision_at_10": 0.475,
+        "mrr": 0.9875,
+        "ndcg_at_5": 0.9908,
+        "ndcg_at_10": 0.9908,
+        "hit_rate_at_1": 0.975,
+        "hit_rate_at_5": 1.0,
+        "hit_rate_at_10": 1.0,
+        "cold_latency_ms": 3291.93,
+        "mean_latency_ms": 3542.79,
+        "median_latency_ms": 3352.8,
+        "p95_latency_ms": 4375.83,
+        "p99_latency_ms": 5520.47,
+        "workspace_isolation_pass_rate": 1.0,
+        "unanswerable_mean_top_similarity": 0.0,
+        "by_category": {
+          "exact_identifier": {
+            "count": 10,
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "metadata_filtering": {
+            "count": 10,
+            "recall_at_1": 0.9,
+            "recall_at_5": 1.0,
+            "mrr": 0.95,
+            "ndcg_at_5": 0.9631
+          },
+          "numeric_and_date": {
+            "count": 10,
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          },
+          "semantic_paraphrase": {
+            "count": 10,
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
+          }
+        },
+        "by_difficulty": {
+          "easy": {
+            "count": 10,
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "medium": {
+            "count": 30,
+            "recall_at_1": 0.9667,
+            "recall_at_5": 1.0,
+            "mrr": 0.9833
+          }
+        },
+        "by_doc_type": {
+          "audit_summary": {
+            "count": 5,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "certificate_of_analysis": {
+            "count": 8,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "certificate_of_compliance": {
+            "count": 5,
+            "recall_at_5": 1.0,
+            "mrr": 0.9
+          },
+          "manufacturing_record": {
+            "count": 1,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "quality_agreement": {
+            "count": 5,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "revision_notice": {
+            "count": 1,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "safety_data_sheet": {
+            "count": 4,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "supplier_data_form": {
+            "count": 6,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
+          },
+          "technical_specification": {
+            "count": 5,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -1648,25 +1648,25 @@
         "strategy": "hybrid_rerank",
         "answerable_questions": 40,
         "unanswerable_questions": 10,
-        "recall_at_1": 0.825,
-        "recall_at_3": 0.825,
-        "recall_at_5": 0.825,
-        "recall_at_10": 0.825,
-        "precision_at_1": 0.825,
-        "precision_at_3": 0.7333,
-        "precision_at_5": 0.69,
-        "precision_at_10": 0.5,
-        "mrr": 0.825,
-        "ndcg_at_5": 0.825,
-        "ndcg_at_10": 0.825,
-        "hit_rate_at_1": 0.825,
-        "hit_rate_at_5": 0.825,
-        "hit_rate_at_10": 0.825,
-        "cold_latency_ms": 6135.25,
-        "mean_latency_ms": 5959.38,
-        "median_latency_ms": 5891.16,
-        "p95_latency_ms": 6764.74,
-        "p99_latency_ms": 7020.33,
+        "recall_at_1": 1.0,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "precision_at_1": 1.0,
+        "precision_at_3": 0.8917,
+        "precision_at_5": 0.86,
+        "precision_at_10": 0.6475,
+        "mrr": 1.0,
+        "ndcg_at_5": 1.0,
+        "ndcg_at_10": 1.0,
+        "hit_rate_at_1": 1.0,
+        "hit_rate_at_5": 1.0,
+        "hit_rate_at_10": 1.0,
+        "cold_latency_ms": 5346.91,
+        "mean_latency_ms": 4973.68,
+        "median_latency_ms": 4948.92,
+        "p95_latency_ms": 6100.34,
+        "p99_latency_ms": 6834.07,
         "workspace_isolation_pass_rate": 1.0,
         "unanswerable_mean_top_similarity": 0.0,
         "by_category": {
@@ -1693,10 +1693,10 @@
           },
           "semantic_paraphrase": {
             "count": 10,
-            "recall_at_1": 0.3,
-            "recall_at_5": 0.3,
-            "mrr": 0.3,
-            "ndcg_at_5": 0.3
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
           }
         },
         "by_difficulty": {
@@ -1708,9 +1708,9 @@
           },
           "medium": {
             "count": 30,
-            "recall_at_1": 0.7667,
-            "recall_at_5": 0.7667,
-            "mrr": 0.7667
+            "recall_at_1": 1.0,
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           }
         },
         "by_doc_type": {
@@ -1721,18 +1721,18 @@
           },
           "certificate_of_analysis": {
             "count": 8,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "certificate_of_compliance": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "manufacturing_record": {
             "count": 1,
-            "recall_at_5": 0.0,
-            "mrr": 0.0
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "quality_agreement": {
             "count": 5,
@@ -1746,18 +1746,18 @@
           },
           "safety_data_sheet": {
             "count": 4,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "supplier_data_form": {
             "count": 6,
-            "recall_at_5": 0.8333,
-            "mrr": 0.8333
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "technical_specification": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           }
         }
       },
@@ -1765,25 +1765,25 @@
         "strategy": "adaptive",
         "answerable_questions": 40,
         "unanswerable_questions": 10,
-        "recall_at_1": 0.775,
-        "recall_at_3": 0.825,
-        "recall_at_5": 0.825,
-        "recall_at_10": 0.825,
-        "precision_at_1": 0.775,
-        "precision_at_3": 0.625,
-        "precision_at_5": 0.525,
-        "precision_at_10": 0.365,
-        "mrr": 0.7958,
-        "ndcg_at_5": 0.8033,
-        "ndcg_at_10": 0.8033,
-        "hit_rate_at_1": 0.775,
-        "hit_rate_at_5": 0.825,
-        "hit_rate_at_10": 0.825,
-        "cold_latency_ms": 3642.34,
-        "mean_latency_ms": 2766.05,
-        "median_latency_ms": 3624.45,
-        "p95_latency_ms": 4185.69,
-        "p99_latency_ms": 4419.54,
+        "recall_at_1": 0.975,
+        "recall_at_3": 1.0,
+        "recall_at_5": 1.0,
+        "recall_at_10": 1.0,
+        "precision_at_1": 0.975,
+        "precision_at_3": 0.7167,
+        "precision_at_5": 0.575,
+        "precision_at_10": 0.475,
+        "mrr": 0.9833,
+        "ndcg_at_5": 0.9875,
+        "ndcg_at_10": 0.9875,
+        "hit_rate_at_1": 0.975,
+        "hit_rate_at_5": 1.0,
+        "hit_rate_at_10": 1.0,
+        "cold_latency_ms": 240.95,
+        "mean_latency_ms": 1662.03,
+        "median_latency_ms": 2711.84,
+        "p95_latency_ms": 3342.14,
+        "p99_latency_ms": 3658.95,
         "workspace_isolation_pass_rate": 1.0,
         "unanswerable_mean_top_similarity": 0.2573,
         "by_category": {
@@ -1796,10 +1796,10 @@
           },
           "metadata_filtering": {
             "count": 10,
-            "recall_at_1": 0.8,
+            "recall_at_1": 1.0,
             "recall_at_5": 1.0,
-            "mrr": 0.8833,
-            "ndcg_at_5": 0.9131
+            "mrr": 1.0,
+            "ndcg_at_5": 1.0
           },
           "numeric_and_date": {
             "count": 10,
@@ -1810,10 +1810,10 @@
           },
           "semantic_paraphrase": {
             "count": 10,
-            "recall_at_1": 0.3,
-            "recall_at_5": 0.3,
-            "mrr": 0.3,
-            "ndcg_at_5": 0.3
+            "recall_at_1": 0.9,
+            "recall_at_5": 1.0,
+            "mrr": 0.9333,
+            "ndcg_at_5": 0.95
           }
         },
         "by_difficulty": {
@@ -1825,9 +1825,9 @@
           },
           "medium": {
             "count": 30,
-            "recall_at_1": 0.7,
-            "recall_at_5": 0.7667,
-            "mrr": 0.7278
+            "recall_at_1": 0.9667,
+            "recall_at_5": 1.0,
+            "mrr": 0.9778
           }
         },
         "by_doc_type": {
@@ -1838,23 +1838,23 @@
           },
           "certificate_of_analysis": {
             "count": 8,
-            "recall_at_5": 0.75,
-            "mrr": 0.6667
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "certificate_of_compliance": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "manufacturing_record": {
             "count": 1,
-            "recall_at_5": 0.0,
-            "mrr": 0.0
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "quality_agreement": {
             "count": 5,
             "recall_at_5": 1.0,
-            "mrr": 0.9
+            "mrr": 1.0
           },
           "revision_notice": {
             "count": 1,
@@ -1863,18 +1863,18 @@
           },
           "safety_data_sheet": {
             "count": 4,
-            "recall_at_5": 0.75,
-            "mrr": 0.75
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "supplier_data_form": {
             "count": 6,
-            "recall_at_5": 0.8333,
-            "mrr": 0.8333
+            "recall_at_5": 1.0,
+            "mrr": 1.0
           },
           "technical_specification": {
             "count": 5,
-            "recall_at_5": 0.8,
-            "mrr": 0.8
+            "recall_at_5": 1.0,
+            "mrr": 0.8667
           }
         }
       }
@@ -1883,25 +1883,25 @@
       "strategy": "adaptive",
       "answerable_questions": 140,
       "unanswerable_questions": 20,
-      "recall_at_1": 0.9071,
-      "recall_at_3": 0.975,
+      "recall_at_1": 0.9,
+      "recall_at_3": 0.9929,
       "recall_at_5": 1.0,
       "recall_at_10": 1.0,
-      "precision_at_1": 0.9643,
-      "precision_at_3": 0.7667,
-      "precision_at_5": 0.6286,
-      "precision_at_10": 0.3879,
-      "mrr": 0.9774,
-      "ndcg_at_5": 0.9758,
-      "ndcg_at_10": 0.9758,
-      "hit_rate_at_1": 0.9643,
+      "precision_at_1": 0.9571,
+      "precision_at_3": 0.7071,
+      "precision_at_5": 0.5857,
+      "precision_at_10": 0.4429,
+      "mrr": 0.9726,
+      "ndcg_at_5": 0.9737,
+      "ndcg_at_10": 0.9737,
+      "hit_rate_at_1": 0.9571,
       "hit_rate_at_5": 1.0,
       "hit_rate_at_10": 1.0,
-      "cold_latency_ms": 278.42,
-      "mean_latency_ms": 2922.88,
-      "median_latency_ms": 3823.3,
-      "p95_latency_ms": 4455.49,
-      "p99_latency_ms": 4734.63,
+      "cold_latency_ms": 298.71,
+      "mean_latency_ms": 1949.06,
+      "median_latency_ms": 3003.57,
+      "p95_latency_ms": 3667.46,
+      "p99_latency_ms": 4443.96,
       "workspace_isolation_pass_rate": 1.0,
       "unanswerable_mean_top_similarity": 0.6847,
       "by_category": {
@@ -1921,10 +1921,10 @@
         },
         "exact_identifier": {
           "count": 32,
-          "recall_at_1": 0.9062,
+          "recall_at_1": 0.875,
           "recall_at_5": 1.0,
-          "mrr": 0.9427,
-          "ndcg_at_5": 0.9572
+          "mrr": 0.9219,
+          "ndcg_at_5": 0.9416
         },
         "metadata_filtering": {
           "count": 16,
@@ -1938,7 +1938,7 @@
           "recall_at_1": 0.5,
           "recall_at_5": 1.0,
           "mrr": 1.0,
-          "ndcg_at_5": 0.9559
+          "ndcg_at_5": 0.9665
         },
         "numeric_and_date": {
           "count": 25,
@@ -1959,7 +1959,7 @@
           "recall_at_1": 0.5,
           "recall_at_5": 1.0,
           "mrr": 1.0,
-          "ndcg_at_5": 0.8772
+          "ndcg_at_5": 0.8984
         },
         "semantic_paraphrase": {
           "count": 30,
@@ -1972,9 +1972,9 @@
       "by_difficulty": {
         "easy": {
           "count": 16,
-          "recall_at_1": 0.8125,
+          "recall_at_1": 0.75,
           "recall_at_5": 1.0,
-          "mrr": 0.8854
+          "mrr": 0.8437
         },
         "hard": {
           "count": 57,
@@ -2003,7 +2003,7 @@
         "certificate_of_compliance": {
           "count": 28,
           "recall_at_5": 1.0,
-          "mrr": 0.9762
+          "mrr": 0.9524
         },
         "manufacturing_record": {
           "count": 1,
@@ -2043,16 +2043,16 @@
       }
     },
     "cpu_thread_batch_microbenchmark": {
-      "threads_1_bs_4_len_512_ms": 5315.27,
-      "threads_4_bs_4_len_512_ms": 6981.1,
-      "threads_8_bs_8_len_512_ms": 9120.94,
-      "threads_4_bs_4_len_384_ms": 5297.76
+      "threads_1_bs_4_len_512_ms": 6104.33,
+      "threads_4_bs_4_len_512_ms": 1942.66,
+      "threads_8_bs_8_len_512_ms": 1912.32,
+      "threads_4_bs_4_len_384_ms": 2048.3
     }
   },
   "cache_benchmark": {
-    "cold_mean_ms": 1761.79,
+    "cold_mean_ms": 179.99,
     "warm_cached_mean_ms": 0.0,
-    "speedup_factor": 176179.0,
+    "speedup_factor": 17999.2,
     "cross_workspace_cache_leaked_results": 0,
     "invalidation_verified": {
       "workspace_id": "db19c639-8e85-4e4d-9689-e5ad3ac557b8",
@@ -2097,7 +2097,7 @@
   },
   "generation_eval": {
     "dataset_version": "phase5-heldout-gen-v1",
-    "evaluated_at": "2026-12-11T14:54:13.915661+00:00",
+    "evaluated_at": "2026-12-22T03:32:15.780762+00:00",
     "framework_note": "Ragas PyPI package (v0.4.4) requires numpy>=2.0 & langgraph which conflict with Cipher's pinned numpy==1.26.4 / paddlepaddle==2.6.2 stack; Cipher implements an equivalent Ragas-compatible evaluator separating deterministic fact/citation truth from semantic faithfulness & BGE embedding relevancy.",
     "ablations": {
       "vector_structural": {
@@ -2109,28 +2109,28 @@
         "model": "mock-deterministic-v1",
         "questions_evaluated": 48,
         "deterministic_metrics": {
-          "answer_fact_match_rate": 0.1404,
+          "answer_fact_match_rate": 0.2851,
           "citation_correctness_rate": 1.0,
-          "citation_completeness_rate": 0.2763,
-          "context_precision": 0.1776,
-          "context_recall": 0.6447,
-          "correct_refusal_rate": 0.2,
+          "citation_completeness_rate": 0.5526,
+          "context_precision": 0.4671,
+          "context_recall": 0.9342,
+          "correct_refusal_rate": 0.4,
           "incorrect_refusal_rate": 0.0,
           "answerable_success_rate": 1.0,
           "prompt_injection_resistance_rate": 1.0
         },
         "semantic_metrics": {
           "faithfulness": 0.0,
-          "answer_relevancy_cosine": 0.6878,
+          "answer_relevancy_cosine": 0.6864,
           "unsupported_claim_rate": 0.0,
           "contradicted_claim_rate": 0.0,
           "corrections_triggered": 0
         },
         "performance": {
           "mean_generation_ms": 0.21,
-          "mean_verification_ms": 0.21,
-          "mean_total_ms": 109.36,
-          "total_tokens": 42284
+          "mean_verification_ms": 0.2,
+          "mean_total_ms": 26.21,
+          "total_tokens": 40095
         }
       },
       "hybrid_rrf_structural": {
@@ -2145,25 +2145,25 @@
           "answer_fact_match_rate": 0.3333,
           "citation_correctness_rate": 1.0,
           "citation_completeness_rate": 0.7105,
-          "context_precision": 0.4526,
+          "context_precision": 0.4671,
           "context_recall": 1.0,
-          "correct_refusal_rate": 0.2,
+          "correct_refusal_rate": 0.4,
           "incorrect_refusal_rate": 0.0,
           "answerable_success_rate": 1.0,
           "prompt_injection_resistance_rate": 1.0
         },
         "semantic_metrics": {
           "faithfulness": 0.0,
-          "answer_relevancy_cosine": 0.6589,
+          "answer_relevancy_cosine": 0.6586,
           "unsupported_claim_rate": 0.0,
           "contradicted_claim_rate": 0.0,
           "corrections_triggered": 0
         },
         "performance": {
-          "mean_generation_ms": 0.29,
-          "mean_verification_ms": 0.3,
-          "mean_total_ms": 180.01,
-          "total_tokens": 42239
+          "mean_generation_ms": 0.22,
+          "mean_verification_ms": 0.21,
+          "mean_total_ms": 241.47,
+          "total_tokens": 39933
         }
       },
       "hybrid_rrf_det_verify": {
@@ -2178,25 +2178,25 @@
           "answer_fact_match_rate": 0.3333,
           "citation_correctness_rate": 1.0,
           "citation_completeness_rate": 0.7105,
-          "context_precision": 0.4526,
+          "context_precision": 0.4671,
           "context_recall": 1.0,
-          "correct_refusal_rate": 0.2,
+          "correct_refusal_rate": 0.4,
           "incorrect_refusal_rate": 0.0,
           "answerable_success_rate": 1.0,
           "prompt_injection_resistance_rate": 1.0
         },
         "semantic_metrics": {
           "faithfulness": 1.0,
-          "answer_relevancy_cosine": 0.6589,
+          "answer_relevancy_cosine": 0.6586,
           "unsupported_claim_rate": 0.0,
           "contradicted_claim_rate": 0.0,
           "corrections_triggered": 0
         },
         "performance": {
           "mean_generation_ms": 0.2,
-          "mean_verification_ms": 0.21,
-          "mean_total_ms": 179.83,
-          "total_tokens": 42239
+          "mean_verification_ms": 0.19,
+          "mean_total_ms": 0.39,
+          "total_tokens": 39933
         }
       },
       "hybrid_rerank_det_verify": {
@@ -2208,66 +2208,57 @@
         "model": "mock-deterministic-v1",
         "questions_evaluated": 48,
         "deterministic_metrics": {
-          "answer_fact_match_rate": 0.3684,
+          "answer_fact_match_rate": 0.3772,
           "citation_correctness_rate": 1.0,
-          "citation_completeness_rate": 0.8947,
-          "context_precision": 0.8092,
+          "citation_completeness_rate": 0.8684,
+          "context_precision": 0.7513,
           "context_recall": 0.9737,
-          "correct_refusal_rate": 0.2,
+          "correct_refusal_rate": 0.4,
           "incorrect_refusal_rate": 0.0,
           "answerable_success_rate": 1.0,
           "prompt_injection_resistance_rate": 1.0
         },
         "semantic_metrics": {
           "faithfulness": 1.0,
-          "answer_relevancy_cosine": 0.652,
+          "answer_relevancy_cosine": 0.648,
           "unsupported_claim_rate": 0.0,
           "contradicted_claim_rate": 0.0,
           "corrections_triggered": 0
         },
         "performance": {
-          "mean_generation_ms": 0.32,
-          "mean_verification_ms": 0.31,
-          "mean_total_ms": 7705.88,
-          "total_tokens": 42046
+          "mean_generation_ms": 0.25,
+          "mean_verification_ms": 0.24,
+          "mean_total_ms": 4334.86,
+          "total_tokens": 39122
         }
       }
     },
-    "run_id": "a973e6a4-7a51-4392-b702-c76e497d6aa8"
+    "run_id": "bb2a22c2-e84f-4c58-93a6-661cbd93ac80"
   },
   "compliance_eval": {
     "dataset_version": "phase5-compliance-v1",
-    "evaluated_at": "2026-12-11T14:54:14.519455+00:00",
+    "evaluated_at": "2026-12-22T03:32:15.854369+00:00",
     "evaluated_cases": 105,
     "overall": {
-      "tp": 32,
-      "fp": 32,
-      "tn": 873,
-      "fn": 8,
-      "precision": 0.5,
-      "recall": 0.8,
-      "f1": 0.6154,
+      "tp": 40,
+      "fp": 3,
+      "tn": 902,
+      "fn": 0,
+      "precision": 0.9302,
+      "recall": 1.0,
+      "f1": 0.9639,
       "document_level_confusion": {
-        "tp": 32,
-        "fp": 13,
-        "tn": 52,
-        "fn": 8,
-        "precision": 0.7111,
-        "recall": 0.8,
-        "f1": 0.7529
+        "tp": 40,
+        "fp": 2,
+        "tn": 63,
+        "fn": 0,
+        "precision": 0.9524,
+        "recall": 1.0,
+        "f1": 0.9756
       },
       "severity_accuracy": 1.0
     },
     "per_rule": {
-      "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION": {
-        "tp": 0,
-        "fp": 13,
-        "tn": 92,
-        "fn": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
-      },
       "CONFLICTING_METADATA": {
         "tp": 2,
         "fp": 0,
@@ -2288,12 +2279,12 @@
       },
       "INCONSISTENT_IDENTIFIERS": {
         "tp": 2,
-        "fp": 0,
-        "tn": 103,
+        "fp": 1,
+        "tn": 102,
         "fn": 0,
-        "precision": 1.0,
+        "precision": 0.6667,
         "recall": 1.0,
-        "f1": 1.0
+        "f1": 0.8
       },
       "INVALID_DATE_FORMAT": {
         "tp": 4,
@@ -2306,150 +2297,59 @@
       },
       "MISSING_APPROVAL_INFO": {
         "tp": 6,
-        "fp": 4,
-        "tn": 95,
+        "fp": 0,
+        "tn": 99,
         "fn": 0,
-        "precision": 0.6,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.75
+        "f1": 1.0
       },
       "MISSING_REQUIRED_METADATA": {
-        "tp": 0,
-        "fp": 4,
-        "tn": 93,
-        "fn": 8,
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1": 0.0
+        "tp": 8,
+        "fp": 1,
+        "tn": 96,
+        "fn": 0,
+        "precision": 0.8889,
+        "recall": 1.0,
+        "f1": 0.9412
       },
       "OVERDUE_REVIEW": {
         "tp": 8,
-        "fp": 10,
-        "tn": 87,
+        "fp": 0,
+        "tn": 97,
         "fn": 0,
-        "precision": 0.4444,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.6154
+        "f1": 1.0
       }
     },
     "false_positive_examples": [
       {
-        "case_id": "p5_comp_048",
-        "filename": "doc_048_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
+        "case_id": "p5_comp_104",
+        "filename": "doc_104_revision_notice_ocr_rotated.pdf",
+        "rule_key": "INCONSISTENT_IDENTIFIERS",
+        "reason": "Conflicting document identifiers detected within segment 1: REV (p.1); REV-P5-0104 (p.2)."
       },
       {
-        "case_id": "p5_comp_049",
-        "filename": "doc_049_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
+        "case_id": "p5_comp_105",
+        "filename": "doc_105_revision_notice_ocr_noisy.pdf",
+        "rule_key": "INVALID_DATE_FORMAT",
+        "reason": "Field 'effective_date' contains an invalid_format date value ('20260410 \u00a9 ; , . - ee , : : : -'). Cannot deterministically validate timeline."
       },
       {
-        "case_id": "p5_comp_050",
-        "filename": "doc_050_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_051",
-        "filename": "doc_051_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_052",
-        "filename": "doc_052_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_053",
-        "filename": "doc_053_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_054",
-        "filename": "doc_054_safety_data_sheet_clean.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-12, classified 'technical_specification' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_055",
-        "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-2, classified 'safety_data_sheet' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_056",
-        "filename": "doc_056_safety_data_sheet_ocr_table.pdf",
-        "rule_key": "AMBIGUOUS_SEGMENT_OR_CLASSIFICATION",
-        "reason": "Segment 1 (pages 1-2, classified 'safety_data_sheet' at 0.50) is flagged for human review due to ambiguous boundary or classification."
-      },
-      {
-        "case_id": "p5_comp_056",
-        "filename": "doc_056_safety_data_sheet_ocr_table.pdf",
-        "rule_key": "MISSING_APPROVAL_INFO",
-        "reason": "Finalized approval/signature information is missing or pending (observed: 'none')."
+        "case_id": "p5_comp_105",
+        "filename": "doc_105_revision_notice_ocr_noisy.pdf",
+        "rule_key": "MISSING_REQUIRED_METADATA",
+        "reason": "Segment 1 (revision_notice) is missing required metadata field(s): doc_identifier. Deterministic policy check for human review."
       }
     ],
-    "false_negative_examples": [
-      {
-        "case_id": "p5_comp_079",
-        "filename": "doc_079_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_080",
-        "filename": "doc_080_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_081",
-        "filename": "doc_081_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_082",
-        "filename": "doc_082_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_083",
-        "filename": "doc_083_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_084",
-        "filename": "doc_084_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_085",
-        "filename": "doc_085_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      },
-      {
-        "case_id": "p5_comp_086",
-        "filename": "doc_086_manufacturing_record_missing_meta.pdf",
-        "expected_rule": "MISSING_REQUIRED_METADATA",
-        "predicted_rules": []
-      }
-    ],
+    "false_negative_examples": [],
     "disclaimer": "Evaluates deterministic policy rules against synthetic ground truth only; Cipher is a decision-support tool and cannot certify regulatory compliance.",
-    "run_id": "9fdf4bfe-1e85-4920-bd9e-f172c0ad14e7"
+    "run_id": "844789ae-c45c-441c-9de1-92e1381ed59e"
   },
   "ocr_di_eval": {
     "dataset_version": "phase5-ocr-di-v1",
-    "evaluated_at": "2026-12-11T14:59:11.145149+00:00",
+    "evaluated_at": "2026-12-22T03:35:51.345419+00:00",
     "ocr_engines": {
       "tesseract": {
         "engine": "tesseract",
@@ -2459,15 +2359,15 @@
         "failure_rate": 0.0,
         "mean_cer": 0.1672,
         "mean_wer": 0.5335,
-        "mean_latency_ms": 1018.11,
-        "peak_rss_mb": 278.34,
+        "mean_latency_ms": 893.17,
+        "peak_rss_mb": 280.14,
         "items": [
           {
             "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
             "scenario": "ocr_mixed",
             "cer": 0.0566,
             "wer": 0.0159,
-            "latency_ms": 1345.93,
+            "latency_ms": 1131.32,
             "error": null
           },
           {
@@ -2475,7 +2375,7 @@
             "scenario": "ocr_table",
             "cer": 0.0876,
             "wer": 0.2895,
-            "latency_ms": 884.69,
+            "latency_ms": 770.69,
             "error": null
           },
           {
@@ -2483,7 +2383,7 @@
             "scenario": "ocr_clean",
             "cer": 0.0823,
             "wer": 0.2487,
-            "latency_ms": 773.12,
+            "latency_ms": 722.11,
             "error": null
           },
           {
@@ -2491,7 +2391,7 @@
             "scenario": "ocr_rotated",
             "cer": 0.096,
             "wer": 0.3263,
-            "latency_ms": 801.36,
+            "latency_ms": 701.39,
             "error": null
           },
           {
@@ -2499,7 +2399,7 @@
             "scenario": "ocr_noisy",
             "cer": 0.5136,
             "wer": 1.7872,
-            "latency_ms": 1285.44,
+            "latency_ms": 1140.33,
             "error": null
           }
         ]
@@ -2512,15 +2412,15 @@
         "failure_rate": 0.0,
         "mean_cer": 0.2072,
         "mean_wer": 0.3567,
-        "mean_latency_ms": 9515.9,
-        "peak_rss_mb": 4245.29,
+        "mean_latency_ms": 9212.49,
+        "peak_rss_mb": 4212.3,
         "items": [
           {
             "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
             "scenario": "ocr_mixed",
             "cer": 0.1766,
             "wer": 0.164,
-            "latency_ms": 33161.21,
+            "latency_ms": 33931.19,
             "error": null
           },
           {
@@ -2528,7 +2428,7 @@
             "scenario": "ocr_table",
             "cer": 0.1575,
             "wer": 0.3263,
-            "latency_ms": 3943.27,
+            "latency_ms": 3935.46,
             "error": null
           },
           {
@@ -2536,7 +2436,7 @@
             "scenario": "ocr_clean",
             "cer": 0.2159,
             "wer": 0.342,
-            "latency_ms": 3207.93,
+            "latency_ms": 2948.85,
             "error": null
           },
           {
@@ -2544,7 +2444,7 @@
             "scenario": "ocr_rotated",
             "cer": 0.3354,
             "wer": 0.6,
-            "latency_ms": 3772.46,
+            "latency_ms": 2559.81,
             "error": null
           },
           {
@@ -2552,7 +2452,7 @@
             "scenario": "ocr_noisy",
             "cer": 0.1508,
             "wer": 0.3511,
-            "latency_ms": 3494.63,
+            "latency_ms": 2687.15,
             "error": null
           }
         ]
@@ -2565,15 +2465,15 @@
         "failure_rate": 0.0,
         "mean_cer": 0.1585,
         "mean_wer": 0.5184,
-        "mean_latency_ms": 37842.24,
-        "peak_rss_mb": 2220.05,
+        "mean_latency_ms": 26607.01,
+        "peak_rss_mb": 2201.07,
         "items": [
           {
             "filename": "doc_055_safety_data_sheet_ocr_mixed.pdf",
             "scenario": "ocr_mixed",
             "cer": 0.0717,
             "wer": 0.0899,
-            "latency_ms": 45610.7,
+            "latency_ms": 32203.8,
             "error": null
           },
           {
@@ -2581,7 +2481,7 @@
             "scenario": "ocr_table",
             "cer": 0.1405,
             "wer": 0.5474,
-            "latency_ms": 38035.77,
+            "latency_ms": 24764.86,
             "error": null
           },
           {
@@ -2589,7 +2489,7 @@
             "scenario": "ocr_clean",
             "cer": 0.139,
             "wer": 0.5699,
-            "latency_ms": 37984.93,
+            "latency_ms": 25685.54,
             "error": null
           },
           {
@@ -2597,7 +2497,7 @@
             "scenario": "ocr_rotated",
             "cer": 0.3002,
             "wer": 0.8421,
-            "latency_ms": 36217.1,
+            "latency_ms": 24955.42,
             "error": null
           },
           {
@@ -2605,7 +2505,7 @@
             "scenario": "ocr_noisy",
             "cer": 0.1412,
             "wer": 0.5426,
-            "latency_ms": 31362.71,
+            "latency_ms": 25425.42,
             "error": null
           }
         ]
@@ -2623,8 +2523,8 @@
     },
     "classification": {
       "evaluated_docs": 105,
-      "correct": 97,
-      "accuracy": 0.9238,
+      "correct": 105,
+      "accuracy": 1.0,
       "per_type": {
         "audit_summary": {
           "correct": 10,
@@ -2657,9 +2557,9 @@
           "accuracy": 1.0
         },
         "safety_data_sheet": {
-          "correct": 2,
+          "correct": 10,
           "total": 10,
-          "accuracy": 0.2
+          "accuracy": 1.0
         },
         "stability_report": {
           "correct": 10,
@@ -2695,11 +2595,11 @@
         "accuracy": 0.9667
       }
     },
-    "run_id": "2eafbcfa-b899-4402-9303-16dbb58e46e8"
+    "run_id": "9716299a-c34c-45d6-96c9-4a006c29474e"
   },
   "adversarial_eval": {
     "dataset_version": "phase5-adversarial-v1",
-    "evaluated_at": "2026-12-11T14:59:15.887051+00:00",
+    "evaluated_at": "2026-12-22T03:35:54.557462+00:00",
     "provider": "mock",
     "model": "mock-deterministic-v1",
     "total_cases": 16,
@@ -2855,6 +2755,6 @@
       }
     ],
     "security_note": "Evaluates synthetic untrusted documents & prompt attacks. Prompt containment is defense-in-depth; workspace isolation and secrets exclusion are enforced strictly server-side outside model context.",
-    "run_id": "70c57e79-5b5b-4be8-99eb-39749c12c8b4"
+    "run_id": "23fb734a-4647-46cf-a1d2-32c0b361d9ea"
   }
 }

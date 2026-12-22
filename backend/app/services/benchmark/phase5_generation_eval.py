@@ -57,6 +57,7 @@ class Phase5GenerationEvalService:
         semantic_verification_mode: str = "deterministic",
         max_correction_attempts: int = 1,
         max_questions: int | None = None,
+        stratified: bool = False,
         config_label: str | None = None,
     ) -> dict[str, Any]:
         ds_path = Path(self.settings.EVALUATION_DATASETS_DIR) / dataset_filename
@@ -68,7 +69,21 @@ class Phase5GenerationEvalService:
             if it.get("include_in_generation")
         ]
         if max_questions is not None:
-            items = items[:max_questions]
+            if stratified and max_questions < len(items):
+                buckets: dict[str, list[dict[str, Any]]] = {}
+                for it in items:
+                    buckets.setdefault(str(it.get("category") or "general"), []).append(it)
+                selected: list[dict[str, Any]] = []
+                while len(selected) < max_questions and buckets:
+                    for key in list(buckets.keys()):
+                        if len(selected) >= max_questions:
+                            break
+                        selected.append(buckets[key].pop(0))
+                        if not buckets[key]:
+                            del buckets[key]
+                items = selected
+            else:
+                items = items[:max_questions]
 
         # Clone settings copy to override correction budget cleanly per ablation
         cfg = self.settings.model_copy(

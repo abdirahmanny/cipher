@@ -39,8 +39,8 @@ from app.core.metrics import read_process_memory_mb
 from app.repositories.workspace_repo import WorkspaceRepository
 from app.services.benchmark.phase5_adversarial_eval import Phase5AdversarialEvalService
 from app.services.benchmark.phase5_compliance_eval import Phase5ComplianceEvalService
-from app.services.benchmark.phase5_ocr_di_eval import Phase5OCRAndDIEvalService
 from app.services.benchmark.phase5_generation_eval import Phase5GenerationEvalService
+from app.services.benchmark.phase5_ocr_di_eval import Phase5OCRAndDIEvalService
 from app.services.benchmark.phase5_retrieval_eval import Phase5RetrievalEvalService
 from app.services.embeddings.factory import get_embedding_provider
 from app.services.llm.factory import get_llm_provider
@@ -266,7 +266,7 @@ def _benchmark_cache(db, settings, emb_provider, ws_id: uuid.UUID, iso_ws_id: uu
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Cipher Phase 5 reproducible benchmarks.")
     parser.add_argument("--mode", choices=("offline", "smoke", "live"), default="offline")
-    parser.add_argument("--live-budget", type=int, default=12)
+    parser.add_argument("--live-budget", type=int, default=30)
     parser.add_argument("--resume", action="store_true", help="Reuse completed stage tmp JSON files if present")
     args = parser.parse_args()
 
@@ -309,11 +309,12 @@ def main() -> None:
                 live_res = gen_svc.evaluate_configuration(
                     workspace_id=ws.id,
                     isolation_workspace_id=iso_ws.id,
-                    strategy="hybrid_rrf",
+                    strategy="adaptive",
                     semantic_verification_mode="deterministic",
                     max_correction_attempts=1,
-                    max_questions=min(args.live_budget, 8),
-                    config_label="live_gemini_hybrid_rrf",
+                    max_questions=min(args.live_budget, settings.EXTERNAL_EVAL_REQUEST_BUDGET),
+                    stratified=True,
+                    config_label="live_gemini_adaptive",
                 )
                 time.sleep(5.0)
                 adv_svc = Phase5AdversarialEvalService(db, settings, embedding_provider=emb_provider, llm_provider=llm)
