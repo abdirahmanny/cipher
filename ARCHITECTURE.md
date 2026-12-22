@@ -39,7 +39,7 @@ flowchart LR
 
 ### 3.1 Presentation Layer (`frontend/`)
 - **Framework**: Next.js 15 (App Router, `standalone` Linux image / `.next` local build), React 19, Strict TypeScript
-- **UI & State**: Tailwind CSS dark charcoal/slate tokens (`#0B0F14` / `#11161D` / `#3B82F6`), TanStack Query, Zod client validation, Lucide icons
+- **UI & State**: Tailwind CSS obsidian/violet palette (`#07070A` / `#101016` / `#7C3AED`), TanStack Query, Zod client validation, Lucide icons
 - **Charts**: Recharts (`isAnimationActive={false}` deterministic bar & accuracy-vs-latency scatter charts)
 - **PDF Viewing**: `pdfjs-dist` dynamically imported client-side with `public/pdf.worker.min.mjs` fetching authorization-protected `GET /api/v1/documents/{id}/file` via HttpOnly session cookies
 - **Same-Origin Cookie & CSRF Proxy**: `next.config.ts` rewrites `/api/v1/:path*` to `BACKEND_INTERNAL_URL` (`http://backend:8000` in Compose) so `cipher_session` (`HttpOnly`, `SameSite=Lax`) and `cipher_csrf` work seamlessly on `localhost:3000` without `localStorage` tokens.
@@ -84,14 +84,14 @@ flowchart LR
     2. `vector`: Phase 2 exact `pgvector` cosine similarity baseline (`1 - cosine_distance`) or HNSW ANN when enabled.
     3. `metadata_filtered`: Explicit user filters plus optional deterministic query-analyzer inferred hints (`apply_inferred_filters=False` on unfiltered strategies).
     4. `hybrid_rrf`: Dual-channel candidate generation (`keyword_candidates=20`, `vector_candidates=20`) fused via 1-based Reciprocal Rank Fusion (`k=60`).
-    5. `hybrid_rerank`: Lazy CPU singleton `BGECrossEncoderReranker` (`BAAI/bge-reranker-base`, `CPU_TORCH_THREADS=4`), gracefully falling back to `hybrid_rrf`.
-    6. `adaptive` *(experimental)*: Executes `hybrid_rrf` and selectively escalates ambiguous/multi-identifier/narrow-margin queries (`RERANKER_ADAPTIVE_MARGIN_THRESHOLD=0.0025`) to cross-encoder reranking.
+    5. `hybrid_rerank`: Lazy CPU singleton `BGECrossEncoderReranker` (`BAAI/bge-reranker-base`, `CPU_TORCH_THREADS=4`, `RERANKER_BATCH_SIZE=8`, `RERANKER_MAX_LENGTH=384`), gracefully falling back to `hybrid_rrf`.
+    6. `adaptive`: Executes `hybrid_rrf` and selectively routes ambiguous, comparative, or narrow-margin queries (`RERANKER_ADAPTIVE_MARGIN_THRESHOLD=0.0025`) through cross-encoder reranking while bypassing single-ID `keyword_rank == 1` exact hits.
 - **Bounded In-Process Caching & Telemetry (`app/core/cache.py`, `app/core/metrics.py`)**:
   - Workspace-isolated `CipherCacheRegistry` (`query_embeddings`, `retrieval_results`, `dashboard_summaries`) invalidating per-workspace epochs atomically on mutations; `TelemetryCollector` exposes `/health/ready` and permission-protected `/api/v1/observability/metrics` (JSON & Prometheus).
 - **LLM Abstraction (`llm/`)**:
   - `LLMProvider` interface returning validated Pydantic outputs + latency + token usage (`GeminiProvider`, `OllamaProvider`, `MockLLMProvider`).
 - **Context Selection, Claim-Level Citation Verification & Observability (`rag/`)**:
-  - `ContextSelector` enforces `RAG_MAX_CONTEXT_TOKENS=2200`, suppresses high-overlap near-duplicates strictly within the **same** document (`RAG_DEDUP_SIMILARITY_THRESHOLD=0.90`) while preserving conflicting chunks across distinct documents, expands adjacent segment neighbors when budget allows, and records excluded candidates.
+  - `ContextSelector` enforces `RAG_MAX_CONTEXT_TOKENS=2800`, suppresses high-overlap near-duplicates strictly within the **same** document (`RAG_DEDUP_SIMILARITY_THRESHOLD=0.90`) while preserving conflicting chunks across distinct documents, expands adjacent segment neighbors when budget allows, and records excluded candidates.
   - `CitationVerifier` pairs Stage 1 structural DB/workspace validation with Stage 2 deterministic numeric/date/identifier consistency checks and bounded LLM semantic verification (`supported | partially_supported | unsupported | contradicted | insufficient_evidence | verification_unavailable`). Triggers at most 1 bounded correction pass (`RAG_MAX_CORRECTION_ATTEMPTS=1`) preserving `original_answer` and initial verification outcomes.
   - Every retrieval and QA turn logs a structured `RetrievalTrace` (`retrieval_traces` table) recording stage latencies, candidate counts, filters, model versions, ranking transitions, and fallbacks.
 
@@ -99,7 +99,7 @@ flowchart LR
 
 ## 4. Logical Data Model & Consolidation Strategy (21 Physical Tables)
 
-All Phase 1–4 entities are persisted in PostgreSQL via SQLAlchemy 2.0 + Alembic (`0001_phase1_initial` through `0004_phase4_auth_rbac_audit`):
+All core entities are persisted in PostgreSQL via SQLAlchemy 2.0 + Alembic (`0001_phase1_initial` through `0005_phase5_hnsw_and_indexes`):
 
 | Table (Physical) | Logical Entities Covered | Key Design Notes |
 |---|---|---|
@@ -139,7 +139,7 @@ All Phase 1–4 entities are persisted in PostgreSQL via SQLAlchemy 2.0 + Alembi
 | **Vector Store** | PostgreSQL + `pgvector` + Postgres FTS | Eliminates separate vector DB (Qdrant/Pinecone/Weaviate), enables ACID metadata filtering + hybrid search in one DB. |
 | **Python Runtime** | Python 3.11 (recommended) / Docker Linux | Python 3.11 provides mature binary wheels for `paddlepaddle`, `torch`, `easyocr`, `pymupdf`, and `sentence-transformers` without NumPy 2.x/C++ build breakage on Windows. |
 | **Workspace vs. OneDrive** | Keep runtime artifacts (`.venv`, `node_modules`, DB volumes, HF cache) outside OneDrive | OneDrive file-syncing causes file-lock `EPERM`/`EBUSY` errors and excessive sync traffic. |
-| **Hybrid Fusion & Reranking** | RRF (`k=60`) + lazy CPU `BAAI/bge-reranker-base` (`15` candidates, `batch_size=4`) with RRF fallback | Raw FTS and cosine similarity live on incomparable scales; RRF fuses ranks deterministically. CPU cross-encoder improves MRR (`0.8983 -> 0.9896`) at ~5–7.5 s CPU latency overhead (`~1.61 GiB` peak RSS alongside embeddings); latency-sensitive calls can select `hybrid_rrf` (`~68 ms`) or lower `rerank_candidates=10`. |
+| **Hybrid Fusion & Reranking** | RRF (`k=60`) + lazy CPU `BAAI/bge-reranker-base` (`batch=8`, `max_len=384`) or `adaptive` routing with RRF fallback | Raw FTS and cosine similarity live on incomparable scales; RRF fuses ranks deterministically. CPU cross-encoder pushes held-out MRR to `0.9964` at ~`3.31 s` mean latency (`1,382 MiB` post-load backend RSS); `adaptive` cuts mean latency to `1.95 s` (`0.9726` MRR) and `hybrid_rrf` runs in `~206 ms`. |
 | **LLM Judge in Ragas** | Rate-limited Gemini Free Tier or local Ollama + local HF embeddings | Prevents Ragas from silently attempting paid OpenAI calls. Documented limitation: LLM-as-a-judge exhibits variance and verbosity/position bias and must be paired with deterministic citation/retrieval checks. |
 
 ---
